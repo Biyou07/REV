@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'providers/rental_provider.dart';
-import 'views/screens/rentals/my_rentals_screen.dart';
+import 'views/screens/rentals/my_favourites.dart';
 
 void main() => runApp(const MyApp());
 
@@ -24,7 +24,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
           textTheme: GoogleFonts.montserratTextTheme(),
         ),
-        home: const MyRentalsScreen(),
+        home: const MyFavouritesScreen(),
       ),
     );
   }
