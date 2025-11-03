@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'views/screens/homescreen/welcome/splash_screen.dart';
-import 'views/screens/homescreen/welcome/welcome_screen.dart';
+import 'views/screens/welcome/splash_screen.dart';
+import 'views/screens/welcome/welcome_screen.dart';
 
 void main() => runApp(const MyApp());
 
