@@ -40,5 +40,10 @@ class RentalProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void addRental(Rental rental) {
+    _rentals.add(rental);
+    notifyListeners();
+  }
 }
 
