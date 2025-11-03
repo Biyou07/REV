@@ -92,6 +92,12 @@
       "languageVersion": "3.4"
     },
     {
+      "name": "intl",
+      "rootUri": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache/hosted/pub.dev/intl-0.19.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
+    },
+    {
       "name": "leak_tracker",
       "rootUri": "file:///Users/skout/.pub-cache/hosted/pub.dev/leak_tracker-11.0.2",
       "packageUri": "lib/",
@@ -188,6 +194,12 @@
       "languageVersion": "3.0"
     },
     {
+      "name": "provider",
+      "rootUri": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache/hosted/pub.dev/provider-6.1.5+1",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "sky_engine",
       "rootUri": "file:///opt/homebrew/share/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
@@ -214,12 +226,14 @@
     {
       "name": "string_scanner",
       "rootUri": "file:///Users/skout/.pub-cache/hosted/pub.dev/string_scanner-1.4.1",
+      "rootUri": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache/hosted/pub.dev/string_scanner-1.4.1",
       "packageUri": "lib/",
       "languageVersion": "3.1"
     },
     {
       "name": "term_glyph",
       "rootUri": "file:///Users/skout/.pub-cache/hosted/pub.dev/term_glyph-1.2.2",
+      "rootUri": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache/hosted/pub.dev/term_glyph-1.2.2",
       "packageUri": "lib/",
       "languageVersion": "3.1"
     },
@@ -250,12 +264,14 @@
     {
       "name": "web",
       "rootUri": "file:///Users/skout/.pub-cache/hosted/pub.dev/web-1.1.1",
+      "rootUri": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache/hosted/pub.dev/web-1.1.1",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
       "name": "xdg_directories",
       "rootUri": "file:///Users/skout/.pub-cache/hosted/pub.dev/xdg_directories-1.1.0",
+      "rootUri": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache/hosted/pub.dev/xdg_directories-1.1.0",
       "packageUri": "lib/",
       "languageVersion": "3.3"
     },
@@ -271,4 +287,7 @@
   "flutterRoot": "file:///opt/homebrew/share/flutter",
   "flutterVersion": "3.35.7",
   "pubCache": "file:///Users/skout/.pub-cache"
+  "flutterRoot": "file:///C:/flutter/flutter",
+  "flutterVersion": "3.35.7",
+  "pubCache": "file:///C:/Users/hpeli/AppData/Local/Pub/Cache"
 }

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'commons/constants.dart';
-import 'views/screens/welcome/welcome_screen.dart';
-import 'views/screens/auth/login_screen.dart';
-import 'views/screens/auth/signup_screen.dart';
-import 'views/screens/homescreen/home_screen.dart';
+import 'providers/rental_provider.dart';
+import 'views/screens/rentals/my_rentals_screen.dart';
 
 void main() => runApp(const MyApp());
 
@@ -13,47 +11,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData base = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-      useMaterial3: true,
-    );
-
-    final ThemeData theme = base.copyWith(
-      scaffoldBackgroundColor: AppColors.background,
-      textTheme: GoogleFonts.interTextTheme(base.textTheme),
-      appBarTheme: base.appBarTheme.copyWith(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-      ),
-      inputDecorationTheme: base.inputDecorationTheme.copyWith(
-        filled: true,
-        fillColor: AppColors.pureWhite,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => RentalProvider()),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'REV - Car Rentals',
+        theme: ThemeData(
+          primaryColor: const Color(0xFF7A3BE6),
+          scaffoldBackgroundColor: const Color(0xFF0B0B0D),
+          useMaterial3: true,
+          textTheme: GoogleFonts.montserratTextTheme(),
         ),
+        home: const MyRentalsScreen(),
       ),
-    );
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: theme,
-      initialRoute: '/',
-      routes: {
-        '/': (context) => Builder(
-              builder: (context) => WelcomeScreen(
-                onSignUp: () => Navigator.of(context).pushNamed('/signup'),
-                onLogin: () => Navigator.of(context).pushNamed('/login'),
-              ),
-            ),
-        '/login': (context) => const LoginScreen(),
-        '/signup': (context) => const SignUpScreen(),
-        '/home': (context) => const HomeScreen(),
-      },
     );
   }
 }
