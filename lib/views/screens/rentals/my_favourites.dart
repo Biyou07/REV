@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'dart:convert';
+import '../../widgets/app_bottom_nav.dart';
 
 class FavouriteCar {
   final String id;
@@ -34,78 +37,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
   bool _isLoadingMore = false;
   bool _isRefreshing = false;
 
-  final List<Map<String, dynamic>> _carDatabase = [
-    {
-      'title': 'Ford Explorer 2021',
-      'imageAsset': 'assets/images/ford_explorer.png',
-      'price': 50000,
-      'days': 3,
-      'rating': 5.0,
-    },
-    {
-      'title': 'BMW M4 Competition',
-      'imageAsset': 'assets/images/bmw_m4.png',
-      'price': 65000,
-      'days': 5,
-      'rating': 4.9,
-    },
-    {
-      'title': 'Mercedes-Benz G-Class',
-      'imageAsset': 'assets/images/mercedes_g_class.png',
-      'price': 85000,
-      'days': 7,
-      'rating': 4.8,
-    },
-    {
-      'title': 'Audi RS6 Avant',
-      'imageAsset': 'assets/images/audi_rs6.png',
-      'price': 72000,
-      'days': 4,
-      'rating': 4.9,
-    },
-    {
-      'title': 'Porsche 911 Turbo S',
-      'imageAsset': 'assets/images/porsche_911.png',
-      'price': 95000,
-      'days': 2,
-      'rating': 5.0,
-    },
-    {
-      'title': 'Range Rover Sport',
-      'imageAsset': 'assets/images/range_rover.png',
-      'price': 68000,
-      'days': 6,
-      'rating': 4.7,
-    },
-    {
-      'title': 'Lamborghini Urus',
-      'imageAsset': 'assets/images/lamborghini_urus.png',
-      'price': 120000,
-      'days': 3,
-      'rating': 5.0,
-    },
-    {
-      'title': 'Tesla Model S Plaid',
-      'imageAsset': 'assets/images/tesla_model_s.png',
-      'price': 55000,
-      'days': 5,
-      'rating': 4.8,
-    },
-    {
-      'title': 'Bentley Continental GT',
-      'imageAsset': 'assets/images/bentley_continental.png',
-      'price': 110000,
-      'days': 4,
-      'rating': 4.9,
-    },
-    {
-      'title': 'Aston Martin DB11',
-      'imageAsset': 'assets/images/aston_martin_db11.png',
-      'price': 98000,
-      'days': 3,
-      'rating': 4.9,
-    },
-  ];
+  final List<Map<String, dynamic>> _carDatabase = [];
 
   @override
   void initState() {
@@ -120,20 +52,25 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
     super.dispose();
   }
 
-  void _loadInitialData() {
-    for (int i = 0; i < 10; i++) {
-      final carData = _carDatabase[i % _carDatabase.length];
+  Future<void> _loadInitialData() async {
+    final String raw = await rootBundle.loadString('lib/data/data_sample.json');
+    final List<dynamic> list = json.decode(raw) as List<dynamic>;
+    _carDatabase.clear();
+    _carDatabase.addAll(list.cast<Map<String, dynamic>>());
+    for (int i = 0; i < 10 && i < _carDatabase.length; i++) {
+      final carData = _carDatabase[i];
       _favourites.add(
         FavouriteCar(
           id: '${DateTime.now().millisecondsSinceEpoch}_$i',
-          title: carData['title'],
-          imageAsset: carData['imageAsset'],
-          price: carData['price'],
-          days: carData['days'],
-          rating: carData['rating'],
+          title: '${carData['car_make']} ${carData['car_model']} ${carData['car_year']}',
+          imageAsset: carData['image_url'],
+          price: (carData['pricing'][0]['price'] as num).toDouble() * 1000,
+          days: carData['pricing'][0]['days'] as int,
+          rating: (carData['reviews'] as num).toDouble(),
         ),
       );
     }
+    setState(() {});
   }
 
   void _onScroll() {
@@ -312,52 +249,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
                 },
               ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF121216),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _BottomNavIcon(
-                  icon: Icons.search,
-                  label: 'search',
-                  isActive: false,
-                  onTap: () {},
-                ),
-                _BottomNavIcon(
-                  icon: Icons.home_outlined,
-                  label: 'home',
-                  isActive: false,
-                  onTap: () {},
-                ),
-                _BottomNavIcon(
-                  icon: Icons.directions_car,
-                  label: 'My rentals',
-                  isActive: false,
-                  onTap: () {},
-                ),
-                _BottomNavIcon(
-                  icon: Icons.person_outline,
-                  label: 'profile',
-                  isActive: false,
-                  onTap: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
     );
   }
 }
@@ -397,7 +289,7 @@ class _FavouriteCarCard extends StatelessWidget {
               children: [
                 Hero(
                   tag: 'favourite-${car.id}',
-                  child: Image.asset(
+                  child: Image.network(
                     car.imageAsset,
                     height: 240 * scale,
                     width: double.infinity,
@@ -512,41 +404,4 @@ class _FavouriteCarCard extends StatelessWidget {
   }
 }
 
-class _BottomNavIcon extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  const _BottomNavIcon({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: isActive ? const Color(0xFF7A3BE6) : Colors.white54,
-            size: 24,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: isActive ? const Color(0xFF7A3BE6) : Colors.white54,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// bottom nav handled by AppBottomNavBar

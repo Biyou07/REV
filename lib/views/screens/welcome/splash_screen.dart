@@ -5,34 +5,37 @@ import 'package:flutter/material.dart';
 import '../../../../commons/constants.dart';
 
 class SplashScreen extends StatefulWidget {
-	const SplashScreen({super.key, this.onFinished, this.transitionDelay = const Duration(seconds: 2)});
+  const SplashScreen(
+      {super.key,
+      this.onFinished,
+      this.transitionDelay = const Duration(seconds: 2)});
 
-	final VoidCallback? onFinished;
-	final Duration transitionDelay;
+  final VoidCallback? onFinished;
+  final Duration transitionDelay;
 
-	@override
-	State<SplashScreen> createState() => _SplashScreenState();
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-	Timer? _transitionTimer;
+  Timer? _transitionTimer;
 
-	@override
-	void initState() {
-		super.initState();
-		_transitionTimer = Timer(widget.transitionDelay, () {
-			if (!mounted) return;
-			widget.onFinished?.call();
-		});
-	}
+  @override
+  void initState() {
+    super.initState();
+    _transitionTimer = Timer(widget.transitionDelay, () {
+      if (!mounted) return;
+      widget.onFinished?.call();
+    });
+  }
 
-	@override
-	void dispose() {
-		_transitionTimer?.cancel();
-		super.dispose();
-	}
+  @override
+  void dispose() {
+    _transitionTimer?.cancel();
+    super.dispose();
+  }
 
-	@override
+  @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -45,7 +48,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Align(
           alignment: Alignment(0, -0.5), // X=0(center), Y=-0.5(upper half)
           child: Image.asset(
-            'assets/images/volvo_logo.png',
+            'lib/assets/images/volvo_logo.png',
             width: screenWidth * 0.3,
             fit: BoxFit.contain,
           ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../../../../models/rental.dart';
 import '../../../../providers/rental_provider.dart';
+import '../../widgets/app_bottom_nav.dart';
 
 class CarDetailsScreen extends StatelessWidget {
   final Rental rental;
@@ -28,25 +28,45 @@ class CarDetailsScreen extends StatelessWidget {
                 children: [
                   Hero(
                     tag: '$heroTag-${rental.id}',
-                    child: Image.asset(
-                      rental.imageAsset,
-                      height: 300,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 300,
-                          color: const Color(0xFF1A1A1D),
-                          child: const Center(
-                            child: Icon(
-                              Icons.image_not_supported,
-                              color: Colors.white54,
-                              size: 64,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                    child: (rental.imageAsset.startsWith('http')
+                        ? Image.network(
+                            rental.imageAsset,
+                            height: 300,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                height: 300,
+                                color: const Color(0xFF1A1A1D),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.image_not_supported,
+                                    color: Colors.white54,
+                                    size: 64,
+                                  ),
+                                ),
+                              );
+                            },
+                          )
+                        : Image.asset(
+                            rental.imageAsset,
+                            height: 300,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                height: 300,
+                                color: const Color(0xFF1A1A1D),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.image_not_supported,
+                                    color: Colors.white54,
+                                    size: 64,
+                                  ),
+                                ),
+                              );
+                            },
+                          )),
                   ),
                   Positioned(
                     top: 50,
@@ -59,7 +79,8 @@ class CarDetailsScreen extends StatelessWidget {
                         onTap: () => Navigator.of(context).pop(),
                         child: const Padding(
                           padding: EdgeInsets.all(8),
-                          child: Icon(Icons.arrow_back_ios, color: Colors.white),
+                          child:
+                              Icon(Icons.arrow_back_ios, color: Colors.white),
                         ),
                       ),
                     ),
@@ -79,7 +100,9 @@ class CarDetailsScreen extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.all(8),
                               child: Icon(
-                                isFavorite ? Icons.favorite : Icons.favorite_border,
+                                isFavorite
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
                                 color: isFavorite ? Colors.red : Colors.white,
                               ),
                             ),
@@ -153,37 +176,67 @@ class CarDetailsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Car specs grid
+                  // Car specs grid - 2x2 layout
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF121216),
+                      border:
+                          Border.all(color: const Color(0xFF7A3BE6), width: 1),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
                       children: [
-                        _buildSpecRow(
-                          icon: Icons.speed,
-                          label: 'Max Speed',
-                          value: '230 km/h',
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildSpecItem(
+                                icon: Icons.speed,
+                                label: 'max speed',
+                                value: '230 km/h',
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: const Color(0xFF7A3BE6),
+                            ),
+                            Expanded(
+                              child: _buildSpecItem(
+                                icon: Icons.event_seat,
+                                label: 'seating capacity',
+                                value: '5 seats',
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 16),
-                        _buildSpecRow(
-                          icon: Icons.people,
-                          label: 'Seating Capacity',
-                          value: '5 seats',
+                        Container(
+                          height: 1,
+                          color: const Color(0xFF7A3BE6),
                         ),
                         const SizedBox(height: 16),
-                        _buildSpecRow(
-                          icon: Icons.local_gas_station,
-                          label: 'Fuel',
-                          value: 'Gasoline',
-                        ),
-                        const SizedBox(height: 16),
-                        _buildSpecRow(
-                          icon: Icons.ac_unit,
-                          label: 'Air Conditioned',
-                          value: 'Yes',
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildSpecItem(
+                                icon: Icons.ac_unit,
+                                label: 'air-conditioned',
+                                value: 'yes',
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: const Color(0xFF7A3BE6),
+                            ),
+                            Expanded(
+                              child: _buildSpecItem(
+                                icon: Icons.local_gas_station,
+                                label: 'Gasoline',
+                                value: '230 km/h',
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -278,127 +331,97 @@ class CarDetailsScreen extends StatelessWidget {
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 100), // Space for sticky CTA
+                  const SizedBox(height: 32),
+                  // Price section
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${rental.price.toStringAsFixed(2)} DA',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Taxes and fees included',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  // Continue button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // TODO: Implement continue action
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF7A3BE6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                      ),
+                      child: const Text(
+                        'Continue',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 100), // Space for bottom nav
                 ],
               ),
             ),
           ),
         ],
       ),
-      // Sticky bottom bar with price and Continue button
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFF121216),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${NumberFormat('#,###').format(rental.price)} DA',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    'Taxes and fees included',
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Navigate to BookingFlowScreen'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7A3BE6),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      // Replace with global app bottom navigation
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
     );
   }
 
-  Widget _buildSpecRow({
+  Widget _buildSpecItem({
     required IconData icon,
     required String label,
     required String value,
   }) {
-    return Row(
+    return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF7A3BE6).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, color: const Color(0xFF7A3BE6), size: 24),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
     );
   }
 }
-

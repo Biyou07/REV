@@ -1,12 +1,54 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
+import 'dart:convert';
 import '../../../../models/rental.dart';
-import '../../../../providers/rental_provider.dart';
-import 'car_details_screen.dart';
+import '../../widgets/app_bottom_nav.dart';
 
-class MyRentalsScreen extends StatelessWidget {
+class MyRentalsScreen extends StatefulWidget {
   const MyRentalsScreen({super.key});
+
+  @override
+  State<MyRentalsScreen> createState() => _MyRentalsScreenState();
+}
+
+class _MyRentalsScreenState extends State<MyRentalsScreen> {
+  final List<Map<String, dynamic>> _rentals = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRentalsData();
+  }
+
+  Future<void> _loadRentalsData() async {
+    try {
+      final String raw =
+          await rootBundle.loadString('lib/data/data_sample.json');
+      final List<dynamic> list = json.decode(raw) as List<dynamic>;
+
+      setState(() {
+        // Load first 8 cars as sample rentals
+        _rentals.addAll(
+            list.take(8).map((car) => car as Map<String, dynamic>).toList());
+      });
+    } catch (e) {
+      // Handle error silently
+    }
+  }
+
+  void _deleteRental(int index) {
+    setState(() {
+      _rentals.removeAt(index);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Rental deleted successfully'),
+        backgroundColor: Color(0xFF2ECC71),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +57,10 @@ class MyRentalsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: const Text(
           'My rentals',
           style: TextStyle(
@@ -26,12 +71,8 @@ class MyRentalsScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Consumer<RentalProvider>(
-        builder: (context, provider, child) {
-          final rentals = provider.rentals;
-
-          if (rentals.isEmpty) {
-            return const Center(
+      body: _rentals.isEmpty
+          ? const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -50,73 +91,59 @@ class MyRentalsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            );
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: rentals.length,
-            itemBuilder: (context, index) {
-              final rental = rentals[index];
-              return _RentalCard(rental: rental);
-            },
-          );
-        },
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF121216),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(20),
+              itemCount: _rentals.length,
+              itemBuilder: (context, index) {
+                final carData = _rentals[index];
+                return _RentalCard(
+                  carData: carData,
+                  onDelete: () => _deleteRental(index),
+                );
+              },
             ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _BottomNavIcon(
-                  icon: Icons.search,
-                  label: 'Search',
-                  isActive: false,
-                ),
-                _BottomNavIcon(
-                  icon: Icons.home_outlined,
-                  label: 'Home',
-                  isActive: false,
-                ),
-                _BottomNavIcon(
-                  icon: Icons.directions_car,
-                  label: 'My Rentals',
-                  isActive: true,
-                ),
-                _BottomNavIcon(
-                  icon: Icons.person_outline,
-                  label: 'Profile',
-                  isActive: false,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
     );
   }
 }
 
 class _RentalCard extends StatelessWidget {
-  final Rental rental;
+  final Map<String, dynamic> carData;
+  final VoidCallback onDelete;
 
-  const _RentalCard({required this.rental});
+  const _RentalCard({
+    required this.carData,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<RentalProvider>(context);
+    final String carMake = carData['car_make'] ?? '';
+    final String carModel = carData['car_model'] ?? '';
+    final int carYear = carData['car_year'] ?? 0;
+    final String imageUrl = carData['image_url'] ?? '';
+    final String title = '$carMake $carModel $carYear';
+
+    // Get pricing info
+    final pricing = carData['pricing'] as List<dynamic>?;
+    final double price = pricing != null && pricing.isNotEmpty
+        ? ((pricing[0] as Map<String, dynamic>)['price'] as num).toDouble() *
+            1000
+        : 0.0;
+    final int days = pricing != null && pricing.isNotEmpty
+        ? (pricing[0] as Map<String, dynamic>)['days'] as int
+        : 0;
+
+    // Generate sample rental dates
+    final statuses = [
+      RentalStatus.active,
+      RentalStatus.completed,
+      RentalStatus.cancelled
+    ];
+    final status = statuses[0]; // Default to active
+    final startDate = DateTime.now();
+    final endDate = DateTime.now().add(Duration(days: days));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -134,30 +161,27 @@ class _RentalCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Car image with hero animation
+          // Car image
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-            child: Hero(
-              tag: 'rental-${rental.id}',
-              child: Image.asset(
-                rental.imageAsset,
-                height: 180,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 180,
-                    color: const Color(0xFF1A1A1D),
-                    child: const Center(
-                      child: Icon(
-                        Icons.image_not_supported,
-                        color: Colors.white24,
-                        size: 64,
-                      ),
+            child: Image.network(
+              imageUrl,
+              height: 180,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 180,
+                  color: const Color(0xFF1A1A1D),
+                  child: const Center(
+                    child: Icon(
+                      Icons.image_not_supported,
+                      color: Colors.white24,
+                      size: 64,
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
           // Card content
@@ -172,7 +196,7 @@ class _RentalCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        rental.title,
+                        title,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -181,8 +205,8 @@ class _RentalCard extends StatelessWidget {
                       ),
                     ),
                     _StatusChip(
-                      status: rental.statusText,
-                      color: rental.statusColor,
+                      status: _getStatusText(status),
+                      color: _getStatusColor(status),
                     ),
                   ],
                 ),
@@ -190,10 +214,11 @@ class _RentalCard extends StatelessWidget {
                 // Dates
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today, color: Colors.white54, size: 18),
+                    const Icon(Icons.calendar_today,
+                        color: Colors.white54, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      '${DateFormat('MMM d').format(rental.startDate)} - ${DateFormat('MMM d, yyyy').format(rental.endDate)}',
+                      '${DateFormat('MMM d').format(startDate)} - ${DateFormat('MMM d, yyyy').format(endDate)}',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 14,
@@ -209,7 +234,7 @@ class _RentalCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${rental.pickupLocation} → ${rental.dropoffLocation}',
+                        'Downtown → Airport',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 14,
@@ -224,7 +249,7 @@ class _RentalCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${NumberFormat('#,###').format(rental.price)} DA',
+                      '${NumberFormat('#,###').format(price)} DA',
                       style: const TextStyle(
                         color: Color(0xFF7A3BE6),
                         fontSize: 20,
@@ -245,14 +270,25 @@ class _RentalCard extends StatelessWidget {
                         textColor: Colors.white,
                         isOutlined: true,
                         onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => CarDetailsScreen(
-                                rental: rental,
-                                heroTag: 'rental',
-                              ),
-                            ),
+                          // Create a Rental object for navigation
+                          final rental = Rental(
+                            id: carData['id']?.toString() ??
+                                DateTime.now().toString(),
+                            title: title,
+                            status: status,
+                            startDate: startDate,
+                            endDate: endDate,
+                            pickupLocation: 'Downtown',
+                            dropoffLocation: 'Airport',
+                            price: price,
+                            imageAsset: imageUrl,
+                            provider: carData['agency_name'] ?? 'Provider',
+                            rating:
+                                (carData['reviews'] as num?)?.toDouble() ?? 0.0,
+                          );
+                          Navigator.of(context).pushNamed(
+                            '/car-details',
+                            arguments: rental,
                           );
                         },
                       ),
@@ -268,7 +304,8 @@ class _RentalCard extends StatelessWidget {
                         onTap: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Modify rental feature coming soon'),
+                              content:
+                                  Text('Modify rental feature coming soon'),
                               duration: Duration(seconds: 1),
                             ),
                           );
@@ -282,7 +319,7 @@ class _RentalCard extends StatelessWidget {
                       color: const Color(0xFFFF3B30),
                       textColor: Colors.white,
                       isOutlined: false,
-                      onTap: () => _showDeleteConfirmation(context, provider),
+                      onTap: () => _showDeleteConfirmation(context),
                     ),
                   ],
                 ),
@@ -294,7 +331,29 @@ class _RentalCard extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context, RentalProvider provider) {
+  String _getStatusText(RentalStatus status) {
+    switch (status) {
+      case RentalStatus.active:
+        return 'Active';
+      case RentalStatus.completed:
+        return 'Completed';
+      case RentalStatus.cancelled:
+        return 'Cancelled';
+    }
+  }
+
+  Color _getStatusColor(RentalStatus status) {
+    switch (status) {
+      case RentalStatus.active:
+        return const Color(0xFF2ECC71);
+      case RentalStatus.completed:
+        return const Color(0xFF95A5A6);
+      case RentalStatus.cancelled:
+        return const Color(0xFFE74C3C);
+    }
+  }
+
+  void _showDeleteConfirmation(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -310,19 +369,13 @@ class _RentalCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child:
+                const Text('Cancel', style: TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () {
-              provider.deleteRental(rental.id);
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Rental deleted successfully'),
-                  backgroundColor: Color(0xFF2ECC71),
-                  duration: Duration(seconds: 2),
-                ),
-              );
+              onDelete();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFFF3B30),
@@ -419,42 +472,4 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-class _BottomNavIcon extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-
-  const _BottomNavIcon({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Handle navigation
-      },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: isActive ? const Color(0xFF7A3BE6) : Colors.white54,
-            size: 24,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: isActive ? const Color(0xFF7A3BE6) : Colors.white54,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+// bottom nav handled by AppBottomNavBar
