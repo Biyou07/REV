@@ -1,0 +1,19 @@
+{
+  "@@locale": "fr",
+  "appTitle": "REV Location de Voitures",
+  "welcome": "Trouvez votre voiture",
+  "signUp": "S'inscrire",
+  "logIn": "Se connecter",
+  "email": "E-mail",
+  "password": "Mot de passe",
+  "confirmPassword": "Confirmer le mot de passe",
+  "createAccount": "Créer un compte",
+  "signIn": "Se connecter",
+  "myRentals": "Mes locations",
+  "myFavorites": "Mes favoris",
+  "carDetails": "Détails de la voiture",
+  "continueButton": "Continuer",
+  "searchAnywhere": "rechercher n'importe où",
+  "noRentalsYet": "Pas encore de locations",
+  "noFavoritesYet": "Pas encore de favoris"
+}
