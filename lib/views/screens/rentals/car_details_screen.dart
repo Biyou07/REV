@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../models/rental.dart';
 import '../../../../providers/rental_provider.dart';
 
@@ -16,6 +17,7 @@ class CarDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFF0B0B0D),
       body: CustomScrollView(
@@ -164,26 +166,26 @@ class CarDetailsScreen extends StatelessWidget {
                       children: [
                         _buildSpecRow(
                           icon: Icons.speed,
-                          label: 'Max Speed',
+                          label: l10n.maxSpeed,
                           value: '230 km/h',
                         ),
                         const SizedBox(height: 16),
                         _buildSpecRow(
                           icon: Icons.people,
-                          label: 'Seating Capacity',
+                          label: l10n.seatingCapacity,
                           value: '5 seats',
                         ),
                         const SizedBox(height: 16),
                         _buildSpecRow(
                           icon: Icons.local_gas_station,
-                          label: 'Fuel',
+                          label: l10n.fuel,
                           value: 'Gasoline',
                         ),
                         const SizedBox(height: 16),
                         _buildSpecRow(
                           icon: Icons.ac_unit,
-                          label: 'Air Conditioned',
-                          value: 'Yes',
+                          label: l10n.airConditioned,
+                          value: l10n.yes,
                         ),
                       ],
                     ),
@@ -217,9 +219,9 @@ class CarDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              const Text(
-                                'rental provider',
-                                style: TextStyle(
+                              Text(
+                                l10n.rentalProvider,
+                                style: const TextStyle(
                                   color: Colors.white54,
                                   fontSize: 14,
                                 ),
@@ -247,9 +249,9 @@ class CarDetailsScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const Text(
-                              '12K views',
-                              style: TextStyle(
+                            Text(
+                              l10n.views,
+                              style: const TextStyle(
                                 color: Colors.white54,
                                 fontSize: 12,
                               ),
@@ -261,9 +263,9 @@ class CarDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   // Description
-                  const Text(
-                    'Description',
-                    style: TextStyle(
+                  Text(
+                    l10n.description,
+                    style: const TextStyle(
                       color: Color(0xFF7A3BE6),
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -271,7 +273,7 @@ class CarDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'A modern and comfortable sedan equipped with air conditioning and a smooth automatic transmission. Perfect for city drives or long trips across Algeria. Reliable performance and excellent fuel efficiency make it ideal for daily rentals.',
+                    l10n.carDescription,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.7),
                       fontSize: 14,
@@ -314,9 +316,9 @@ class CarDetailsScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const Text(
-                    'Taxes and fees included',
-                    style: TextStyle(
+                  Text(
+                    l10n.taxesAndFeesIncluded,
+                    style: const TextStyle(
                       color: Colors.white54,
                       fontSize: 14,
                     ),
@@ -328,9 +330,9 @@ class CarDetailsScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Navigate to BookingFlowScreen'),
-                        duration: Duration(seconds: 1),
+                      SnackBar(
+                        content: Text(l10n.navigateToBookingFlow),
+                        duration: const Duration(seconds: 1),
                       ),
                     );
                   },
@@ -341,9 +343,9 @@ class CarDetailsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(
+                  child: Text(
+                    "continue",
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

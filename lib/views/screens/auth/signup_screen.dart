@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/custom_button.dart';
 import '../../../../commons/constants.dart';
@@ -43,6 +44,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final size = MediaQuery.sizeOf(context);
     final double horiz = (size.width * 0.08).clamp(16, 28);
     final double spacing = (size.height * 0.02).clamp(12, 20);
@@ -63,7 +65,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Create account',
+                  l10n.createAccount,
                   style: TextStyle(
                     fontSize: titleSize,
                     fontWeight: FontWeight.w700,
@@ -73,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 SizedBox(height: spacing * 2),
                 CustomTextField(
                   controller: controller.nameController,
-                  label: 'Full name',
+                  label: l10n.fullName,
                   validator: controller.validateName,
                   textInputAction: TextInputAction.next,
                   prefixIcon: Icons.person_outline,
@@ -81,7 +83,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 SizedBox(height: spacing),
                 CustomTextField(
                   controller: controller.emailController,
-                  label: 'Email',
+                  label: l10n.email,
                   keyboardType: TextInputType.emailAddress,
                   validator: controller.validateEmail,
                   textInputAction: TextInputAction.next,
@@ -94,7 +96,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   validator: controller.validatePassword,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Password',
+                    labelText: l10n.password,
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => _obscure = !_obscure),
@@ -113,7 +115,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
-                    labelText: 'Confirm password',
+                    labelText: l10n.confirmPassword,
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -126,7 +128,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 SizedBox(height: spacing * 1.5),
                 CustomButton(
-                  label: _isSubmitting ? 'Creating…' : 'Create account',
+                  label: _isSubmitting ? l10n.creating : l10n.createAccount,
                   onPressed: _isSubmitting ? null : _submit,
                   isPrimary: true,
                 ),

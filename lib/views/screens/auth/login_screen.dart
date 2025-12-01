@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/custom_button.dart';
 import '../../../../commons/constants.dart';
@@ -38,14 +39,16 @@ class _LoginScreenState extends State<LoginScreen> {
     if (ok) {
       Navigator.of(context).pushReplacementNamed('/home');
     } else {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid email or password')),
+        SnackBar(content: Text(l10n.invalidEmailOrPassword)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final size = MediaQuery.sizeOf(context);
     final double horiz = (size.width * 0.08).clamp(16, 28);
     final double spacing = (size.height * 0.02).clamp(12, 20);
@@ -66,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Log in',
+                  l10n.logIn,
                   style: TextStyle(
                     fontSize: titleSize,
                     fontWeight: FontWeight.w700,
@@ -76,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: spacing * 2),
                 CustomTextField(
                   controller: controller.emailController,
-                  label: 'Email',
+                  label: l10n.email,
                   keyboardType: TextInputType.emailAddress,
                   validator: controller.validateEmail,
                   textInputAction: TextInputAction.next,
@@ -90,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
-                    labelText: 'Password',
+                    labelText: l10n.password,
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => _obscure = !_obscure),
@@ -103,13 +106,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 SizedBox(height: spacing * 1.5),
                 CustomButton(
-                  label: _isSubmitting ? 'Signing in…' : 'Sign in',
+                  label: _isSubmitting ? l10n.signingIn : l10n.signIn,
                   onPressed: _isSubmitting ? null : _submit,
                   isPrimary: true,
                 ),
                 SizedBox(height: spacing),
                 CustomButton(
-                  label: 'Create an account',
+                  label: l10n.createAnAccount,
                   onPressed: () => Navigator.of(context).pushNamed('/signup'),
                   isPrimary: false,
                 ),

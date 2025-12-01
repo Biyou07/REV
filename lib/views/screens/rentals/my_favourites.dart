@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 
 class FavouriteCar {
   final String id;
@@ -32,6 +33,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
   final ScrollController _scrollController = ScrollController();
   final List<FavouriteCar> _favourites = [];
   bool _isLoadingMore = false;
+  // ignore: unused_field
   bool _isRefreshing = false;
 
   final List<Map<String, dynamic>> _carDatabase = [
@@ -188,11 +190,12 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
         _isRefreshing = false;
       });
 
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Favourites refreshed'),
-          backgroundColor: Color(0xFF2ECC71),
-          duration: Duration(seconds: 1),
+        SnackBar(
+          content: Text(l10n.favouritesRefreshed),
+          backgroundColor: const Color(0xFF2ECC71),
+          duration: const Duration(seconds: 1),
         ),
       );
     }
@@ -204,13 +207,14 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
     });
 
     if (!car.isFavourite) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${car.title} removed from favourites'),
+          content: Text(l10n.removedFromFavourites(car.title)),
           backgroundColor: const Color(0xFFFF3B30),
           duration: const Duration(seconds: 2),
           action: SnackBarAction(
-            label: 'UNDO',
+            label: l10n.undo,
             textColor: Colors.white,
             onPressed: () {
               setState(() {
@@ -233,6 +237,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     return Scaffold(
@@ -245,7 +250,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'My favorites',
+          l10n.myFavorites,
           style: TextStyle(
             color: Colors.white,
             fontSize: 24 * scale,
@@ -270,7 +275,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
                     ),
                     SizedBox(height: 16 * scale),
                     Text(
-                      'No favourites yet',
+                      l10n.noFavouritesYet,
                       style: TextStyle(
                         color: Colors.white54,
                         fontSize: 18 * scale,
@@ -308,6 +313,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
                   return _FavouriteCarCard(
                     car: car,
                     onFavouriteTap: () => _toggleFavourite(car),
+                    l10n: l10n,
                   );
                 },
               ),
@@ -331,25 +337,25 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
               children: [
                 _BottomNavIcon(
                   icon: Icons.search,
-                  label: 'search',
+                  label: l10n.search,
                   isActive: false,
                   onTap: () {},
                 ),
                 _BottomNavIcon(
                   icon: Icons.home_outlined,
-                  label: 'home',
+                  label: l10n.home,
                   isActive: false,
                   onTap: () {},
                 ),
                 _BottomNavIcon(
                   icon: Icons.directions_car,
-                  label: 'My rentals',
+                  label: l10n.myRentals,
                   isActive: false,
                   onTap: () {},
                 ),
                 _BottomNavIcon(
                   icon: Icons.person_outline,
-                  label: 'profile',
+                  label: l10n.profile,
                   isActive: false,
                   onTap: () {},
                 ),
@@ -365,10 +371,12 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
 class _FavouriteCarCard extends StatelessWidget {
   final FavouriteCar car;
   final VoidCallback onFavouriteTap;
+  final AppLocalizations l10n;
 
   const _FavouriteCarCard({
     required this.car,
     required this.onFavouriteTap,
+    required this.l10n,
   });
 
   @override
@@ -471,7 +479,7 @@ class _FavouriteCarCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${NumberFormat('#,###').format(car.price)} DA for ${car.days}days',
+                          l10n.priceForDays(NumberFormat('#,###').format(car.price), car.days),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 14 * scale,

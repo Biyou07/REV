@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../commons/constants.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -57,43 +58,51 @@ class WelcomeScreen extends StatelessWidget {
                 const Spacer(),
 
                 // Bottom content: title + buttons
-                Text(
-                  'Find your Drive',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: titleSize,
-                    color: AppColors.pureWhite,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: spacing * 1.5),
-
-                SizedBox(
-                  height: buttonHeight,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.textOnPrimary,
-                      shape: const StadiumBorder(),
-                      elevation: 0,
-                    ),
-                    onPressed: onSignUp,
-                    child: const Text('Sign up'),
-                  ),
-                ),
-                SizedBox(height: spacing),
-                SizedBox(
-                  height: buttonHeight,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.surface.withOpacity(0.85),
-                      foregroundColor: AppColors.pureWhite,
-                      shape: const StadiumBorder(),
-                      elevation: 0,
-                    ),
-                    onPressed: onLogin,
-                    child: const Text('Log in'),
-                  ),
+                Builder(
+                  builder: (context) {
+                    final l10n = AppLocalizations.of(context)!;
+                    return Column(
+                      children: [
+                        Text(
+                          l10n.findYourDrive,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            color: AppColors.pureWhite,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: spacing * 1.5),
+                        SizedBox(
+                          height: buttonHeight,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.textOnPrimary,
+                              shape: const StadiumBorder(),
+                              elevation: 0,
+                            ),
+                            onPressed: onSignUp,
+                            child: Text(l10n.signUp),
+                          ),
+                        ),
+                        SizedBox(height: spacing),
+                        SizedBox(
+                          height: buttonHeight,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.surface.withOpacity(0.85),
+                              foregroundColor: AppColors.pureWhite,
+                              shape: const StadiumBorder(),
+                              elevation: 0,
+                            ),
+                            onPressed: onLogin,
+                            child: Text(l10n.logIn),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),

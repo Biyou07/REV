@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../models/rental.dart';
 import '../../../../providers/rental_provider.dart';
 import 'car_details_screen.dart';
@@ -10,15 +11,16 @@ class MyRentalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFF0B0B0D),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const Icon(Icons.arrow_back_ios, color: Colors.white),
-        title: const Text(
-          'My rentals',
-          style: TextStyle(
+        title: Text(
+          l10n.myRentals,
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -31,19 +33,19 @@ class MyRentalsScreen extends StatelessWidget {
           final rentals = provider.rentals;
 
           if (rentals.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.directions_car_outlined,
                     size: 80,
                     color: Colors.white24,
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Text(
-                    'No rentals yet',
-                    style: TextStyle(
+                    l10n.noRentalsYet,
+                    style: const TextStyle(
                       color: Colors.white54,
                       fontSize: 18,
                     ),
@@ -82,22 +84,22 @@ class MyRentalsScreen extends StatelessWidget {
               children: [
                 _BottomNavIcon(
                   icon: Icons.search,
-                  label: 'Search',
+                  label: l10n.search,
                   isActive: false,
                 ),
                 _BottomNavIcon(
                   icon: Icons.home_outlined,
-                  label: 'Home',
+                  label: l10n.home,
                   isActive: false,
                 ),
                 _BottomNavIcon(
                   icon: Icons.directions_car,
-                  label: 'My Rentals',
+                  label: l10n.myRentals,
                   isActive: true,
                 ),
                 _BottomNavIcon(
                   icon: Icons.person_outline,
-                  label: 'Profile',
+                  label: l10n.profile,
                   isActive: false,
                 ),
               ],
@@ -239,7 +241,7 @@ class _RentalCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _ActionButton(
-                        label: 'View',
+                        label: AppLocalizations.of(context)!.view,
                         icon: Icons.visibility,
                         color: Colors.white,
                         textColor: Colors.white,
@@ -260,16 +262,17 @@ class _RentalCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _ActionButton(
-                        label: 'Modify',
+                        label: AppLocalizations.of(context)!.modify,
                         icon: Icons.edit,
                         color: const Color(0xFF7A3BE6),
                         textColor: Colors.white,
                         isOutlined: false,
                         onTap: () {
+                          final l10n = AppLocalizations.of(context)!;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Modify rental feature coming soon'),
-                              duration: Duration(seconds: 1),
+                            SnackBar(
+                              content: Text(l10n.modifyRentalComingSoon),
+                              duration: const Duration(seconds: 1),
                             ),
                           );
                         },
@@ -295,39 +298,40 @@ class _RentalCard extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(BuildContext context, RentalProvider provider) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF121216),
-        title: const Text(
-          'Delete Rental?',
-          style: TextStyle(color: Colors.white),
+        title: Text(
+          l10n.deleteRental,
+          style: const TextStyle(color: Colors.white),
         ),
-        content: const Text(
-          'Are you sure you want to delete this rental? This action cannot be undone.',
-          style: TextStyle(color: Colors.white70),
+        content: Text(
+          l10n.deleteRentalConfirmation,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () {
               provider.deleteRental(rental.id);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Rental deleted successfully'),
-                  backgroundColor: Color(0xFF2ECC71),
-                  duration: Duration(seconds: 2),
+                SnackBar(
+                  content: Text(l10n.rentalDeletedSuccessfully),
+                  backgroundColor: const Color(0xFF2ECC71),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFFF3B30),
             ),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),

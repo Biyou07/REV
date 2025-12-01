@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../commons/constants.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -6,9 +7,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home'),
+        title: Text(l10n.home),
       ),
       body: Center(
         child: Column(
@@ -16,11 +18,11 @@ class HomeScreen extends StatelessWidget {
           children: [
             const Icon(Icons.directions_car_filled, size: 72, color: AppColors.primary),
             const SizedBox(height: 16),
-            const Text('Welcome!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+            Text(l10n.welcome, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Log out'),
+              child: Text(l10n.logOut),
             )
           ],
         ),
