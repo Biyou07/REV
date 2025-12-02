@@ -36,7 +36,7 @@ out/
 .packages
 .pub-cache/
 .pub/
-/build/
+build/
 
 # Symbolication related
 app.*.symbols
@@ -46,31 +46,31 @@ app.*.map.json
 
 
 # Android related
-/android/
+android/
 
 # iOS/XCode related
-/ios/
+ios/
 
 # macOS related
-/macos/
+macos/
 
 
 # Linux related
-/linux/
+linux/
 
 # Windows related
-/windows/
+windows/
 
 
 # Web related
-/web/
+web/
 
 
 # Coverage
 coverage/
 
 # Exceptions to above rules.
-/ios/
+ios/
 
 # Environment and secrets
 .env
