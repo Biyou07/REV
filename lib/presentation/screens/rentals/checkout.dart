@@ -1,0 +1,645 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../../../../models/rental.dart';
+import '../../../../providers/rental_provider.dart';
+
+class CheckoutScreen extends StatefulWidget {
+  final String carTitle;
+  final String imageAsset;
+  final double baseRatePerDay;
+  final String heroTag;
+
+  const CheckoutScreen({
+    super.key,
+    required this.carTitle,
+    required this.imageAsset,
+    required this.baseRatePerDay,
+    this.heroTag = 'car',
+  });
+
+  @override
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
+  DateTime? _pickupDate;
+  DateTime? _returnDate;
+  String? _pickupLocation;
+  String? _returnLocation;
+  bool _isProcessing = false;
+
+  final List<String> _locations = [
+    'Algiers Airport',
+    'Oran City Center',
+    'Constantine Downtown',
+    'Annaba Marina',
+    'Tlemcen Station',
+    'Bejaia Port',
+    'Setif Center',
+    'Mostaganem Beach',
+  ];
+
+  int get _numberOfDays {
+    if (_pickupDate == null || _returnDate == null) return 0;
+    return _returnDate!.difference(_pickupDate!).inDays;
+  }
+
+  double get _subtotal {
+    return widget.baseRatePerDay * _numberOfDays;
+  }
+
+  double get _taxesAndFees {
+    return _subtotal * 0.12;
+  }
+
+  double get _totalPrice {
+    return _subtotal + _taxesAndFees;
+  }
+
+  bool get _isFormValid {
+    return _pickupDate != null &&
+        _returnDate != null &&
+        _pickupLocation != null &&
+        _returnLocation != null &&
+        _numberOfDays > 0;
+  }
+
+  Future<void> _selectPickupDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _pickupDate ?? DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: Color(0xFF7A3BE6),
+              onPrimary: Colors.white,
+              surface: Color(0xFF121216),
+              onSurface: Colors.white,
+            ),
+            dialogBackgroundColor: const Color(0xFF121216),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _pickupDate = picked;
+        // Reset return date if it's before pickup date
+        if (_returnDate != null && _returnDate!.isBefore(picked)) {
+          _returnDate = null;
+        }
+      });
+    }
+  }
+
+  Future<void> _selectReturnDate(BuildContext context) async {
+    final DateTime firstDate = _pickupDate?.add(const Duration(days: 1)) ?? 
+        DateTime.now().add(const Duration(days: 1));
+    
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _returnDate ?? firstDate,
+      firstDate: firstDate,
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: Color(0xFF7A3BE6),
+              onPrimary: Colors.white,
+              surface: Color(0xFF121216),
+              onSurface: Colors.white,
+            ),
+            dialogBackgroundColor: const Color(0xFF121216),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _returnDate = picked;
+      });
+    }
+  }
+
+  Future<void> _showLocationPicker({required bool isPickup}) async {
+    final String? selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF121216),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                isPickup ? 'Select Pickup Location' : 'Select Return Location',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _locations.length,
+                  itemBuilder: (context, index) {
+                    final location = _locations[index];
+                    final isSelected = isPickup
+                        ? _pickupLocation == location
+                        : _returnLocation == location;
+                    
+                    return ListTile(
+                      leading: Icon(
+                        Icons.place,
+                        color: isSelected ? const Color(0xFF7A3BE6) : Colors.white54,
+                      ),
+                      title: Text(
+                        location,
+                        style: TextStyle(
+                          color: isSelected ? const Color(0xFF7A3BE6) : Colors.white,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                      trailing: isSelected
+                          ? const Icon(Icons.check, color: Color(0xFF7A3BE6))
+                          : null,
+                      onTap: () => Navigator.pop(context, location),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected != null) {
+      setState(() {
+        if (isPickup) {
+          _pickupLocation = selected;
+        } else {
+          _returnLocation = selected;
+        }
+      });
+    }
+  }
+
+  Future<void> _confirmRental() async {
+    if (!_isFormValid) return;
+
+    setState(() {
+      _isProcessing = true;
+    });
+
+    // Simulate processing delay
+    await Future.delayed(const Duration(milliseconds: 800));
+
+    final rental = Rental(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      title: widget.carTitle,
+      status: RentalStatus.active,
+      imageAsset: widget.imageAsset,
+      startDate: _pickupDate!,
+      endDate: _returnDate!,
+      pickupLocation: _pickupLocation!,
+      dropoffLocation: _returnLocation!,
+      price: _totalPrice,
+      provider: '', 
+      rating: 0.0,  
+    );
+
+    if (mounted) {
+      Provider.of<RentalProvider>(context, listen: false).addRental(rental);
+
+      setState(() {
+        _isProcessing = false;
+      });
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Rental confirmed successfully!'),
+          backgroundColor: Color(0xFF2ECC71),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      // Navigate back to home or rentals screen
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+    final double buttonHeight = (56 * scale).clamp(44.0, 60.0);
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0B0D),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Rental details',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20 * scale,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(20 * scale),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Date Selection Section
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildDateField(
+                      label: 'Pickup Date',
+                      date: _pickupDate,
+                      onTap: () => _selectPickupDate(context),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _buildDateField(
+                      label: 'Return Date',
+                      date: _returnDate,
+                      onTap: () => _selectReturnDate(context),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20 * scale),
+
+              // Duration Display
+              Text(
+                'Duration : $_numberOfDays days',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 16 * scale,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(height: 12 * scale),
+
+              // Info Banner
+              Container(
+                padding: EdgeInsets.all(12 * scale),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF121216),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: Colors.white12,
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: Colors.white54,
+                      size: 20 * scale,
+                    ),
+                    SizedBox(width: 12 * scale),
+                    Expanded(
+                      child: Text(
+                        'Duration and price will update when dates are selected',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.7),
+                          fontSize: 13 * scale,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 24 * scale),
+
+              // Pickup Location
+              _buildLocationField(
+                label: 'Pickup location',
+                value: _pickupLocation,
+                onTap: () => _showLocationPicker(isPickup: true),
+                icon: Icons.location_on,
+              ),
+              SizedBox(height: 16 * scale),
+
+              // Return Location
+              _buildLocationField(
+                label: 'Return location',
+                value: _returnLocation,
+                onTap: () => _showLocationPicker(isPickup: false),
+                icon: Icons.arrow_downward,
+              ),
+              SizedBox(height: 32 * scale),
+
+              // Price Summary Card
+              Container(
+                padding: EdgeInsets.all(20 * scale),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF121216),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white12,
+                    width: 1,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Price summary',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18 * scale,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 20 * scale),
+                    _buildPriceRow(
+                      'Base rate per day',
+                      _numberOfDays > 0
+                          ? '${NumberFormat('#,###').format(widget.baseRatePerDay)} DA'
+                          : '—',
+                    ),
+                    SizedBox(height: 12 * scale),
+                    _buildPriceRow(
+                      'Number of days',
+                      _numberOfDays > 0 ? _numberOfDays.toString() : '—',
+                    ),
+                    SizedBox(height: 12 * scale),
+                    _buildPriceRow(
+                      'Subtotal',
+                      _numberOfDays > 0
+                          ? '${NumberFormat('#,###').format(_subtotal)} DA'
+                          : '—',
+                    ),
+                    SizedBox(height: 12 * scale),
+                    _buildPriceRow(
+                      'Taxes & fees (12%)',
+                      _numberOfDays > 0
+                          ? '${NumberFormat('#,###').format(_taxesAndFees)} DA'
+                          : '—',
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16 * scale),
+                      child: const Divider(color: Colors.white12, height: 1),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'TOTAL PRICE :',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16 * scale,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              _numberOfDays > 0
+                                  ? '${NumberFormat('#,###').format(_totalPrice)} DA'
+                                  : 'Will calculate automatically',
+                              style: TextStyle(
+                                color: _numberOfDays > 0
+                                    ? const Color(0xFF7A3BE6)
+                                    : Colors.white54,
+                                fontSize: 16 * scale,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 32 * scale),
+
+              // Confirm Button
+              SizedBox(
+                width: double.infinity,
+                height: buttonHeight,
+                child: ElevatedButton(
+                  onPressed: _isFormValid && !_isProcessing
+                      ? _confirmRental
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF7A3BE6),
+                    disabledBackgroundColor: const Color(0xFF7A3BE6).withOpacity(0.3),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12 * scale),
+                    ),
+                    elevation: 0,
+                    minimumSize: Size(double.infinity, buttonHeight),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: _isProcessing
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Confirm',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16 * scale,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              SizedBox(height: 20 * scale),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateField({
+    required String label,
+    required DateTime? date,
+    required VoidCallback onTap,
+  }) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 14 * scale,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        SizedBox(height: 8 * scale),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 14 * scale),
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: const Color(0xFF7A3BE6),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  date != null
+                      ? DateFormat('MM/dd/yyyy').format(date)
+                      : 'mm/dd/yyyy',
+                  style: TextStyle(
+                    color: date != null ? Colors.white : Colors.white38,
+                    fontSize: 14 * scale,
+                  ),
+                ),
+                Icon(
+                  Icons.calendar_today,
+                  color: const Color(0xFF7A3BE6),
+                  size: 18 * scale,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationField({
+    required String label,
+    required String? value,
+    required VoidCallback onTap,
+    required IconData icon,
+  }) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 14 * scale,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        SizedBox(height: 8 * scale),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 14 * scale),
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: const Color(0xFF7A3BE6),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    value ?? 'select location',
+                    style: TextStyle(
+                      color: value != null ? Colors.white : Colors.white38,
+                      fontSize: 14 * scale,
+                    ),
+                  ),
+                ),
+                Icon(
+                  icon == Icons.arrow_downward ? Icons.arrow_drop_down : icon,
+                  color: const Color(0xFF7A3BE6),
+                  size: 20 * scale,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPriceRow(String label, String value) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 15 * scale,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 15 * scale,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}

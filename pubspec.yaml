@@ -30,12 +30,25 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   google_fonts: ^6.3.0
-  logger: ^2.4.0
+  intl: ^0.20.2
+
+  # State Management
+  flutter_bloc: ^8.1.3
+  equatable: ^2.0.5
+
+  # Local Database
+  sqflite: ^2.3.0
+  path: ^1.8.3
+
+  # Dependency Injection (optional but recommended)
+  get_it: ^7.6.4
 
 dev_dependencies:
   flutter_test:
@@ -46,7 +59,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -60,9 +73,12 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/
-    - assets/images/welcome_pic.png
-    - assets/images/car.png
+    - lib/assets/images/
+    - lib/assets/images/welcome_pic.png
+    - lib/data/datasources/local/data_sample.json
+
+  # Localization
+  generate: true
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
