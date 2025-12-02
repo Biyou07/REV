@@ -15,24 +15,15 @@ migrate_working_dir/
 *.ipr
 *.iws
 .idea/
-*.iml
-out/
-*.iml
 out/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-.vscode/
+# VS Code
 .vscode/
 
 # Flutter/Dart/Pub related
-
 .dart_tool/
 .flutter-plugins
-.flutter-plugins
 .flutter-plugins-dependencies
-.packages
 .packages
 .pub-cache/
 .pub/
@@ -44,33 +35,16 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-
-# Android related
+# Platform folders
 android/
-
-# iOS/XCode related
 ios/
-
-# macOS related
-macos/
-
-
-# Linux related
 linux/
-
-# Windows related
-windows/
-
-
-# Web related
+macos/
 web/
-
+windows/
 
 # Coverage
 coverage/
-
-# Exceptions to above rules.
-ios/
 
 # Environment and secrets
 .env
@@ -83,7 +57,6 @@ GoogleService-Info.plist
 firebase_options.dart
 
 # Test coverage
-coverage/
 test/.test_coverage.dart
 test_driver/
 
