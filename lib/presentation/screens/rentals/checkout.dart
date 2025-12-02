@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../../../models/rental.dart';
-import '../../../../providers/rental_provider.dart';
+import '../../../../domain/entities/rental.dart';
+import '../../../../data/repositories/rental_provider.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final String carTitle;

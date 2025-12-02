@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:rev/providers/rental_provider.dart';
-import 'package:rev/views/screens/rentals/my_rentals_screen.dart';
+import 'package:rev/data/repositories/rental_provider.dart';
+import 'package:rev/presentation/screens/rentals/my_rentals_screen.dart';
 
 void main() {
   group('MyRentalsScreen Widget Tests', () {

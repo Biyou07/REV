@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../commons/constants.dart';
+import '../../../../core/constants/constants.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.onSignUp, this.onLogin});

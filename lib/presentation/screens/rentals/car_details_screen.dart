@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../models/rental.dart';
-import '../../../../providers/rental_provider.dart';
+import '../../../../domain/entities/rental.dart';
+import '../../../../data/repositories/rental_provider.dart';
 import '../../widgets/app_bottom_nav.dart';
 
 class CarDetailsScreen extends StatelessWidget {

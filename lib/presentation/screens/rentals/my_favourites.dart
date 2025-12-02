@@ -53,7 +53,8 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
   }
 
   Future<void> _loadInitialData() async {
-    final String raw = await rootBundle.loadString('lib/data/data_sample.json');
+    final String raw = await rootBundle
+        .loadString('lib/data/datasources/local/data_sample.json');
     final List<dynamic> list = json.decode(raw) as List<dynamic>;
     _carDatabase.clear();
     _carDatabase.addAll(list.cast<Map<String, dynamic>>());

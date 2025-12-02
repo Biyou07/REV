@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../commons/constants.dart';
+import '../../../../core/constants/constants.dart';
 import '../../main.dart';
 
 class AppBottomNavBar extends StatelessWidget {

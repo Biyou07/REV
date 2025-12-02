@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'dart:convert';
-import '../../../../models/rental.dart';
+import '../../../../domain/entities/rental.dart';
 import '../../widgets/app_bottom_nav.dart';
 
 class MyRentalsScreen extends StatefulWidget {
@@ -23,8 +23,8 @@ class _MyRentalsScreenState extends State<MyRentalsScreen> {
 
   Future<void> _loadRentalsData() async {
     try {
-      final String raw =
-          await rootBundle.loadString('lib/data/data_sample.json');
+      final String raw = await rootBundle
+          .loadString('lib/data/datasources/local/data_sample.json');
       final List<dynamic> list = json.decode(raw) as List<dynamic>;
 
       setState(() {

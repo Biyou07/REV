@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'dart:convert';
-import '../models/rental.dart';
+import '../../domain/entities/rental.dart';
 
 class RentalProvider with ChangeNotifier {
   List<Rental> _rentals = [];
@@ -15,7 +15,8 @@ class RentalProvider with ChangeNotifier {
 
   Future<void> _loadFromJson() async {
     try {
-      final String raw = await rootBundle.loadString('lib/data/data_sample.json');
+      final String raw = await rootBundle
+          .loadString('lib/data/datasources/local/data_sample.json');
       final List<dynamic> list = json.decode(raw) as List<dynamic>;
       _rentals = list.map((e) {
         final Map<String, dynamic> c = e as Map<String, dynamic>;

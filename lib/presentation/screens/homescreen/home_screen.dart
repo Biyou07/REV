@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'dart:convert';
 import 'dart:math';
-import '../../../commons/constants.dart';
+import '../../../../core/constants/constants.dart';
 import '../../widgets/app_bottom_nav.dart';
-import '../../../models/rental.dart';
+import '../../../../domain/entities/rental.dart';
 import '../../../main.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -28,8 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadCars() async {
     try {
-      final String raw =
-          await rootBundle.loadString('lib/data/data_sample.json');
+      final String raw = await rootBundle
+          .loadString('lib/data/datasources/local/data_sample.json');
       final List<dynamic> list = json.decode(raw) as List<dynamic>;
       setState(() {
         _cars = list.cast<Map<String, dynamic>>();

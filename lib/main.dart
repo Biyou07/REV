@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'providers/rental_provider.dart';
-import 'views/screens/welcome/splash_screen.dart';
-import 'views/screens/welcome/welcome_screen.dart';
-import 'views/screens/auth/login_screen.dart';
-import 'views/screens/auth/signup_screen.dart';
-import 'views/screens/homescreen/home_screen.dart';
-import 'views/screens/rentals/car_details_screen.dart';
-import 'views/screens/rentals/my_favourites.dart';
-import 'views/screens/rentals/my_rentals_screen.dart';
-import 'models/rental.dart';
+import 'data/repositories/rental_provider.dart';
+import 'presentation/screens/welcome/splash_screen.dart';
+import 'presentation/screens/welcome/welcome_screen.dart';
+import 'presentation/screens/auth/login_screen.dart';
+import 'presentation/screens/auth/signup_screen.dart'; 
+import 'presentation/screens/homescreen/home_screen.dart';
+import 'presentation/screens/rentals/car_details_screen.dart';
+import 'presentation/screens/rentals/my_favourites.dart';
+import 'presentation/screens/rentals/my_rentals_screen.dart';
+import 'domain/entities/rental.dart';
 
 void main() => runApp(const MyApp());
 

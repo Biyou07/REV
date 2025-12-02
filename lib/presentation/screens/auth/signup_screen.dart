@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 // removed custom text field for this page-specific dark style
 import '../../widgets/custom_button.dart';
-import '../../../../commons/constants.dart';
-import '../../../../controllers/signup_controller.dart';
+import '../../../../core/constants/constants.dart';
+import '../../controllers/signup_controller.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
