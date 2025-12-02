@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../commons/constants.dart' as commons;
+import '../../../../core/constants/constants.dart' as commons;
 
 class CustomButton extends StatelessWidget {
   const CustomButton({

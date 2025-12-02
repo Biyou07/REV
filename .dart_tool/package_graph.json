@@ -16,6 +16,7 @@
         "google_fonts",
         "intl",
         "path",
+        "provider",
         "sqflite"
       ],
       "devDependencies": [
@@ -122,6 +123,15 @@
         "flutter",
         "intl",
         "path"
+      ]
+    },
+    {
+      "name": "provider",
+      "version": "6.1.5+1",
+      "dependencies": [
+        "collection",
+        "flutter",
+        "nested"
       ]
     },
     {
@@ -270,15 +280,6 @@
       ]
     },
     {
-      "name": "provider",
-      "version": "6.1.5+1",
-      "dependencies": [
-        "collection",
-        "flutter",
-        "nested"
-      ]
-    },
-    {
       "name": "bloc",
       "version": "8.1.4",
       "dependencies": [
@@ -312,6 +313,13 @@
       "version": "3.0.6",
       "dependencies": [
         "typed_data"
+      ]
+    },
+    {
+      "name": "nested",
+      "version": "1.0.0",
+      "dependencies": [
+        "flutter"
       ]
     },
     {
@@ -396,13 +404,6 @@
       "name": "platform",
       "version": "3.1.6",
       "dependencies": []
-    },
-    {
-      "name": "nested",
-      "version": "1.0.0",
-      "dependencies": [
-        "flutter"
-      ]
     },
     {
       "name": "path_provider_windows",
