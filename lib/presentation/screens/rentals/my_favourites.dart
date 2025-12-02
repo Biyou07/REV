@@ -63,7 +63,8 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
       _favourites.add(
         FavouriteCar(
           id: '${DateTime.now().millisecondsSinceEpoch}_$i',
-          title: '${carData['car_make']} ${carData['car_model']} ${carData['car_year']}',
+          title:
+              '${carData['car_make']} ${carData['car_model']} ${carData['car_year']}',
           imageAsset: carData['image_url'],
           price: (carData['pricing'][0]['price'] as num).toDouble() * 1000,
           days: carData['pricing'][0]['days'] as int,
@@ -179,7 +180,8 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
+          icon:
+              Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -285,7 +287,8 @@ class _FavouriteCarCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(18 * scale)),
+            borderRadius:
+                BorderRadius.vertical(top: Radius.circular(18 * scale)),
             child: Stack(
               children: [
                 Hero(
@@ -331,7 +334,9 @@ class _FavouriteCarCard extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        car.isFavourite ? Icons.favorite : Icons.favorite_border,
+                        car.isFavourite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
                         color: car.isFavourite
                             ? const Color(0xFF7A3BE6)
                             : Colors.white,
