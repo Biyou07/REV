@@ -9,7 +9,8 @@ class AppColors {
 
   static const Color background = Colors.white;
   static const Color surface = Color(0xFF151515);
-
+  static const Color navbarBackground = Color(0xFF1E1E1E); // Dark gray for navbar
+  
   static const Color textPrimary = Color(0xFF151515);
   static const Color textOnPrimary = Colors.white;
 

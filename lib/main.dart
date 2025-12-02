@@ -5,6 +5,8 @@ import 'views/screens/welcome/welcome_screen.dart';
 import 'views/screens/auth/login_screen.dart';
 import 'views/screens/auth/signup_screen.dart';
 import 'views/screens/homescreen/home_screen.dart';
+import 'puzzle/app_routes.dart';
+import 'puzzle/views/grid_view.dart' as puzzle;
 
 void main() => runApp(const MyApp());
 
@@ -53,6 +55,7 @@ class MyApp extends StatelessWidget {
         '/login': (context) => const LoginScreen(),
         '/signup': (context) => const SignUpScreen(),
         '/home': (context) => const HomeScreen(),
+        '/grid': (context) => const puzzle.PuzzleGridView(),
       },
     );
   }
