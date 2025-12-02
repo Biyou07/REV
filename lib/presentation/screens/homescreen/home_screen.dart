@@ -1,70 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import 'dart:convert';
-import 'dart:math';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/constants.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../../../domain/entities/rental.dart';
 import '../../../main.dart';
+import '../../../Bloc/home_data_cubit.dart';
+import '../../../Bloc/home_data_state.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => HomeDataCubit()..loadCars(),
+      child: const _HomeScreenContent(),
+    );
+  }
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0; // bottom nav index
-  String _selectedCategory = 'all'; // all | events | family | vacation
-
-  List<Map<String, dynamic>> _cars = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCars();
-  }
-
-  Future<void> _loadCars() async {
-    try {
-      final String raw = await rootBundle
-          .loadString('lib/data/datasources/local/data_sample.json');
-      final List<dynamic> list = json.decode(raw) as List<dynamic>;
-      setState(() {
-        _cars = list.cast<Map<String, dynamic>>();
-      });
-    } catch (_) {
-      // keep empty on failure
-    }
-  }
+class _HomeScreenContent extends StatelessWidget {
+  const _HomeScreenContent();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pureBlack,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Hero Section with Car Image and Search Bar
-            _buildHeroSection(),
+        child: BlocBuilder<HomeDataCubit, HomeDataState>(
+          builder: (context, state) {
+            final cubit = context.read<HomeDataCubit>();
 
-            // Category Filter Section
-            _buildCategorySection(),
+            return Column(
+              children: [
+                // Hero Section with Car Image and Search Bar
+                _buildHeroSection(),
 
-            // Content Sections
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ..._buildSectionsForSelected(),
-                    const SizedBox(height: 80), // Space for navbar
-                  ],
+                // Category Filter Section
+                _buildCategorySection(cubit, state),
+
+                // Content Sections
+                Expanded(
+                  child: _buildContent(context, cubit, state),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
@@ -137,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCategorySection() {
+  Widget _buildCategorySection(HomeDataCubit cubit, HomeDataState state) {
     return Container(
       height: 60,
       margin: const EdgeInsets.symmetric(vertical: 16),
@@ -147,17 +128,13 @@ class _HomeScreenState extends State<HomeScreen> {
         itemCount: 4,
         itemBuilder: (context, index) {
           final cat = ['all', 'events', 'family', 'vacation'][index];
-          final isSelected = _selectedCategory == cat;
+          final isSelected = state.selectedCategory == cat;
           return Container(
             margin: const EdgeInsets.only(right: 12),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: () {
-                  setState(() {
-                    _selectedCategory = cat;
-                  });
-                },
+                onTap: () => cubit.selectCategory(cat),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   padding:
@@ -200,35 +177,92 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List<Widget> _buildSectionsForSelected() {
-    if (_selectedCategory == 'all') {
-      return [
-        _buildCarSection(
-            title: 'Marriages / Events', categoryKey: 'marriages/events'),
-        const SizedBox(height: 12),
-        _buildCarSection(title: 'Family', categoryKey: 'family'),
-        const SizedBox(height: 12),
-        _buildCarSection(title: 'Vacation', categoryKey: 'vacation'),
-      ];
+  Widget _buildContent(
+      BuildContext context, HomeDataCubit cubit, HomeDataState state) {
+    if (state.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      );
     }
-    String key =
-        _selectedCategory == 'events' ? 'marriages/events' : _selectedCategory;
-    String title = _selectedCategory == 'events'
-        ? 'Marriages / Events'
-        : (_selectedCategory[0].toUpperCase() + _selectedCategory.substring(1));
-    return [
-      _buildCarSection(title: title, categoryKey: key),
-    ];
+
+    if (state.hasError) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              color: Colors.red,
+              size: 64,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Failed to load cars',
+              style: TextStyle(
+                color: AppColors.pureWhite.withOpacity(0.8),
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => cubit.loadCars(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
+              child: const Text(
+                'Retry',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (state.cars.isEmpty) {
+      return Center(
+        child: Text(
+          'No cars available',
+          style: TextStyle(
+            color: AppColors.pureWhite.withOpacity(0.6),
+            fontSize: 16,
+          ),
+        ),
+      );
+    }
+
+    final sections = cubit.getSectionsToShow();
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final section in sections) ...[
+            _buildCarSection(
+              context: context,
+              cubit: cubit,
+              title: section['title']!,
+              categoryKey: section['key']!,
+            ),
+            const SizedBox(height: 12),
+          ],
+          const SizedBox(height: 80), // Space for navbar
+        ],
+      ),
+    );
   }
 
-  Widget _buildCarSection(
-      {required String title, required String categoryKey}) {
-    final List<Map<String, dynamic>> cars = _cars
-        .where((c) =>
-            (c['category_type'] as String).toLowerCase() ==
-            categoryKey.toLowerCase())
-        .toList();
+  Widget _buildCarSection({
+    required BuildContext context,
+    required HomeDataCubit cubit,
+    required String title,
+    required String categoryKey,
+  }) {
+    final cars = cubit.filterCarsByCategoryKey(categoryKey);
     if (cars.isEmpty) return const SizedBox.shrink();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -252,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
             itemCount: cars.length,
             itemBuilder: (context, index) {
               final car = cars[index];
-              return _buildCarCard(car);
+              return _buildCarCard(context, cubit, car);
             },
           ),
         ),
@@ -260,9 +294,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCarCard(Map<String, dynamic> car) {
+  Widget _buildCarCard(
+      BuildContext context, HomeDataCubit cubit, Map<String, dynamic> car) {
     return InkWell(
-      onTap: () => _openDetails(car),
+      onTap: () => _navigateToCarDetails(context, cubit, car),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         width: 220,
@@ -312,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _formatRandomPrice(car['pricing'] as List<dynamic>),
+                    cubit.formatRandomPrice(car['pricing'] as List<dynamic>),
                     style: TextStyle(
                       color: AppColors.pureWhite.withOpacity(0.7),
                       fontSize: 12,
@@ -346,38 +381,26 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  String _formatRandomPrice(List<dynamic> pricing) {
-    if (pricing.isEmpty) return '';
-    final choice =
-        pricing[Random().nextInt(pricing.length)] as Map<String, dynamic>;
-    final int days = choice['days'] as int;
-    final num price = choice['price'] as num;
-    return '${price.toStringAsFixed(0)}.000 DA for ${days}days';
-  }
+  // UI Layer Methods (Navigation and Filtering)
 
-  void _openDetails(Map<String, dynamic> car) {
+  void _navigateToCarDetails(
+      BuildContext context, HomeDataCubit cubit, Map<String, dynamic> car) {
+    final rentalData = cubit.createRentalDataFromCar(car);
+
     final rental = Rental(
-      id: '${car['car_make']}-${car['car_model']}-${car['car_year']}',
-      title: '${car['car_make']} ${car['car_model']} ${car['car_year']}',
+      id: rentalData['id'] as String,
+      title: rentalData['title'] as String,
       status: RentalStatus.active,
       startDate: DateTime.now(),
       endDate: DateTime.now().add(const Duration(days: 3)),
       pickupLocation: 'Downtown',
       dropoffLocation: 'Airport',
-      price: (car['pricing'] as List<dynamic>).isNotEmpty
-          ? ((car['pricing'] as List<dynamic>)[
-                      Random().nextInt((car['pricing'] as List).length)]
-                  as Map<String, dynamic>)['price'] *
-              1000.0
-          : 0.0,
-      imageAsset: car['image_url'] as String,
-      provider: car['agency_name'] as String? ?? 'Provider',
-      rating: (car['reviews'] as num).toDouble(),
+      price: rentalData['price'] as double,
+      imageAsset: rentalData['imageAsset'] as String,
+      provider: rentalData['provider'] as String,
+      rating: rentalData['rating'] as double,
     );
+
     Navigator.of(context).pushNamed(AppRoutes.carDetails, arguments: rental);
   }
-
-  // bottom nav moved to shared widget
-
-  // data now loaded from JSON; sample removed
 }

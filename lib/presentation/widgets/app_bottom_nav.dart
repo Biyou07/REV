@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/constants.dart';
 import '../../main.dart';
+import 'nav_item.dart';
 
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({super.key, required this.currentIndex});
@@ -49,25 +50,25 @@ class AppBottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _NavItem(
+              NavItem(
                 icon: Icons.home,
                 label: 'home',
                 isSelected: currentIndex == 0,
                 onTap: () => _navigate(context, 0),
               ),
-              _NavItem(
+              NavItem(
                 icon: Icons.favorite,
                 label: 'favorite',
                 isSelected: currentIndex == 1,
                 onTap: () => _navigate(context, 1),
               ),
-              _NavItem(
+              NavItem(
                 icon: Icons.directions_car,
                 label: 'my rentals',
                 isSelected: currentIndex == 2,
                 onTap: () => _navigate(context, 2),
               ),
-              _NavItem(
+              NavItem(
                 icon: Icons.person,
                 label: 'profile',
                 isSelected: currentIndex == 3,
@@ -80,44 +81,3 @@ class AppBottomNavBar extends StatelessWidget {
     );
   }
 }
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = isSelected ? AppColors.primary : AppColors.pureWhite.withOpacity(0.6);
-    return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(color: color, fontSize: 12, fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
