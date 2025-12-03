@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'data/repositories/rental_provider.dart';
+import 'Bloc/rental_cubit.dart';
 import 'presentation/screens/welcome/splash_screen.dart';
 import 'presentation/screens/welcome/welcome_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
@@ -19,9 +19,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => RentalProvider()),
+        BlocProvider(create: (_) => RentalCubit()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

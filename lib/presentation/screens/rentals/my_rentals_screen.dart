@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../domain/entities/rental.dart';
-import '../../../../data/repositories/rental_provider.dart';
+import '../../../../Bloc/rental_cubit.dart';
+import '../../../../Bloc/rental_state.dart';
 import '../../widgets/app_bottom_nav.dart';
 
 class MyRentalsScreen extends StatelessWidget {
   const MyRentalsScreen({super.key});
 
   void _deleteRental(BuildContext context, String rentalId) {
-    Provider.of<RentalProvider>(context, listen: false).deleteRental(rentalId);
+    context.read<RentalCubit>().deleteRental(rentalId);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Rental deleted successfully'),
@@ -40,9 +41,9 @@ class MyRentalsScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Consumer<RentalProvider>(
-        builder: (context, provider, child) {
-          final rentals = provider.rentals;
+      body: BlocBuilder<RentalCubit, RentalState>(
+        builder: (context, state) {
+          final rentals = state.rentals;
           
           return rentals.isEmpty
               ? const Center(

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../domain/entities/rental.dart';
-import '../../../../data/repositories/rental_provider.dart';
+import '../../../../Bloc/rental_cubit.dart';
 
 
 class CheckoutScreen extends StatefulWidget {
@@ -238,7 +238,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
 
     if (mounted) {
-      Provider.of<RentalProvider>(context, listen: false).addRental(rental);
+      context.read<RentalCubit>().addRental(rental);
 
       setState(() {
         _isProcessing = false;
