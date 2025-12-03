@@ -4,11 +4,14 @@ import 'package:intl/intl.dart';
 import '../../../../domain/entities/rental.dart';
 import '../../../../data/repositories/rental_provider.dart';
 
+
 class CheckoutScreen extends StatefulWidget {
   final String carTitle;
   final String imageAsset;
   final double baseRatePerDay;
   final String heroTag;
+  final String provider;
+  final double rating;
 
   const CheckoutScreen({
     super.key,
@@ -16,6 +19,8 @@ class CheckoutScreen extends StatefulWidget {
     required this.imageAsset,
     required this.baseRatePerDay,
     this.heroTag = 'car',
+    this.provider = 'Provider',
+    this.rating = 0.0,
   });
 
   @override
@@ -228,8 +233,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       pickupLocation: _pickupLocation!,
       dropoffLocation: _returnLocation!,
       price: _totalPrice,
-      provider: '', 
-      rating: 0.0,  
+      provider: widget.provider,
+      rating: widget.rating,
     );
 
     if (mounted) {

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../domain/entities/rental.dart';
 import '../../../../data/repositories/rental_provider.dart';
 import '../../widgets/app_bottom_nav.dart';
+import './checkout.dart' ;
 
 class CarDetailsScreen extends StatelessWidget {
   final Rental rental;
@@ -361,7 +362,26 @@ class CarDetailsScreen extends StatelessWidget {
                     height: 56,
                     child: ElevatedButton(
                       onPressed: () {
-                        // TODO: Implement continue action
+                        // Calculate base rate per day from total price
+                        // Assuming the rental.price shown is for a default period
+                        // We'll use it as a base rate, and checkout will recalculate based on selected dates
+                        final baseRatePerDay = rental.price / 1.12; // Remove taxes to get base, then divide by default days
+                        // Default to 3 days if we can't determine from dates
+                        final defaultDays = rental.endDate.difference(rental.startDate).inDays;
+                        final dailyRate = defaultDays > 0 ? baseRatePerDay / defaultDays : rental.price / 3;
+                        
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => CheckoutScreen(
+                              carTitle: rental.title,
+                              imageAsset: rental.imageAsset,
+                              baseRatePerDay: dailyRate,
+                              heroTag: '$heroTag-${rental.id}',
+                              provider: rental.provider,
+                              rating: rental.rating,
+                            ),
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF7A3BE6),
