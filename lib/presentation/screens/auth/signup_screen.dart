@@ -51,19 +51,20 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
           await cubit.submit();
         }
 
+        final theme = Theme.of(context);
         return Scaffold(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
             elevation: 0,
-            backgroundColor: const Color(0xFF1E1E1E),
-            foregroundColor: AppColors.pureWhite,
-            title: const Text('Sign Up'),
+            backgroundColor: Colors.transparent,
+            foregroundColor: theme.colorScheme.onSurface,
+            title: Text('Sign Up', style: TextStyle(color: theme.colorScheme.onSurface)),
             centerTitle: false,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
               child: Container(
                 height: 1,
-                color: Colors.white.withOpacity(0.12),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
               ),
             ),
           ),

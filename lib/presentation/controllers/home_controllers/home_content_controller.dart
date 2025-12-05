@@ -41,23 +41,30 @@ class HomeContentController {
             size: 64,
           ),
           const SizedBox(height: 16),
-          Text(
-            'Failed to load cars',
-            style: TextStyle(
-              color: AppColors.pureWhite.withOpacity(0.8),
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () => cubit.loadCars(),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
-            child: const Text(
-              'Retry',
-              style: TextStyle(color: Colors.white),
-            ),
+          Builder(
+            builder: (context) {
+              final theme = Theme.of(context);
+              return Column(
+                children: [
+                  Text(
+                    'Failed to load cars',
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => cubit.loadCars(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -66,12 +73,16 @@ class HomeContentController {
 
   static Widget _buildEmptyState() {
     return Center(
-      child: Text(
-        'No cars available',
-        style: TextStyle(
-          color: AppColors.pureWhite.withOpacity(0.6),
-          fontSize: 16,
-        ),
+      child: Builder(
+        builder: (context) {
+          return Text(
+            'No cars available',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+              fontSize: 16,
+            ),
+          );
+        },
       ),
     );
   }

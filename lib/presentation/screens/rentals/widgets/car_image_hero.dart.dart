@@ -51,16 +51,21 @@ class CarImageHero extends StatelessWidget {
   }
 
   Widget _buildErrorPlaceholder() {
-    return Container(
-      height: 300,
-      color: const Color(0xFF1A1A1D),
-      child: const Center(
-        child: Icon(
-          Icons.image_not_supported,
-          color: Colors.white54,
-          size: 64,
-        ),
-      ),
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          height: 300,
+          color: theme.colorScheme.surfaceVariant,
+          child: Center(
+            child: Icon(
+              Icons.image_not_supported,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              size: 64,
+            ),
+          ),
+        );
+      },
     );
   }
 

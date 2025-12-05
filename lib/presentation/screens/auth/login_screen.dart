@@ -33,17 +33,21 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
     final double horiz = (size.width * 0.08).clamp(16, 28);
     final double spacing = (size.height * 0.02).clamp(12, 20);
 
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: const Color(0xFF1E1E1E),
-        foregroundColor: AppColors.pureWhite,
-        title: const Text('Log in'),
+        backgroundColor: Colors.transparent,
+        foregroundColor: theme.colorScheme.onSurface,
+        title: Text('Log in', style: TextStyle(color: theme.colorScheme.onSurface)),
         centerTitle: false,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: Colors.white.withOpacity(0.12)),
+          child: Container(
+            height: 1,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+          ),
         ),
       ),
       body: BlocListener<LoginCubit, LoginState>(
@@ -155,14 +159,18 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           isPrimary: true,
                         ),
                         SizedBox(height: spacing),
-                        CustomButton(
-                          label: 'Create an account',
-                          onPressed: () =>
-                              Navigator.of(context).pushNamed('/signup'),
-                          isPrimary: false,
-                          backgroundColor:
-                              Colors.white10, // subtle contrast on dark bg
-                          foregroundColor: AppColors.pureWhite,
+                        Builder(
+                          builder: (context) {
+                            final theme = Theme.of(context);
+                            return CustomButton(
+                              label: 'Create an account',
+                              onPressed: () =>
+                                  Navigator.of(context).pushNamed('/signup'),
+                              isPrimary: false,
+                              backgroundColor: theme.colorScheme.surfaceVariant,
+                              foregroundColor: theme.colorScheme.onSurface,
+                            );
+                          },
                         ),
                       ],
                     ),

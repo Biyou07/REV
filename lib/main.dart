@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'Bloc/rental_cubit.dart';
+import 'Bloc/profile_cubit.dart';
+import 'Bloc/theme_cubit.dart';
+import 'Bloc/theme_state.dart';
+import 'Bloc/locale_cubit.dart';
+import 'Bloc/locale_state.dart';
+import 'l10n/app_localizations.dart';
 import 'presentation/screens/welcome/splash_screen.dart';
 import 'presentation/screens/welcome/welcome_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
@@ -10,6 +16,7 @@ import 'presentation/screens/homescreen/home_screen.dart';
 import 'presentation/screens/rentals/car_details_screen.dart';
 import 'presentation/screens/rentals/my_favourites.dart';
 import 'presentation/screens/rentals/my_rentals_screen.dart';
+import 'presentation/screens/profile/profile_screen.dart';
 import 'domain/entities/rental.dart';
 
 void main() => runApp(const MyApp());
@@ -22,18 +29,29 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => RentalCubit()),
+        BlocProvider(create: (_) => ProfileCubit()),
+        BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => LocaleCubit()),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'REV - Car Rentals',
-        theme: ThemeData(
-          primaryColor: const Color(0xFF7A3BE6),
-          scaffoldBackgroundColor: const Color(0xFF0B0B0D),
-          useMaterial3: true,
-          textTheme: GoogleFonts.montserratTextTheme(),
-        ),
-        initialRoute: AppRoutes.splash,
-        onGenerateRoute: AppRoutes.generateRoute,
+      child: BlocBuilder<ThemeCubit, ThemeState>(
+        builder: (context, themeState) {
+          return BlocBuilder<LocaleCubit, LocaleState>(
+            builder: (context, localeState) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                title: 'REV - Car Rentals',
+                theme: themeState.lightTheme,
+                darkTheme: themeState.darkTheme,
+                themeMode: themeState.materialThemeMode,
+                locale: localeState.locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                initialRoute: AppRoutes.splash,
+                onGenerateRoute: AppRoutes.generateRoute,
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -50,6 +68,7 @@ class AppRoutes {
   static const String carDetails = '/car-details';
   static const String myFavorites = '/my-favorites';
   static const String myRentals = '/my-rentals';
+  static const String profile = '/profile';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -106,6 +125,12 @@ class AppRoutes {
       case myRentals:
         return MaterialPageRoute(
           builder: (_) => const MyRentalsScreen(),
+          settings: settings,
+        );
+
+      case profile:
+        return MaterialPageRoute(
+          builder: (_) => const ProfileScreen(),
           settings: settings,
         );
 
