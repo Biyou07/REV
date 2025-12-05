@@ -17,7 +17,7 @@ import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/rentals/car_details_screen.dart';
 import 'presentation/screens/rentals/my_favourites.dart';
 import 'presentation/screens/rentals/my_rentals_screen.dart';
-import 'presentation/screens/search/search_screen.dart';
+import 'presentation/screens/profile/profile_screen.dart';
 import 'domain/entities/rental.dart';
 
 void main() => runApp(const MyApp());
@@ -136,9 +136,9 @@ class AppRoutes {
           settings: settings,
         );
 
-      case search:
+      case profile:
         return MaterialPageRoute(
-          builder: (_) => const SearchScreen(),
+          builder: (_) => const ProfileScreen(),
           settings: settings,
         );
 
