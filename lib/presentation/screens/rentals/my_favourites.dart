@@ -174,20 +174,21 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0D),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon:
-              Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
+              Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface, size: 20 * scale),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'My favorites',
           style: TextStyle(
-            color: Colors.white,
+            color: theme.colorScheme.onSurface,
             fontSize: 24 * scale,
             fontWeight: FontWeight.bold,
           ),
@@ -196,7 +197,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: _refreshData,
-        backgroundColor: const Color(0xFF121216),
+        backgroundColor: theme.colorScheme.surface,
         color: const Color(0xFF7A3BE6),
         child: _favourites.isEmpty
             ? Center(
@@ -206,13 +207,13 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
                     Icon(
                       Icons.favorite_border,
                       size: 80 * scale,
-                      color: Colors.white24,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
                     ),
                     SizedBox(height: 16 * scale),
                     Text(
                       'No favourites yet',
                       style: TextStyle(
-                        color: Colors.white54,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         fontSize: 18 * scale,
                       ),
                     ),
@@ -268,16 +269,18 @@ class _FavouriteCarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     return Container(
       margin: EdgeInsets.only(bottom: 20 * scale),
       decoration: BoxDecoration(
-        color: const Color(0xFF121216),
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(18 * scale),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -314,7 +317,7 @@ class _FavouriteCarCard extends StatelessWidget {
                         child: Center(
                           child: Icon(
                             Icons.directions_car,
-                            color: Colors.white24,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
                             size: 64 * scale,
                           ),
                         ),
@@ -338,8 +341,8 @@ class _FavouriteCarCard extends StatelessWidget {
                             ? Icons.favorite
                             : Icons.favorite_border,
                         color: car.isFavourite
-                            ? const Color(0xFF7A3BE6)
-                            : Colors.white,
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface,
                         size: 24 * scale,
                       ),
                     ),
@@ -356,7 +359,7 @@ class _FavouriteCarCard extends StatelessWidget {
                 Text(
                   car.title,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: theme.colorScheme.onSurface,
                     fontSize: 20 * scale,
                     fontWeight: FontWeight.bold,
                   ),
@@ -371,11 +374,11 @@ class _FavouriteCarCard extends StatelessWidget {
                         Text(
                           '${NumberFormat('#,###').format(car.price)} DA for ${car.days}days',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: theme.colorScheme.onSurface,
                             fontSize: 14 * scale,
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
-                            decorationColor: Colors.white,
+                            decorationColor: theme.colorScheme.onSurface,
                           ),
                         ),
                         SizedBox(height: 8 * scale),
@@ -384,7 +387,7 @@ class _FavouriteCarCard extends StatelessWidget {
                             Text(
                               car.rating.toString(),
                               style: TextStyle(
-                                color: Colors.white,
+                                color: theme.colorScheme.onSurface,
                                 fontSize: 16 * scale,
                                 fontWeight: FontWeight.bold,
                               ),

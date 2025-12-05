@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart' as commons;
 
 class CustomButton extends StatelessWidget {
   const CustomButton({
@@ -23,8 +22,17 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = backgroundColor ?? (isPrimary ? commons.AppColors.primary : commons.AppColors.surface.withOpacity(0.9));
-    final Color fg = foregroundColor ?? (isPrimary ? commons.AppColors.textOnPrimary : commons.AppColors.pureWhite);
+    final theme = Theme.of(context);
+    
+    final Color bg = backgroundColor ?? 
+        (isPrimary 
+            ? theme.colorScheme.primary 
+            : theme.colorScheme.surface);
+    
+    final Color fg = foregroundColor ?? 
+        (isPrimary 
+            ? theme.colorScheme.onPrimary 
+            : theme.colorScheme.onSurface);
 
     return SizedBox(
       height: height,
@@ -33,19 +41,44 @@ class CustomButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,
+          disabledBackgroundColor: bg.withValues(alpha: 0.3),
+          disabledForegroundColor: fg.withValues(alpha: 0.5),
           shape: const StadiumBorder(),
           elevation: 0,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ).copyWith(
+          overlayColor: WidgetStateProperty.resolveWith<Color?>((states) {
+            if (states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed)) {
+              return bg.withValues(alpha: 0.1);
+            }
+            return Colors.transparent;
+          }),
         ),
         onPressed: onPressed,
         child: icon == null
-            ? Text(label)
+            ? Text(
+                label,
+                style: TextStyle(
+                  color: fg,
+                  fontWeight: FontWeight.w600,
+                ),
+              )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  icon!,
-                  const SizedBox(width: 8),
-                  Text(label),
+                  if (icon != null) ...[
+                    DefaultTextStyle(
+                      style: TextStyle(color: fg),
+                      child: icon!,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: fg,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
       ),

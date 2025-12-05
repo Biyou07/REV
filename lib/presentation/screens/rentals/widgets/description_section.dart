@@ -14,10 +14,10 @@ class DescriptionSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Description',
               style: TextStyle(
-                color: Color(0xFF7A3BE6),
+                color: Theme.of(context).colorScheme.primary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -26,7 +26,7 @@ class DescriptionSection extends StatelessWidget {
             Text(
               cubit.getDescription(),
               style: TextStyle(
-                color: Colors.white.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 14,
                 height: 1.5,
               ),

@@ -22,19 +22,20 @@ class MyRentalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0D),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'My rentals',
           style: TextStyle(
-            color: Colors.white,
+            color: theme.colorScheme.onSurface,
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
@@ -45,21 +46,22 @@ class MyRentalsScreen extends StatelessWidget {
         builder: (context, state) {
           final rentals = state.rentals;
           
+          final theme = Theme.of(context);
           return rentals.isEmpty
-              ? const Center(
+              ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.directions_car_outlined,
                         size: 80,
-                        color: Colors.white24,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       Text(
                         'No rentals yet',
                         style: TextStyle(
-                          color: Colors.white54,
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                           fontSize: 18,
                         ),
                       ),
@@ -102,14 +104,16 @@ class _RentalCard extends StatelessWidget {
     final DateTime startDate = rental.startDate;
     final DateTime endDate = rental.endDate;
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF121216),
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -129,11 +133,11 @@ class _RentalCard extends StatelessWidget {
               errorBuilder: (context, error, stackTrace) {
                 return Container(
                   height: 180,
-                  color: const Color(0xFF1A1A1D),
-                  child: const Center(
+                  color: theme.colorScheme.surfaceVariant,
+                  child: Center(
                     child: Icon(
                       Icons.image_not_supported,
-                      color: Colors.white24,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
                       size: 64,
                     ),
                   ),
@@ -154,8 +158,8 @@ class _RentalCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -171,13 +175,13 @@ class _RentalCard extends StatelessWidget {
                 // Dates
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today,
-                        color: Colors.white54, size: 18),
+                    Icon(Icons.calendar_today,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 18),
                     const SizedBox(width: 8),
                     Text(
                       '${DateFormat('MMM d').format(startDate)} - ${DateFormat('MMM d, yyyy').format(endDate)}',
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                         fontSize: 14,
                       ),
                     ),
@@ -187,13 +191,13 @@ class _RentalCard extends StatelessWidget {
                 // Route
                 Row(
                   children: [
-                    const Icon(Icons.place, color: Colors.white54, size: 18),
+                    Icon(Icons.place, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         '${rental.pickupLocation} → ${rental.dropoffLocation}',
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -207,8 +211,8 @@ class _RentalCard extends StatelessWidget {
                   children: [
                     Text(
                       '${NumberFormat('#,###').format(price)} DA',
-                      style: const TextStyle(
-                        color: Color(0xFF7A3BE6),
+                      style: TextStyle(
+                        color: theme.colorScheme.primary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -223,8 +227,8 @@ class _RentalCard extends StatelessWidget {
                       child: _ActionButton(
                         label: 'View',
                         icon: Icons.visibility,
-                        color: Colors.white,
-                        textColor: Colors.white,
+                        color: theme.colorScheme.onSurface,
+                        textColor: theme.colorScheme.onSurface,
                         isOutlined: true,
                         onTap: () {
                           Navigator.of(context).pushNamed(
@@ -239,8 +243,8 @@ class _RentalCard extends StatelessWidget {
                       child: _ActionButton(
                         label: 'Modify',
                         icon: Icons.edit,
-                        color: const Color(0xFF7A3BE6),
-                        textColor: Colors.white,
+                        color: theme.colorScheme.primary,
+                        textColor: theme.colorScheme.onPrimary,
                         isOutlined: false,
                         onTap: () {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -257,8 +261,8 @@ class _RentalCard extends StatelessWidget {
                     _ActionButton(
                       label: '',
                       icon: Icons.delete_outline,
-                      color: const Color(0xFFFF3B30),
-                      textColor: Colors.white,
+                      color: theme.colorScheme.error,
+                      textColor: theme.colorScheme.onError,
                       isOutlined: false,
                       onTap: () => _showDeleteConfirmation(context),
                     ),
@@ -295,23 +299,26 @@ class _RentalCard extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(BuildContext context) {
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF121216),
-        title: const Text(
+        backgroundColor: theme.colorScheme.surface,
+        title: Text(
           'Delete Rental?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: theme.colorScheme.onSurface),
         ),
-        content: const Text(
+        content: Text(
           'Are you sure you want to delete this rental? This action cannot be undone.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child:
-                const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {

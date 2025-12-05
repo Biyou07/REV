@@ -29,8 +29,11 @@ class CarDetailsScreen extends StatelessWidget {
         rental: rental,
         rentalCubit: context.read<RentalCubit>(),
       ),
-      child: Scaffold(
-        backgroundColor: const Color(0xFF0B0B0D),
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          return Scaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
         body: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -42,13 +45,13 @@ class CarDetailsScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Container(
                 width: double.infinity,
-                color: const Color(0xFF7A3BE6),
+                color: theme.colorScheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
                   rental.title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: theme.colorScheme.onPrimary,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -78,6 +81,8 @@ class CarDetailsScreen extends StatelessWidget {
           ],
         ),
         bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
+          );
+        },
       ),
     );
   }
@@ -110,10 +115,10 @@ class CarDetailsScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(28),
               ),
             ),
-            child: const Text(
+            child: Text(
               'Continue',
               style: TextStyle(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),

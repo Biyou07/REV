@@ -26,33 +26,39 @@ class HomeCategoryController {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   decoration: BoxDecoration(
-                    color:
-                        isSelected ? AppColors.pureWhite : Colors.transparent,
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.surface
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.directions_car,
-                        color: isSelected
-                            ? AppColors.pureBlack
-                            : AppColors.pureWhite,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        cat,
-                        style: TextStyle(
-                          color: isSelected
-                              ? AppColors.pureBlack
-                              : AppColors.pureWhite,
-                          fontSize: 14,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.normal,
-                        ),
-                      ),
-                    ],
+                  child: Builder(
+                    builder: (context) {
+                      final theme = Theme.of(context);
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.directions_car,
+                            color: isSelected
+                                ? theme.colorScheme.onSurface
+                                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            cat,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? theme.colorScheme.onSurface
+                                  : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                              fontSize: 14,
+                              fontWeight:
+                                  isSelected ? FontWeight.w600 : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),

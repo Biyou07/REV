@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
 
 class NavItem extends StatelessWidget {
   const NavItem({
@@ -17,8 +16,10 @@ class NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        isSelected ? AppColors.primary : AppColors.pureWhite.withOpacity(0.6);
+    final theme = Theme.of(context);
+    final Color color = isSelected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface.withValues(alpha: 0.6);
     return Expanded(
       child: Material(
         color: Colors.transparent,

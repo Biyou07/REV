@@ -8,15 +8,16 @@ class ProviderInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF121216),
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          const Icon(Icons.car_rental, color: Colors.white, size: 40),
+          Icon(Icons.car_rental, color: theme.colorScheme.onSurface, size: 40),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -24,16 +25,19 @@ class ProviderInfoCard extends StatelessWidget {
               children: [
                 Text(
                   rental.provider,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'rental provider',
-                  style: TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
@@ -45,15 +49,25 @@ class ProviderInfoCard extends StatelessWidget {
                 children: [
                   Text(
                     '${rental.rating} / 5.0',
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.star, color: Color(0xFF7A3BE6), size: 16),
+                  Icon(
+                    Icons.star,
+                    color: theme.colorScheme.primary,
+                    size: 16,
+                  ),
                 ],
               ),
-              const Text(
+              Text(
                 '12K views',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  fontSize: 12,
+                ),
               ),
             ],
           ),

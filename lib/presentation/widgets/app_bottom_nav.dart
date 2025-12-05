@@ -21,7 +21,7 @@ class AppBottomNavBar extends StatelessWidget {
         target = AppRoutes.myRentals;
         break;
       case 3:
-        target = AppRoutes.home; // placeholder for profile
+        target = AppRoutes.profile;
         break;
       default:
         target = AppRoutes.home;
@@ -33,14 +33,15 @@ class AppBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.navbarBackground,
+      decoration: BoxDecoration(
+        color: theme.bottomNavigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceVariant,
         boxShadow: [
           BoxShadow(
-            color: Colors.black26,
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8,
-            offset: Offset(0, -2),
+            offset: const Offset(0, -2),
           ),
         ],
       ),
