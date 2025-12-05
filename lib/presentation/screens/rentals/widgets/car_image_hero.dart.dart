@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../../Bloc/car_details_cubit.dart';
-import '../../../../../Bloc/car_details_state.dart';
+import '../../../../../Bloc/rental_cubit.dart';
+import '../../../../../Bloc/rental_state.dart';
 import '../../../../../domain/entities/rental.dart';
 
 class CarImageHero extends StatelessWidget {
@@ -87,19 +87,21 @@ class CarImageHero extends StatelessWidget {
     return Positioned(
       top: 50,
       right: 20,
-      child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
+      child: BlocBuilder<RentalCubit, RentalState>(
         builder: (context, state) {
+          final isFavorite = state.selectedRental != null &&
+              state.isFavorite(state.selectedRental!.id);
           return Material(
             color: Colors.black45,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => context.read<CarDetailsCubit>().toggleFavorite(),
+              onTap: () => context.read<RentalCubit>().toggleSelectedFavorite(),
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: Icon(
-                  state.isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: state.isFavorite ? Colors.red : Colors.white,
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : Colors.white,
                 ),
               ),
             ),
@@ -114,7 +116,7 @@ class CarImageHero extends StatelessWidget {
       bottom: 10,
       left: 0,
       right: 0,
-      child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
+      child: BlocBuilder<RentalCubit, RentalState>(
         builder: (context, state) {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -1,23 +1,20 @@
+import 'package:equatable/equatable.dart';
 import '../domain/entities/rental.dart';
 
-class RentalState {
+class RentalState extends Equatable {
   final List<Rental> rentals;
   final Set<String> favorites;
+  final List<Rental> favoriteRentals; // Add this field
+  final Rental? selectedRental;
+  final int currentImageIndex;
 
   const RentalState({
     required this.rentals,
     required this.favorites,
+    this.favoriteRentals = const [], // Add this with default empty list
+    this.selectedRental,
+    this.currentImageIndex = 0,
   });
-
-  RentalState copyWith({
-    List<Rental>? rentals,
-    Set<String>? favorites,
-  }) {
-    return RentalState(
-      rentals: rentals ?? this.rentals,
-      favorites: favorites ?? this.favorites,
-    );
-  }
 
   bool isFavorite(String rentalId) => favorites.contains(rentalId);
 
@@ -29,16 +26,28 @@ class RentalState {
     }
   }
 
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is RentalState &&
-        other.rentals.length == rentals.length &&
-        other.favorites.length == favorites.length &&
-        other.favorites.toString() == favorites.toString();
+  RentalState copyWith({
+    List<Rental>? rentals,
+    Set<String>? favorites,
+    List<Rental>? favoriteRentals, // Add this parameter
+    Rental? selectedRental,
+    int? currentImageIndex,
+  }) {
+    return RentalState(
+      rentals: rentals ?? this.rentals,
+      favorites: favorites ?? this.favorites,
+      favoriteRentals: favoriteRentals ?? this.favoriteRentals, // Add this
+      selectedRental: selectedRental ?? this.selectedRental,
+      currentImageIndex: currentImageIndex ?? this.currentImageIndex,
+    );
   }
 
   @override
-  int get hashCode => rentals.length.hashCode ^ favorites.hashCode;
+  List<Object?> get props => [
+        rentals,
+        favorites,
+        favoriteRentals, // Add this to props
+        selectedRental,
+        currentImageIndex,
+      ];
 }
-

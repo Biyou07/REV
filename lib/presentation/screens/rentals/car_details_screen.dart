@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../domain/entities/rental.dart';
-import '../../../../Bloc/car_details_cubit.dart';
-import '../../../../Bloc/car_details_state.dart';
 import '../../../../Bloc/rental_cubit.dart';
+import '../../../../Bloc/rental_state.dart';
 import '../../widgets/app_bottom_nav.dart';
 import './checkout.dart';
 import 'widgets/car_image_hero.dart.dart';
@@ -24,12 +23,9 @@ class CarDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => CarDetailsCubit(
-        rental: rental,
-        rentalCubit: context.read<RentalCubit>(),
-      ),
-      child: Scaffold(
+    final rentalCubit = context.read<RentalCubit>();
+    rentalCubit.selectRental(rental);
+    return Scaffold(
         backgroundColor: const Color(0xFF0B0B0D),
         body: CustomScrollView(
           slivers: [
@@ -78,14 +74,14 @@ class CarDetailsScreen extends StatelessWidget {
           ],
         ),
         bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
-      ),
-    );
+      );
+    
   }
 
   Widget _buildContinueButton(BuildContext context) {
-    return BlocBuilder<CarDetailsCubit, CarDetailsState>(
+    return BlocBuilder<RentalCubit, RentalState>(
       builder: (context, state) {
-        final cubit = context.read<CarDetailsCubit>();
+        final cubit = context.read<RentalCubit>();
         return SizedBox(
           width: double.infinity,
           height: 56,

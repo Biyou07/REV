@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../Bloc/car_details_cubit.dart';
-import '../../../../Bloc/car_details_state.dart';
+import '../../../../Bloc/rental_cubit.dart';
+import '../../../../Bloc/rental_state.dart';
 
 class PriceSection extends StatelessWidget {
   const PriceSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CarDetailsCubit, CarDetailsState>(
+    return BlocBuilder<RentalCubit, RentalState>(
       builder: (context, state) {
-        final cubit = context.read<CarDetailsCubit>();
+        final cubit = context.read<RentalCubit>();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

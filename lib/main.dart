@@ -88,10 +88,16 @@ class AppRoutes {
         final args = settings.arguments;
         if (args is Rental) {
           return MaterialPageRoute(
-            builder: (_) => CarDetailsScreen(
-              rental: args,
-              heroTag: 'rental',
-            ),
+            builder: (context) {
+              final rentalCubit = context.read<RentalCubit>();
+              return BlocProvider.value(
+                value: rentalCubit,
+                child: CarDetailsScreen(
+                  rental: args,
+                  heroTag: 'rental',
+                ),
+              );
+            },
             settings: settings,
           );
         }
