@@ -1,187 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import 'dart:convert';
+import '../../../../domain/entities/rental.dart';
+import '../../../../Bloc/rental_cubit.dart';
+import '../../../../Bloc/rental_state.dart';
 import '../../widgets/app_bottom_nav.dart';
+import 'widgets/action_button.dart';
 
-class FavouriteCar {
-  final String id;
-  final String title;
-  final String imageAsset;
-  final double price;
-  final int days;
-  final double rating;
-  bool isFavourite;
-
-  FavouriteCar({
-    required this.id,
-    required this.title,
-    required this.imageAsset,
-    required this.price,
-    required this.days,
-    required this.rating,
-    this.isFavourite = true,
-  });
-}
-
-class MyFavouritesScreen extends StatefulWidget {
+class MyFavouritesScreen extends StatelessWidget {
   const MyFavouritesScreen({super.key});
-
-  @override
-  State<MyFavouritesScreen> createState() => _MyFavouritesScreenState();
-}
-
-class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
-  final ScrollController _scrollController = ScrollController();
-  final List<FavouriteCar> _favourites = [];
-  bool _isLoadingMore = false;
-  bool _isRefreshing = false;
-
-  final List<Map<String, dynamic>> _carDatabase = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadInitialData();
-    _scrollController.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _loadInitialData() async {
-    final String raw = await rootBundle
-        .loadString('lib/data/datasources/local/data_sample.json');
-    final List<dynamic> list = json.decode(raw) as List<dynamic>;
-    _carDatabase.clear();
-    _carDatabase.addAll(list.cast<Map<String, dynamic>>());
-    for (int i = 0; i < 10 && i < _carDatabase.length; i++) {
-      final carData = _carDatabase[i];
-      _favourites.add(
-        FavouriteCar(
-          id: '${DateTime.now().millisecondsSinceEpoch}_$i',
-          title:
-              '${carData['car_make']} ${carData['car_model']} ${carData['car_year']}',
-          imageAsset: carData['image_url'],
-          price: (carData['pricing'][0]['price'] as num).toDouble() * 1000,
-          days: carData['pricing'][0]['days'] as int,
-          rating: (carData['reviews'] as num).toDouble(),
-        ),
-      );
-    }
-    setState(() {});
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 200 &&
-        !_isLoadingMore) {
-      _loadMoreData();
-    }
-  }
-
-  Future<void> _loadMoreData() async {
-    if (_isLoadingMore) return;
-
-    setState(() {
-      _isLoadingMore = true;
-    });
-
-    await Future.delayed(const Duration(milliseconds: 1500));
-
-    if (mounted) {
-      setState(() {
-        final startIndex = _favourites.length;
-        for (int i = 0; i < 5; i++) {
-          final carData = _carDatabase[(startIndex + i) % _carDatabase.length];
-          _favourites.add(
-            FavouriteCar(
-              id: '${DateTime.now().millisecondsSinceEpoch}_${startIndex + i}',
-              title: carData['title'],
-              imageAsset: carData['imageAsset'],
-              price: carData['price'],
-              days: carData['days'],
-              rating: carData['rating'],
-            ),
-          );
-        }
-        _isLoadingMore = false;
-      });
-    }
-  }
-
-  Future<void> _refreshData() async {
-    setState(() {
-      _isRefreshing = true;
-    });
-
-    await Future.delayed(const Duration(milliseconds: 1200));
-
-    if (mounted) {
-      setState(() {
-        _favourites.clear();
-        _loadInitialData();
-        _isRefreshing = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Favourites refreshed'),
-          backgroundColor: Color(0xFF2ECC71),
-          duration: Duration(seconds: 1),
-        ),
-      );
-    }
-  }
-
-  void _toggleFavourite(FavouriteCar car) {
-    setState(() {
-      car.isFavourite = !car.isFavourite;
-    });
-
-    if (!car.isFavourite) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${car.title} removed from favourites'),
-          backgroundColor: const Color(0xFFFF3B30),
-          duration: const Duration(seconds: 2),
-          action: SnackBarAction(
-            label: 'UNDO',
-            textColor: Colors.white,
-            onPressed: () {
-              setState(() {
-                car.isFavourite = true;
-              });
-            },
-          ),
-        ),
-      );
-
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted && !car.isFavourite) {
-          setState(() {
-            _favourites.remove(car);
-          });
-        }
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+
     return Scaffold(
       backgroundColor: const Color(0xFF0B0B0D),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon:
-              Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
+          icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -194,63 +34,55 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
         ),
         centerTitle: true,
       ),
-      body: RefreshIndicator(
-        onRefresh: _refreshData,
-        backgroundColor: const Color(0xFF121216),
-        color: const Color(0xFF7A3BE6),
-        child: _favourites.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.favorite_border,
-                      size: 80 * scale,
-                      color: Colors.white24,
-                    ),
-                    SizedBox(height: 16 * scale),
-                    Text(
-                      'No favourites yet',
-                      style: TextStyle(
-                        color: Colors.white54,
-                        fontSize: 18 * scale,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : ListView.builder(
-                controller: _scrollController,
-                padding: EdgeInsets.all(20 * scale),
-                itemCount: _favourites.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == _favourites.length) {
-                    return _isLoadingMore
-                        ? Container(
-                            padding: EdgeInsets.symmetric(vertical: 20 * scale),
-                            child: const Center(
-                              child: SizedBox(
-                                height: 32,
-                                width: 32,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Color(0xFF7A3BE6),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
-                        : SizedBox(height: 20 * scale);
-                  }
+      body: BlocBuilder<RentalCubit, RentalState>(
+        builder: (context, state) {
+          final favoriteRentals = state.rentals
+              .where((rental) => state.favorites.contains(rental.id))
+              .toList();
 
-                  final car = _favourites[index];
-                  return _FavouriteCarCard(
-                    car: car,
-                    onFavouriteTap: () => _toggleFavourite(car),
-                  );
-                },
-              ),
+          return favoriteRentals.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.favorite_border,
+                        size: 80 * scale,
+                        color: Colors.white24,
+                      ),
+                      SizedBox(height: 16 * scale),
+                      Text(
+                        'No favourites yet',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 18 * scale,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  padding: EdgeInsets.all(20 * scale),
+                  itemCount: favoriteRentals.length,
+                  itemBuilder: (context, index) {
+                    final rental = favoriteRentals[index];
+                    return _FavouriteCarCard(
+                      rental: rental,
+                      scale: scale,
+                      onFavouriteTap: () {
+                        context.read<RentalCubit>().toggleFavorite(rental.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('${rental.title} removed from favourites'),
+                            backgroundColor: const Color(0xFFFF3B30),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+        },
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
     );
@@ -258,18 +90,18 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
 }
 
 class _FavouriteCarCard extends StatelessWidget {
-  final FavouriteCar car;
+  final Rental rental;
+  final double scale;
   final VoidCallback onFavouriteTap;
 
   const _FavouriteCarCard({
-    required this.car,
+    required this.rental,
+    required this.scale,
     required this.onFavouriteTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     return Container(
       margin: EdgeInsets.only(bottom: 20 * scale),
       decoration: BoxDecoration(
@@ -287,14 +119,13 @@ class _FavouriteCarCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(18 * scale)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(18 * scale)),
             child: Stack(
               children: [
                 Hero(
-                  tag: 'favourite-${car.id}',
+                  tag: 'favourite-${rental.id}',
                   child: Image.network(
-                    car.imageAsset,
+                    rental.imageAsset,
                     height: 240 * scale,
                     width: double.infinity,
                     fit: BoxFit.cover,
@@ -334,12 +165,8 @@ class _FavouriteCarCard extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        car.isFavourite
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                        color: car.isFavourite
-                            ? const Color(0xFF7A3BE6)
-                            : Colors.white,
+                        Icons.favorite,
+                        color: const Color(0xFF7A3BE6),
                         size: 24 * scale,
                       ),
                     ),
@@ -354,7 +181,7 @@ class _FavouriteCarCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  car.title,
+                  rental.title,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 20 * scale,
@@ -369,7 +196,7 @@ class _FavouriteCarCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${NumberFormat('#,###').format(car.price)} DA for ${car.days}days',
+                          '${NumberFormat('#,###').format(rental.price)} DA',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 14 * scale,
@@ -382,7 +209,7 @@ class _FavouriteCarCard extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              car.rating.toString(),
+                              rental.rating.toString(),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 16 * scale,
@@ -401,6 +228,20 @@ class _FavouriteCarCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                SizedBox(height: 16 * scale),
+                ActionButton(
+                  label: 'View',
+                  icon: Icons.visibility,
+                  color: Colors.white,
+                  textColor: Colors.white,
+                  isOutlined: true,
+                  onTap: () {
+                    Navigator.of(context).pushNamed(
+                      '/car-details',
+                      arguments: rental,
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -409,5 +250,3 @@ class _FavouriteCarCard extends StatelessWidget {
     );
   }
 }
-
-// bottom nav handled by AppBottomNavBar

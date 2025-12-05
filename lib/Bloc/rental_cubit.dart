@@ -42,5 +42,11 @@ class RentalCubit extends Cubit<RentalState> {
     final newRentals = List<Rental>.from(state.rentals)..add(rental);
     emit(state.copyWith(rentals: newRentals));
   }
+
+  List<Rental> getFavoriteRentals() {
+    return state.rentals
+        .where((rental) => state.favorites.contains(rental.id))
+        .toList();
+  }
 }
 
