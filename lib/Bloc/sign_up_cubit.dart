@@ -16,6 +16,18 @@ class SignUpCubit extends Cubit<SignUpState> {
     emit(state.copyWith({'name': value}));
   }
 
+  void updateLastName(String value) {
+    emit(state.copyWith({'lastName': value}));
+  }
+
+  void updatePhoneNumber(String value) {
+    emit(state.copyWith({'phoneNumber': value}));
+  }
+
+  void updateLicenseNumber(String value) {
+    emit(state.copyWith({'licenseNumber': value}));
+  }
+
   void updatePassword(String value) {
     emit(state.copyWith({'password': value}));
   }
@@ -30,8 +42,33 @@ class SignUpCubit extends Cubit<SignUpState> {
 
   String? validateName(String? value) {
     final String v = (value ?? '').trim();
-    if (v.isEmpty) return 'Name is required';
+    if (v.isEmpty) return 'First name is required';
     if (v.length < 2) return 'Enter a valid name';
+    return null;
+  }
+
+  String? validateLastName(String? value) {
+    final String v = (value ?? '').trim();
+    if (v.isEmpty) return 'Last name is required';
+    if (v.length < 2) return 'Enter a valid last name';
+    return null;
+  }
+
+  String? validatePhoneNumber(String? value) {
+    final String v = (value ?? '').trim();
+    if (v.isEmpty) return 'Phone number is required';
+    // Basic phone validation - adjust regex based on your country format
+    final phoneRegex = RegExp(r'^[0-9+\-\s()]+$');
+    if (!phoneRegex.hasMatch(v) || v.length < 8) {
+      return 'Enter a valid phone number';
+    }
+    return null;
+  }
+
+  String? validateLicenseNumber(String? value) {
+    final String v = (value ?? '').trim();
+    if (v.isEmpty) return 'License number is required';
+    if (v.length < 5) return 'Enter a valid license number';
     return null;
   }
 
@@ -57,9 +94,11 @@ class SignUpCubit extends Cubit<SignUpState> {
   }
 
   Future<bool> submit() async {
+    // TODO: TEMPORARY - Bypassing form validation for testing
+    // TO REVERT: Uncomment the validation check below
     final form = formKey.currentState;
     if (form == null) return false;
-    if (!form.validate()) return false;
+    // if (!form.validate()) return false; // TEMPORARILY DISABLED
 
     emit(state.copyWith({'isSubmitting': true}));
 

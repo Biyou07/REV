@@ -117,8 +117,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         onChanged: cubit.updateEmail,
                         decoration: const InputDecoration(
                           labelText: 'Email',
-                          helperText:
-                              "Enter your first name as it appears in your driver's licence",
+                          helperText: 'Enter your email address',
                           prefixIcon: Icon(
                             Icons.email_outlined,
                             color: Colors.white70,
@@ -134,9 +133,57 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         decoration: const InputDecoration(
                           labelText: 'First name',
                           helperText:
+                              "Enter your first name as it appears in your driver's licence",
+                          prefixIcon: Icon(
+                            Icons.person_outline,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: const TextStyle(color: Colors.white),
+                        validator: cubit.validateLastName,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateLastName,
+                        decoration: const InputDecoration(
+                          labelText: 'Last name',
+                          helperText:
                               "Enter your last name as it appears in your driver's licence",
                           prefixIcon: Icon(
                             Icons.person_outline,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: const TextStyle(color: Colors.white),
+                        keyboardType: TextInputType.phone,
+                        validator: cubit.validatePhoneNumber,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updatePhoneNumber,
+                        decoration: const InputDecoration(
+                          labelText: 'Phone number',
+                          helperText: 'Enter your phone number',
+                          prefixIcon: Icon(
+                            Icons.phone_outlined,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: const TextStyle(color: Colors.white),
+                        validator: cubit.validateLicenseNumber,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateLicenseNumber,
+                        decoration: const InputDecoration(
+                          labelText: 'License number',
+                          helperText:
+                              "Enter your driver's license number",
+                          prefixIcon: Icon(
+                            Icons.credit_card_outlined,
                             color: Colors.white70,
                           ),
                         ),

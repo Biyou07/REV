@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'data/repositories/rental_provider.dart';
+import 'Bloc/rental_cubit.dart';
 import 'presentation/screens/welcome/splash_screen.dart';
 import 'presentation/screens/welcome/welcome_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
@@ -10,6 +10,7 @@ import 'presentation/screens/homescreen/home_screen.dart';
 import 'presentation/screens/rentals/car_details_screen.dart';
 import 'presentation/screens/rentals/my_favourites.dart';
 import 'presentation/screens/rentals/my_rentals_screen.dart';
+import 'presentation/screens/search/search_screen.dart';
 import 'domain/entities/rental.dart';
 
 void main() => runApp(const MyApp());
@@ -19,9 +20,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => RentalProvider()),
+        BlocProvider(create: (_) => RentalCubit()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -50,6 +51,7 @@ class AppRoutes {
   static const String carDetails = '/car-details';
   static const String myFavorites = '/my-favorites';
   static const String myRentals = '/my-rentals';
+  static const String search = '/search';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -106,6 +108,12 @@ class AppRoutes {
       case myRentals:
         return MaterialPageRoute(
           builder: (_) => const MyRentalsScreen(),
+          settings: settings,
+        );
+
+      case search:
+        return MaterialPageRoute(
+          builder: (_) => const SearchScreen(),
           settings: settings,
         );
 

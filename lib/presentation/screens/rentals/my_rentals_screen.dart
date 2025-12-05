@@ -1,46 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'dart:convert';
 import '../../../../domain/entities/rental.dart';
+import '../../../../Bloc/rental_cubit.dart';
+import '../../../../Bloc/rental_state.dart';
 import '../../widgets/app_bottom_nav.dart';
 
-class MyRentalsScreen extends StatefulWidget {
+class MyRentalsScreen extends StatelessWidget {
   const MyRentalsScreen({super.key});
 
-  @override
-  State<MyRentalsScreen> createState() => _MyRentalsScreenState();
-}
-
-class _MyRentalsScreenState extends State<MyRentalsScreen> {
-  final List<Map<String, dynamic>> _rentals = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadRentalsData();
-  }
-
-  Future<void> _loadRentalsData() async {
-    try {
-      final String raw = await rootBundle
-          .loadString('lib/data/datasources/local/data_sample.json');
-      final List<dynamic> list = json.decode(raw) as List<dynamic>;
-
-      setState(() {
-        // Load first 8 cars as sample rentals
-        _rentals.addAll(
-            list.take(8).map((car) => car as Map<String, dynamic>).toList());
-      });
-    } catch (e) {
-      // Handle error silently
-    }
-  }
-
-  void _deleteRental(int index) {
-    setState(() {
-      _rentals.removeAt(index);
-    });
+  void _deleteRental(BuildContext context, String rentalId) {
+    context.read<RentalCubit>().deleteRental(rentalId);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Rental deleted successfully'),
@@ -71,79 +41,66 @@ class _MyRentalsScreenState extends State<MyRentalsScreen> {
         ),
         centerTitle: true,
       ),
-      body: _rentals.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.directions_car_outlined,
-                    size: 80,
-                    color: Colors.white24,
+      body: BlocBuilder<RentalCubit, RentalState>(
+        builder: (context, state) {
+          final rentals = state.rentals;
+          
+          return rentals.isEmpty
+              ? const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.directions_car_outlined,
+                        size: 80,
+                        color: Colors.white24,
+                      ),
+                      SizedBox(height: 16),
+                      Text(
+                        'No rentals yet',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 16),
-                  Text(
-                    'No rentals yet',
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(20),
-              itemCount: _rentals.length,
-              itemBuilder: (context, index) {
-                final carData = _rentals[index];
-                return _RentalCard(
-                  carData: carData,
-                  onDelete: () => _deleteRental(index),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(20),
+                  itemCount: rentals.length,
+                  itemBuilder: (context, index) {
+                    final rental = rentals[index];
+                    return _RentalCard(
+                      rental: rental,
+                      onDelete: () => _deleteRental(context, rental.id),
+                    );
+                  },
                 );
-              },
-            ),
+        },
+      ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
     );
   }
 }
 
 class _RentalCard extends StatelessWidget {
-  final Map<String, dynamic> carData;
+  final Rental rental;
   final VoidCallback onDelete;
 
   const _RentalCard({
-    required this.carData,
+    required this.rental,
     required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    final String carMake = carData['car_make'] ?? '';
-    final String carModel = carData['car_model'] ?? '';
-    final int carYear = carData['car_year'] ?? 0;
-    final String imageUrl = carData['image_url'] ?? '';
-    final String title = '$carMake $carModel $carYear';
-
-    // Get pricing info
-    final pricing = carData['pricing'] as List<dynamic>?;
-    final double price = pricing != null && pricing.isNotEmpty
-        ? ((pricing[0] as Map<String, dynamic>)['price'] as num).toDouble() *
-            1000
-        : 0.0;
-    final int days = pricing != null && pricing.isNotEmpty
-        ? (pricing[0] as Map<String, dynamic>)['days'] as int
-        : 0;
-
-    // Generate sample rental dates
-    final statuses = [
-      RentalStatus.active,
-      RentalStatus.completed,
-      RentalStatus.cancelled
-    ];
-    final status = statuses[0]; // Default to active
-    final startDate = DateTime.now();
-    final endDate = DateTime.now().add(Duration(days: days));
+    final String title = rental.title;
+    final String imageUrl = rental.imageAsset;
+    final double price = rental.price;
+    final RentalStatus status = rental.status;
+    final DateTime startDate = rental.startDate;
+    final DateTime endDate = rental.endDate;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -234,7 +191,7 @@ class _RentalCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Downtown → Airport',
+                        '${rental.pickupLocation} → ${rental.dropoffLocation}',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 14,
@@ -270,22 +227,6 @@ class _RentalCard extends StatelessWidget {
                         textColor: Colors.white,
                         isOutlined: true,
                         onTap: () {
-                          // Create a Rental object for navigation
-                          final rental = Rental(
-                            id: carData['id']?.toString() ??
-                                DateTime.now().toString(),
-                            title: title,
-                            status: status,
-                            startDate: startDate,
-                            endDate: endDate,
-                            pickupLocation: 'Downtown',
-                            dropoffLocation: 'Airport',
-                            price: price,
-                            imageAsset: imageUrl,
-                            provider: carData['agency_name'] ?? 'Provider',
-                            rating:
-                                (carData['reviews'] as num?)?.toDouble() ?? 0.0,
-                          );
                           Navigator.of(context).pushNamed(
                             '/car-details',
                             arguments: rental,
