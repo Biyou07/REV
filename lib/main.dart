@@ -16,7 +16,7 @@ import 'presentation/screens/homescreen/home_screen.dart';
 import 'presentation/screens/rentals/car_details_screen.dart';
 import 'presentation/screens/rentals/my_favourites.dart';
 import 'presentation/screens/rentals/my_rentals_screen.dart';
-import 'presentation/screens/search/search_screen.dart';
+import 'presentation/screens/profile/profile_screen.dart';
 import 'domain/entities/rental.dart';
 
 void main() => runApp(const MyApp());
@@ -68,7 +68,7 @@ class AppRoutes {
   static const String carDetails = '/car-details';
   static const String myFavorites = '/my-favorites';
   static const String myRentals = '/my-rentals';
-  static const String search = '/search';
+  static const String profile = '/profile';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -128,9 +128,9 @@ class AppRoutes {
           settings: settings,
         );
 
-      case search:
+      case profile:
         return MaterialPageRoute(
-          builder: (_) => const SearchScreen(),
+          builder: (_) => const ProfileScreen(),
           settings: settings,
         );
 
