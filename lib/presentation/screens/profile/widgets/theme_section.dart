@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import '../../../../../Bloc/theme_cubit.dart';
+import '../../../../../Bloc/theme_state.dart';
+
+class ThemeSection extends StatelessWidget {
+  final AppThemeMode currentTheme;
+  final Function(AppThemeMode) onThemeChanged;
+
+  const ThemeSection({
+    required this.currentTheme,
+    required this.onThemeChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.palette_outlined,
+                  color: primaryColor,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Theme',
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          ThemeOption(
+            label: 'Light',
+            icon: Icons.light_mode,
+            description: 'Light background',
+            isSelected: currentTheme == AppThemeMode.light,
+            onTap: () => onThemeChanged(AppThemeMode.light),
+          ),
+          const SizedBox(height: 12),
+          ThemeOption(
+            label: 'Dark',
+            icon: Icons.dark_mode,
+            description: 'Dark background',
+            isSelected: currentTheme == AppThemeMode.dark,
+            onTap: () => onThemeChanged(AppThemeMode.dark),
+          ),
+          const SizedBox(height: 12),
+          ThemeOption(
+            label: 'System',
+            icon: Icons.brightness_auto,
+            description: 'Follow system setting',
+            isSelected: currentTheme == AppThemeMode.system,
+            onTap: () => onThemeChanged(AppThemeMode.system),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ThemeOption extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final String description;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const ThemeOption({
+    required this.label,
+    required this.icon,
+    required this.description,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? primaryColor.withValues(alpha: 0.2)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected
+                ? primaryColor
+                : onSurface.withValues(alpha: 0.1),
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? primaryColor.withValues(alpha: 0.3)
+                    : onSurface.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                color: isSelected ? primaryColor : onSurface,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: isSelected ? onSurface : onSurface,
+                      fontSize: 16,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      color: onSurface.withValues(alpha: 0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Icon(
+                Icons.check_circle,
+                color: primaryColor,
+                size: 24,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

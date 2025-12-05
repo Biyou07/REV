@@ -72,67 +72,66 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
             child: SingleChildScrollView(
               padding:
                   EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
-              child: Theme(
-                data: Theme.of(context).copyWith(
-                  inputDecorationTheme: InputDecorationTheme(
-                    labelStyle:
-                        TextStyle(color: Colors.white.withOpacity(0.85)),
-                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
-                    helperStyle: TextStyle(
-                      color: Colors.white.withOpacity(0.5),
-                      fontSize: 11,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: Colors.white.withOpacity(0.18),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.6,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                  ),
-                ),
-                child: Form(
+              child: Form(
                   key: cubit.formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(height: spacing * 2),
                       TextFormField(
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: theme.colorScheme.onSurface),
                         keyboardType: TextInputType.emailAddress,
                         validator: cubit.validateEmail,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateEmail,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Email',
+<<<<<<< HEAD
+                          labelStyle: TextStyle(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
+                          helperText:
+                              "Enter your first name as it appears in your driver's licence",
+                          helperStyle: TextStyle(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            fontSize: 11,
+                          ),
+=======
                           helperText: 'Enter your email address',
+>>>>>>> 76ea8cc08499b354229f2ae212c5b634f1e084e2
                           prefixIcon: Icon(
                             Icons.email_outlined,
-                            color: Colors.white70,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 1.6,
+                            ),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: theme.colorScheme.onSurface),
                         validator: cubit.validateName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateName,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'First name',
+                          labelStyle: TextStyle(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
                           helperText:
                               "Enter your first name as it appears in your driver's licence",
                           prefixIcon: Icon(
@@ -151,14 +150,37 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           labelText: 'Last name',
                           helperText:
                               "Enter your last name as it appears in your driver's licence",
+                          helperStyle: TextStyle(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            fontSize: 11,
+                          ),
                           prefixIcon: Icon(
                             Icons.person_outline,
-                            color: Colors.white70,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 1.6,
+                            ),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
+<<<<<<< HEAD
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+=======
                         style: const TextStyle(color: Colors.white),
                         keyboardType: TextInputType.phone,
                         validator: cubit.validatePhoneNumber,
@@ -192,6 +214,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing),
                       TextFormField(
                         style: const TextStyle(color: Colors.white),
+>>>>>>> 76ea8cc08499b354229f2ae212c5b634f1e084e2
                         obscureText: _obscure,
                         validator: cubit.validatePassword,
                         textInputAction: TextInputAction.next,
@@ -201,25 +224,44 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         },
                         decoration: InputDecoration(
                           labelText: 'Password',
-                          prefixIcon: const Icon(
+                          labelStyle: TextStyle(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
+                          prefixIcon: Icon(
                             Icons.lock_outline,
-                            color: Colors.white70,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           suffixIcon: IconButton(
                             onPressed: () =>
                                 setState(() => _obscure = !_obscure),
-                            icon: Icon(_obscure
-                                ? Icons.visibility_off
-                                : Icons.visibility),
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            ),
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 1.6,
+                            ),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: theme.colorScheme.onSurface),
                         obscureText: _obscureConfirm,
                         validator: cubit.validateConfirmPassword,
                         textInputAction: TextInputAction.done,
@@ -227,20 +269,39 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
                           labelText: 'Confirm password',
-                          prefixIcon: const Icon(
+                          labelStyle: TextStyle(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          ),
+                          prefixIcon: Icon(
                             Icons.lock_outline,
-                            color: Colors.white70,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           suffixIcon: IconButton(
                             onPressed: () => setState(
                               () => _obscureConfirm = !_obscureConfirm,
                             ),
-                            icon: Icon(_obscureConfirm
-                                ? Icons.visibility_off
-                                : Icons.visibility),
+                            icon: Icon(
+                              _obscureConfirm
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            ),
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 1.6,
+                            ),
                           ),
                         ),
                       ),
@@ -262,7 +323,6 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                     ],
                   ),
                 ),
-              ),
             ),
           ),
         );
