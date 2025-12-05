@@ -86,6 +86,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         onChanged: cubit.updateEmail,
                         decoration: InputDecoration(
                           labelText: 'Email',
+<<<<<<< HEAD
                           labelStyle: TextStyle(
                             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
@@ -95,6 +96,9 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                             color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                             fontSize: 11,
                           ),
+=======
+                          helperText: 'Enter your email address',
+>>>>>>> 76ea8cc08499b354229f2ae212c5b634f1e084e2
                           prefixIcon: Icon(
                             Icons.email_outlined,
                             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -129,6 +133,22 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           helperText:
+                              "Enter your first name as it appears in your driver's licence",
+                          prefixIcon: Icon(
+                            Icons.person_outline,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: const TextStyle(color: Colors.white),
+                        validator: cubit.validateLastName,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateLastName,
+                        decoration: const InputDecoration(
+                          labelText: 'Last name',
+                          helperText:
                               "Enter your last name as it appears in your driver's licence",
                           helperStyle: TextStyle(
                             color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -158,7 +178,43 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
+<<<<<<< HEAD
                         style: TextStyle(color: theme.colorScheme.onSurface),
+=======
+                        style: const TextStyle(color: Colors.white),
+                        keyboardType: TextInputType.phone,
+                        validator: cubit.validatePhoneNumber,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updatePhoneNumber,
+                        decoration: const InputDecoration(
+                          labelText: 'Phone number',
+                          helperText: 'Enter your phone number',
+                          prefixIcon: Icon(
+                            Icons.phone_outlined,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: const TextStyle(color: Colors.white),
+                        validator: cubit.validateLicenseNumber,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateLicenseNumber,
+                        decoration: const InputDecoration(
+                          labelText: 'License number',
+                          helperText:
+                              "Enter your driver's license number",
+                          prefixIcon: Icon(
+                            Icons.credit_card_outlined,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: const TextStyle(color: Colors.white),
+>>>>>>> 76ea8cc08499b354229f2ae212c5b634f1e084e2
                         obscureText: _obscure,
                         validator: cubit.validatePassword,
                         textInputAction: TextInputAction.next,
