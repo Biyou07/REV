@@ -21,7 +21,7 @@ class AppBottomNavBar extends StatelessWidget {
         target = AppRoutes.myRentals;
         break;
       case 3:
-        target = AppRoutes.profile;
+        target = AppRoutes.userProfile;
         break;
       default:
         target = AppRoutes.home;

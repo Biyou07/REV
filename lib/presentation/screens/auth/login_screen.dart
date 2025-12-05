@@ -62,10 +62,37 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
         child: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
-            child: BlocBuilder<LoginCubit, LoginState>(
+              child: Theme(
+              data: Theme.of(context).copyWith(
+                inputDecorationTheme: Theme.of(context)
+                    .inputDecorationTheme
+                    .copyWith(
+                      labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurface.withOpacity(0.85)),
+                      hintStyle: theme.textTheme.bodyMedium
+                          ?.copyWith(color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                      helperStyle: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withOpacity(0.6),
+                          fontSize: 11),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                            color: theme.colorScheme.onSurface.withOpacity(0.14)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                            color: theme.colorScheme.primary, width: 1.6),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                    ),
+              ),
+              child: BlocBuilder<LoginCubit, LoginState>(
                 builder: (context, state) {
                   final cubit = context.read<LoginCubit>();
-                  final theme = Theme.of(context);
 
                   Future<void> _submit() async {
                     if (state.isSubmitting) return;
@@ -92,31 +119,10 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           validator: cubit.validateEmail,
                           textInputAction: TextInputAction.next,
                           onChanged: cubit.updateEmail,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             labelText: 'Email',
-                            labelStyle: TextStyle(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                            ),
-                            prefixIcon: Icon(
-                              Icons.email_outlined,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.primary,
-                                width: 1.6,
-                              ),
-                            ),
+                            prefixIcon: Icon(Icons.email_outlined,
+                                color: null),
                           ),
                         ),
                         SizedBox(height: spacing),
@@ -129,38 +135,17 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           onFieldSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            labelStyle: TextStyle(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                            ),
-                            prefixIcon: Icon(
-                              Icons.lock_outline,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                            ),
+                            prefixIcon: Icon(Icons.lock_outline,
+                                color: theme.colorScheme.onSurface.withOpacity(0.7)),
                             suffixIcon: IconButton(
                               onPressed: () =>
                                   setState(() => _obscure = !_obscure),
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                              ),
+                              icon: Icon(_obscure
+                                  ? Icons.visibility_off
+                                  : Icons.visibility),
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.primary,
-                                width: 1.6,
-                              ),
                             ),
                           ),
                         ),
@@ -179,13 +164,19 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           isPrimary: true,
                         ),
                         SizedBox(height: spacing),
-                        CustomButton(
-                          label: 'Create an account',
-                          onPressed: () =>
-                              Navigator.of(context).pushNamed('/signup'),
-                          isPrimary: false,
-                          backgroundColor: theme.colorScheme.surfaceVariant,
-                          foregroundColor: theme.colorScheme.onSurface,
+                        Builder(
+                          builder: (context) {
+                              final innerTheme = Theme.of(context);
+                              return CustomButton(
+                                label: 'Create an account',
+                                onPressed: () =>
+                                    Navigator.of(context).pushNamed('/signup'),
+                                isPrimary: false,
+                                backgroundColor:
+                                    innerTheme.colorScheme.surfaceVariant,
+                                foregroundColor: innerTheme.colorScheme.onSurface,
+                              );
+                          },
                         ),
                       ],
                     ),
@@ -195,6 +186,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
             ),
           ),
         ),
+      ),
     );
   }
 }
