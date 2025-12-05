@@ -11,6 +11,9 @@ class SignUpState {
   String get validatedPassword => data['validated_password'] ?? '';
   bool get ok => data['ok'] ?? false;
   String get name => data['name'] ?? '';
+  String get lastName => data['lastName'] ?? '';
+  String get phoneNumber => data['phoneNumber'] ?? '';
+  String get licenseNumber => data['licenseNumber'] ?? '';
   String get confirmPassword => data['confirmPassword'] ?? '';
 
   SignUpState copyWith(Map<String, dynamic> newData) {
@@ -28,6 +31,9 @@ class SignUpState {
         'validated_password': '',
         'ok': false,
         'name': '',
+        'lastName': '',
+        'phoneNumber': '',
+        'licenseNumber': '',
         'confirmPassword': '',
       },
     );

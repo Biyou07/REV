@@ -38,7 +38,7 @@ class _HomeScreenContent extends StatelessWidget {
             return Column(
               children: [
                 // Hero Section with Car Image and Search Bar
-                HomeHeroController.buildHeroSection(),
+                HomeHeroController.buildHeroSection(context),
 
                 // Category Filter Section
                 HomeCategoryController.buildCategorySection(cubit, state),
