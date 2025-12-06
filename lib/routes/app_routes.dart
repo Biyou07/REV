@@ -24,7 +24,6 @@ class AppRoutes {
   static const String myRentals = '/my-rentals';
   static const String search = '/search';
   static const String userProfile = '/profile';
-  static const String allCards = '/all-cards';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
