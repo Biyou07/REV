@@ -4,22 +4,42 @@ import '../../../Bloc/home_state/home_data_state.dart';
 
 class HomeCategoryController {
   static Widget buildCategorySection(HomeDataCubit cubit, HomeDataState state) {
+    // Get category title map from cubit
+    final categoryTitleMap = {
+      'event': 'Event',
+      'family': 'Family',
+      'vacation': 'Vacation',
+      'business': 'Business',
+      'airport transfer': 'Airport Transfer',
+      'adventure / off-road': 'Adventure / Off-road',
+      'luxury / vip': 'Luxury / VIP',
+      'daily commute': 'Daily Commute',
+    };
+
+    // Create list with 'all' first, then all categories
+    final categories = [
+      {'key': 'all', 'title': 'All'},
+      ...categoryTitleMap.entries.map((e) => {'key': e.key, 'title': e.value}),
+    ];
+
     return Container(
       height: 60,
       margin: const EdgeInsets.symmetric(vertical: 16),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.only(left: 16),
-        itemCount: 4,
+        itemCount: categories.length,
         itemBuilder: (context, index) {
-          final cat = ['all', 'events', 'family', 'vacation'][index];
-          final isSelected = state.selectedCategory == cat;
+          final category = categories[index];
+          final catKey = category['key']!;
+          final catTitle = category['title']!;
+          final isSelected = state.selectedCategory == catKey;
           return Container(
             margin: const EdgeInsets.only(right: 12),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: () => cubit.selectCategory(cat),
+                onTap: () => cubit.selectCategory(catKey),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   padding:
@@ -45,7 +65,7 @@ class HomeCategoryController {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            cat,
+                            catTitle,
                             style: TextStyle(
                               color: isSelected
                                   ? theme.colorScheme.onSurface
