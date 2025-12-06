@@ -66,7 +66,7 @@ class HomeCarCardController {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${car.pricing.toStringAsFixed(0)} DA',
+                    '${car.price.toStringAsFixed(0)} DA for ${car.numOfDays} ${car.numOfDays == 1 ? "day" : "days"}',
                     style: TextStyle(
                       color: AppColors.pureWhite.withOpacity(0.7),
                       fontSize: 12,
