@@ -15,7 +15,13 @@ class HomeContentController {
       return _buildErrorState(cubit);
     }
 
-    if (state.cars.isEmpty) {
+    final sections = cubit.getSectionsToShow();
+    final hasAnyCars = sections.any((section) {
+      final cars = state.getCars(section['key']!);
+      return cars.isNotEmpty;
+    });
+
+    if (!hasAnyCars) {
       return _buildEmptyState();
     }
 
@@ -55,7 +61,7 @@ class HomeContentController {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: () => cubit.loadCars(),
+                    onPressed: () => cubit.loadAllCategories(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,
                       foregroundColor: theme.colorScheme.onPrimary,

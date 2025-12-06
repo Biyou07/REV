@@ -1,108 +1,101 @@
-import 'dart:convert';
-import 'dart:math';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'home_data_state.dart';
+import '../../data/repos/car_repository.dart';
+import '../../data/models/car_model.dart';
 
 class HomeDataCubit extends Cubit<HomeDataState> {
-  HomeDataCubit() : super(HomeDataState.initial());
+  final CarRepository carRepository;
 
-  Future<void> loadCars() async {
-    emit(state.copyWith({
-      'isLoading': true,
-      'hasError': false,
-    }));
+  HomeDataCubit({required this.carRepository}) : super(HomeDataState.initial());
+
+  /// Load cars for a specific category
+  /// [category] required category name
+  Future<void> loadCars({
+    required String category,
+  }) async {
+    emit(state.copyWithCategory(
+      category,
+      isLoading: true,
+      hasError: false,
+    ));
 
     try {
-      await Future.delayed(
-          const Duration(milliseconds: 500)); // Simulate network delay
+      final cars = await carRepository.getCarsForHome(
+        category: category,
+      );
 
-      final String raw = await rootBundle
-          .loadString('lib/data/datasources/local/data_sample.json');
-      final List<dynamic> list = json.decode(raw) as List<dynamic>;
-
-      emit(state.copyWith({
-        'cars': list.cast<Map<String, dynamic>>(),
-        'isLoading': false,
-        'hasError': false,
-      }));
+      emit(state.copyWithCategory(
+        category,
+        cars: cars,
+        isLoading: false,
+        hasError: false,
+      ));
     } catch (error) {
-      emit(state.copyWith({
-        'cars': [],
-        'isLoading': false,
-        'hasError': true,
-      }));
+      emit(state.copyWithCategory(
+        category,
+        isLoading: false,
+        hasError: true,
+      ));
     }
   }
 
+  /// Load initial cars for all categories (when selectedCategory is 'all')
+  Future<void> loadAllCategories() async {
+    final categories = CarRepository.homeCategories;
+    for (final category in categories) {
+      await loadCars(category: category);
+    }
+  }
+
+  /// Select a category and load cars for that category only
   void selectCategory(String category) {
-    emit(state.copyWith({'selectedCategory': category}));
+    emit(state.copyWith(selectedCategory: category));
+    if (category == 'all') {
+      loadAllCategories();
+    } else {
+      loadCars(category: category);
+    }
   }
 
+  /// Reset category to "all" and load all categories
   void resetCategory() {
-    emit(state.copyWith({'selectedCategory': 'all'}));
+    emit(state.copyWith(selectedCategory: 'all'));
+    loadAllCategories();
   }
 
-  String formatRandomPrice(List<dynamic> pricing) {
-    if (pricing.isEmpty) return 'Price not available';
-
-    final random = Random();
-    final choice =
-        pricing[random.nextInt(pricing.length)] as Map<String, dynamic>;
-    final int days = choice['days'] as int;
-    final num price = choice['price'] as num;
-
-    return '${price.toStringAsFixed(0)}.000 DA for ${days} ${days == 1 ? 'day' : 'days'}';
-  }
-
-  // Pure business logic - creates Rental entity without navigation
-  Map<String, dynamic> createRentalDataFromCar(Map<String, dynamic> car) {
-    final random = Random();
-    final pricingList = car['pricing'] as List<dynamic>;
-    final selectedPricing = pricingList.isNotEmpty
-        ? pricingList[random.nextInt(pricingList.length)]
-            as Map<String, dynamic>
-        : {'price': 0, 'days': 3};
-
-    return {
-      'id': '${car['car_make']}-${car['car_model']}-${car['car_year']}',
-      'title': '${car['car_make']} ${car['car_model']} ${car['car_year']}',
-      'price': (selectedPricing['price'] as num).toDouble() * 1000.0,
-      'imageAsset': car['image_url'] as String,
-      'provider': car['agency_name'] as String? ?? 'Provider',
-      'rating': (car['reviews'] as num).toDouble(),
-    };
-  }
-
-  // Pure data transformation - returns data structure without UI concerns
+  /// Get sections to show on home screen depending on selectedCategory
   List<Map<String, String>> getSectionsToShow() {
     final selectedCategory = state.selectedCategory;
 
     if (selectedCategory == 'all') {
       return [
-        {'title': 'Marriages / Events', 'key': 'marriages/events'},
+        {'title': 'Event', 'key': 'event'},
         {'title': 'Family', 'key': 'family'},
         {'title': 'Vacation', 'key': 'vacation'},
+        {'title': 'Business', 'key': 'business'},
+        {'title': 'Airport Transfer', 'key': 'airport transfer'},
+        {'title': 'Adventure / Off-road', 'key': 'adventure / off-road'},
+        {'title': 'Luxury / VIP', 'key': 'luxury / vip'},
+        {'title': 'Daily Commute', 'key': 'daily commute'},
       ];
     }
 
-    final String key =
-        selectedCategory == 'events' ? 'marriages/events' : selectedCategory;
-    final String title = selectedCategory == 'events'
-        ? 'Marriages / Events'
-        : selectedCategory[0].toUpperCase() + selectedCategory.substring(1);
+    final categoryTitleMap = {
+      'event': 'Event',
+      'family': 'Family',
+      'vacation': 'Vacation',
+      'business': 'Business',
+      'airport transfer': 'Airport Transfer',
+      'adventure / off-road': 'Adventure / Off-road',
+      'luxury / vip': 'Luxury / VIP',
+      'daily commute': 'Daily Commute',
+    };
+
+    final String title = categoryTitleMap[selectedCategory] ??
+        selectedCategory[0].toUpperCase() + selectedCategory.substring(1);
 
     return [
-      {'title': title, 'key': key}
+      {'title': title, 'key': selectedCategory}
     ];
-  }
-
-  // Pure data filtering - no UI logic
-  List<Map<String, dynamic>> filterCarsByCategoryKey(String categoryKey) {
-    return state.cars.where((car) {
-      final carCategory = (car['category_type'] as String).toLowerCase();
-      return carCategory == categoryKey.toLowerCase();
-    }).toList();
   }
 }

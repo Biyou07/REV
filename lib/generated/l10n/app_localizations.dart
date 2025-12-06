@@ -5,9 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
-import 'app_localizations_fr.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,275 +92,169 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('en'),
-    Locale('fr')
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  /// No description provided for @appTitle.
+  /// The application title
   ///
   /// In en, this message translates to:
-  /// **'REV Car Rental'**
+  /// **'REV'**
   String get appTitle;
 
-  /// No description provided for @welcome.
+  /// Welcome screen title
   ///
   /// In en, this message translates to:
-  /// **'Find your Drive'**
-  String get welcome;
+  /// **'Find Your Drive'**
+  String get findYourDrive;
 
-  /// No description provided for @signUp.
+  /// Sign up button text
   ///
   /// In en, this message translates to:
-  /// **'Sign up'**
+  /// **'Sign Up'**
   String get signUp;
 
-  /// No description provided for @logIn.
+  /// Log in button text
   ///
   /// In en, this message translates to:
-  /// **'Log in'**
+  /// **'Log In'**
   String get logIn;
 
-  /// No description provided for @email.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get email;
-
-  /// No description provided for @password.
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get password;
-
-  /// No description provided for @confirmPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm password'**
-  String get confirmPassword;
-
-  /// No description provided for @createAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Create account'**
-  String get createAccount;
-
-  /// No description provided for @signIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get signIn;
-
-  /// No description provided for @myRentals.
-  ///
-  /// In en, this message translates to:
-  /// **'My rentals'**
-  String get myRentals;
-
-  /// No description provided for @myFavorites.
-  ///
-  /// In en, this message translates to:
-  /// **'My favorites'**
-  String get myFavorites;
-
-  /// No description provided for @carDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Car Details'**
-  String get carDetails;
-
-  /// No description provided for @continueButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueButton;
-
-  /// No description provided for @searchAnywhere.
-  ///
-  /// In en, this message translates to:
-  /// **'search anywhere'**
-  String get searchAnywhere;
-
-  /// No description provided for @noRentalsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No rentals yet'**
-  String get noRentalsYet;
-
-  /// No description provided for @noFavoritesYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No favourites yet'**
-  String get noFavoritesYet;
-
-  /// No description provided for @view.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get view;
-
-  /// No description provided for @modify.
-  ///
-  /// In en, this message translates to:
-  /// **'Modify'**
-  String get modify;
-
-  /// No description provided for @delete.
+  /// Delete button text
   ///
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @favouritesRefreshed.
+  /// View button text
   ///
   /// In en, this message translates to:
-  /// **'Favourites refreshed'**
-  String get favouritesRefreshed;
+  /// **'View'**
+  String get view;
 
-  /// No description provided for @undo.
+  /// Modify button text
   ///
   /// In en, this message translates to:
-  /// **'Undo'**
-  String get undo;
+  /// **'Modify'**
+  String get modify;
 
-  /// No description provided for @findYourDrive.
+  /// Pickup location selector label
   ///
   /// In en, this message translates to:
-  /// **'Find your Drive'**
-  String get findYourDrive;
-
-  /// No description provided for @selectPickupLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Select pickup location'**
+  /// **'Select Pickup Location'**
   String get selectPickupLocation;
 
-  /// No description provided for @selectReturnLocation.
+  /// Return location selector label
   ///
   /// In en, this message translates to:
-  /// **'Select return location'**
+  /// **'Select Return Location'**
   String get selectReturnLocation;
 
-  /// No description provided for @rentalConfirmedSuccessfully.
+  /// Success message for rental confirmation
   ///
   /// In en, this message translates to:
   /// **'Rental confirmed successfully'**
   String get rentalConfirmedSuccessfully;
 
-  /// No description provided for @rentalDetails.
+  /// Rental details section title
   ///
   /// In en, this message translates to:
   /// **'Rental Details'**
   String get rentalDetails;
 
-  /// No description provided for @pickupDate.
+  /// Pickup date label
   ///
   /// In en, this message translates to:
   /// **'Pickup Date'**
   String get pickupDate;
 
-  /// No description provided for @returnDate.
+  /// Return date label
   ///
   /// In en, this message translates to:
   /// **'Return Date'**
   String get returnDate;
 
-  /// No description provided for @durationPriceUpdateInfo.
+  /// Duration in days
   ///
   /// In en, this message translates to:
-  /// **'Price will be updated based on duration'**
+  /// **'{count} days'**
+  String durationDays(int count);
+
+  /// Info text about price update
+  ///
+  /// In en, this message translates to:
+  /// **'Price will update based on duration'**
   String get durationPriceUpdateInfo;
 
-  /// No description provided for @pickupLocation.
+  /// Pickup location label
   ///
   /// In en, this message translates to:
   /// **'Pickup Location'**
   String get pickupLocation;
 
-  /// No description provided for @returnLocation.
+  /// Return location label
   ///
   /// In en, this message translates to:
   /// **'Return Location'**
   String get returnLocation;
 
-  /// No description provided for @priceSummary.
+  /// Price summary section title
   ///
   /// In en, this message translates to:
   /// **'Price Summary'**
   String get priceSummary;
 
-  /// No description provided for @baseRatePerDay.
+  /// Base rate per day label
   ///
   /// In en, this message translates to:
-  /// **'Base rate per day'**
+  /// **'Base Rate Per Day'**
   String get baseRatePerDay;
 
-  /// No description provided for @numberOfDays.
+  /// Number of days label
   ///
   /// In en, this message translates to:
-  /// **'Number of days'**
+  /// **'Number of Days'**
   String get numberOfDays;
 
-  /// No description provided for @subtotal.
+  /// Subtotal label
   ///
   /// In en, this message translates to:
   /// **'Subtotal'**
   String get subtotal;
 
-  /// No description provided for @taxesAndFees.
+  /// Taxes and fees label
   ///
   /// In en, this message translates to:
-  /// **'Taxes and fees'**
+  /// **'Taxes and Fees'**
   String get taxesAndFees;
 
-  /// No description provided for @totalPrice.
+  /// Total price label
   ///
   /// In en, this message translates to:
   /// **'Total Price'**
   String get totalPrice;
 
-  /// No description provided for @willCalculateAutomatically.
+  /// Auto calculation info text
   ///
   /// In en, this message translates to:
   /// **'Will calculate automatically'**
   String get willCalculateAutomatically;
 
-  /// No description provided for @confirm.
+  /// Confirm button text
   ///
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirm;
 
-  /// No description provided for @datePlaceholder.
+  /// Date picker placeholder
   ///
   /// In en, this message translates to:
   /// **'Select date'**
   String get datePlaceholder;
 
-  /// No description provided for @selectLocation.
+  /// Location selector placeholder
   ///
   /// In en, this message translates to:
-  /// **'Select location'**
+  /// **'Select Location'**
   String get selectLocation;
-
-  /// No description provided for @removedFromFavourites.
-  ///
-  /// In en, this message translates to:
-  /// **'Removed {carTitle} from favourites'**
-  String removedFromFavourites(Object carTitle);
-
-  /// No description provided for @priceForDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Price for {days} days: {price}'**
-  String priceForDays(Object days, Object price);
-
-  /// No description provided for @durationDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day} other{{count} days}}'**
-  String durationDays(num count);
 }
 
 class _AppLocalizationsDelegate
@@ -376,7 +268,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'fr'].contains(locale.languageCode);
+      <String>['en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -385,12 +277,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return AppLocalizationsAr();
     case 'en':
       return AppLocalizationsEn();
-    case 'fr':
-      return AppLocalizationsFr();
   }
 
   throw FlutterError(

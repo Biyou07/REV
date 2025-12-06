@@ -1,0 +1,117 @@
+{
+  "@@locale": "en",
+  "appTitle": "REV",
+  "@appTitle": {
+    "description": "The application title"
+  },
+  "findYourDrive": "Find Your Drive",
+  "@findYourDrive": {
+    "description": "Welcome screen title"
+  },
+  "signUp": "Sign Up",
+  "@signUp": {
+    "description": "Sign up button text"
+  },
+  "logIn": "Log In",
+  "@logIn": {
+    "description": "Log in button text"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete button text"
+  },
+  "view": "View",
+  "@view": {
+    "description": "View button text"
+  },
+  "modify": "Modify",
+  "@modify": {
+    "description": "Modify button text"
+  },
+  "selectPickupLocation": "Select Pickup Location",
+  "@selectPickupLocation": {
+    "description": "Pickup location selector label"
+  },
+  "selectReturnLocation": "Select Return Location",
+  "@selectReturnLocation": {
+    "description": "Return location selector label"
+  },
+  "rentalConfirmedSuccessfully": "Rental confirmed successfully",
+  "@rentalConfirmedSuccessfully": {
+    "description": "Success message for rental confirmation"
+  },
+  "rentalDetails": "Rental Details",
+  "@rentalDetails": {
+    "description": "Rental details section title"
+  },
+  "pickupDate": "Pickup Date",
+  "@pickupDate": {
+    "description": "Pickup date label"
+  },
+  "returnDate": "Return Date",
+  "@returnDate": {
+    "description": "Return date label"
+  },
+  "durationDays": "{count} days",
+  "@durationDays": {
+    "description": "Duration in days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationPriceUpdateInfo": "Price will update based on duration",
+  "@durationPriceUpdateInfo": {
+    "description": "Info text about price update"
+  },
+  "pickupLocation": "Pickup Location",
+  "@pickupLocation": {
+    "description": "Pickup location label"
+  },
+  "returnLocation": "Return Location",
+  "@returnLocation": {
+    "description": "Return location label"
+  },
+  "priceSummary": "Price Summary",
+  "@priceSummary": {
+    "description": "Price summary section title"
+  },
+  "baseRatePerDay": "Base Rate Per Day",
+  "@baseRatePerDay": {
+    "description": "Base rate per day label"
+  },
+  "numberOfDays": "Number of Days",
+  "@numberOfDays": {
+    "description": "Number of days label"
+  },
+  "subtotal": "Subtotal",
+  "@subtotal": {
+    "description": "Subtotal label"
+  },
+  "taxesAndFees": "Taxes and Fees",
+  "@taxesAndFees": {
+    "description": "Taxes and fees label"
+  },
+  "totalPrice": "Total Price",
+  "@totalPrice": {
+    "description": "Total price label"
+  },
+  "willCalculateAutomatically": "Will calculate automatically",
+  "@willCalculateAutomatically": {
+    "description": "Auto calculation info text"
+  },
+  "confirm": "Confirm",
+  "@confirm": {
+    "description": "Confirm button text"
+  },
+  "datePlaceholder": "Select date",
+  "@datePlaceholder": {
+    "description": "Date picker placeholder"
+  },
+  "selectLocation": "Select Location",
+  "@selectLocation": {
+    "description": "Location selector placeholder"
+  }
+}
+

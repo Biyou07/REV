@@ -1,3 +1,45 @@
+import 'dart:convert';
+
+/// Car Preview Model - lightweight model for home screen listings
+class CarPreview {
+  final int id;
+  final String brand;
+  final String model;
+  final int year;
+  final String category;
+  final String? mainImage;
+  final double pricing;
+  final double avgRating;
+  final int numReviews;
+
+  CarPreview({
+    required this.id,
+    required this.brand,
+    required this.model,
+    required this.year,
+    required this.category,
+    this.mainImage,
+    required this.pricing,
+    required this.avgRating,
+    required this.numReviews,
+  });
+
+  /// Factory constructor to create from a database row
+  factory CarPreview.fromMap(Map<String, dynamic> row) {
+    return CarPreview(
+      id: row['id'] as int,
+      brand: row['brand'] as String,
+      model: row['model'] as String,
+      year: row['year'] as int,
+      category: row['category'] as String,
+      mainImage: row['main_image'] as String?,
+      pricing: (row['pricing_json'] as num).toDouble(),
+      avgRating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
+      numReviews: row['reviews_count'] as int,
+    );
+  }
+}
+
 /// Car Model
 class CarModel {
   final int? id;
@@ -16,6 +58,8 @@ class CarModel {
   final String pricingJson; // JSON string for pricing
   final String availabilityStatus;
   final String? description;
+  final double averageRating;
+  final int reviewsCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -36,6 +80,8 @@ class CarModel {
     required this.pricingJson,
     this.availabilityStatus = 'available',
     this.description,
+    this.averageRating = 0.0,
+    this.reviewsCount = 0,
     this.createdAt,
     this.updatedAt,
   });
@@ -59,6 +105,8 @@ class CarModel {
       pricingJson: map['pricing_json'] as String,
       availabilityStatus: map['availability_status'] as String? ?? 'available',
       description: map['description'] as String?,
+      averageRating: (map['average_rating'] as num?)?.toDouble() ?? 0.0,
+      reviewsCount: map['reviews_count'] as int? ?? 0,
       createdAt: map['created_at'] != null
           ? DateTime.parse(map['created_at'] as String)
           : null,
@@ -87,6 +135,8 @@ class CarModel {
       'pricing_json': pricingJson,
       'availability_status': availabilityStatus,
       if (description != null) 'description': description,
+      'average_rating': averageRating,
+      'reviews_count': reviewsCount,
       if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
       if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
     };
@@ -110,6 +160,8 @@ class CarModel {
     String? pricingJson,
     String? availabilityStatus,
     String? description,
+    double? averageRating,
+    int? reviewsCount,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -130,6 +182,8 @@ class CarModel {
       pricingJson: pricingJson ?? this.pricingJson,
       availabilityStatus: availabilityStatus ?? this.availabilityStatus,
       description: description ?? this.description,
+      averageRating: averageRating ?? this.averageRating,
+      reviewsCount: reviewsCount ?? this.reviewsCount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

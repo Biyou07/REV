@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../../core/constants/constants.dart';
+import '../../../data/models/car_model.dart';
 import 'home_navigation_controller.dart';
-
 
 class HomeCarCardController {
   static Widget buildCarCard(
-      BuildContext context, HomeDataCubit cubit, Map<String, dynamic> car) {
+      BuildContext context, CarPreview car) {
     return InkWell(
       onTap: () =>
-          HomeNavigationController.navigateToCarDetails(context, cubit, car),
+          HomeNavigationController.navigateToCarDetails(context, car),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         width: 220,
@@ -29,8 +28,9 @@ class HomeCarCardController {
             ClipRRect(
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(16)),
-              child: Image.network(
-                car['image_url'] as String,
+              child: car.mainImage != null
+                  ? Image.network(
+                      car.mainImage!,
                 height: 140,
                 width: double.infinity,
                 fit: BoxFit.cover,
@@ -41,6 +41,13 @@ class HomeCarCardController {
                   child: const Icon(Icons.image_not_supported,
                       color: Colors.white54),
                 ),
+                    )
+                  : Container(
+                      height: 140,
+                      color: AppColors.navbarBackground,
+                      alignment: Alignment.center,
+                      child: const Icon(Icons.image_not_supported,
+                          color: Colors.white54),
               ),
             ),
             // Car Details
@@ -50,7 +57,7 @@ class HomeCarCardController {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${car['car_make']} ${car['car_model']} ${car['car_year']}',
+                    '${car.brand} ${car.model} ${car.year}',
                     style: const TextStyle(
                       color: AppColors.pureWhite,
                       fontSize: 16,
@@ -59,7 +66,7 @@ class HomeCarCardController {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    cubit.formatRandomPrice(car['pricing'] as List<dynamic>),
+                    '${car.pricing.toStringAsFixed(0)} DA',
                     style: TextStyle(
                       color: AppColors.pureWhite.withOpacity(0.7),
                       fontSize: 12,
@@ -69,7 +76,7 @@ class HomeCarCardController {
                   Row(
                     children: [
                       Text(
-                        (car['reviews'] as num).toString(),
+                        car.avgRating.toStringAsFixed(1),
                         style: const TextStyle(
                           color: AppColors.pureWhite,
                           fontSize: 14,
@@ -82,6 +89,16 @@ class HomeCarCardController {
                         color: AppColors.primary,
                         size: 16,
                       ),
+                      if (car.numReviews > 0) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '(${car.numReviews})',
+                          style: TextStyle(
+                            color: AppColors.pureWhite.withOpacity(0.6),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],

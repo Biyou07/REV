@@ -5,6 +5,7 @@ import '../../../Bloc/home_state/home_data_state.dart';
 import '../../../Bloc/search_cubit/search_cubit.dart';
 import '../../../Bloc/search_cubit/search_state.dart';
 import '../../../core/constants/constants.dart';
+import '../../../data/datasources/local/database_service.dart';
 import '../../controllers/home_controllers/home_car_card_controller.dart';
 import 'widgets/search_input.dart';
 import 'widgets/filters_section.dart';
@@ -45,7 +46,14 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => HomeDataCubit()..loadCars()),
+        BlocProvider(
+          create: (context) {
+            final dbService = DatabaseService();
+            dbService.initialize();
+            return HomeDataCubit(carRepository: dbService.cars)
+              ..loadAllCategories();
+          },
+        ),
         BlocProvider(create: (context) => SearchCubit()),
       ],
       child: Scaffold(
@@ -123,7 +131,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton(
-                      onPressed: () => context.read<HomeDataCubit>().loadCars(),
+                      onPressed: () => context.read<HomeDataCubit>().loadAllCategories(),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                       ),
@@ -207,7 +215,6 @@ class _SearchScreenState extends State<SearchScreen> {
                                   padding: const EdgeInsets.only(bottom: 16),
                                   child: HomeCarCardController.buildCarCard(
                                     context,
-                                    homeCubit,
                                     car,
                                   ),
                                 );

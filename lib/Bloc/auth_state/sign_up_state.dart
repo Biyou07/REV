@@ -1,44 +1,41 @@
 class SignUpState {
   final Map<String, dynamic> data;
 
-  const SignUpState({
-    required this.data,
-  });
+  const SignUpState({required this.data});
 
-  bool get isSubmitting => data['isSubmitting'] ?? false;
+  // Getters
   String get email => data['email'] ?? '';
+  String get firstName => data['firstName'] ?? '';
   String get password => data['password'] ?? '';
-  String get validatedPassword => data['validated_password'] ?? '';
-  bool get ok => data['ok'] ?? false;
-  String get name => data['name'] ?? '';
-  String get lastName => data['lastName'] ?? '';
-  String get phoneNumber => data['phoneNumber'] ?? '';
-  String get licenseNumber => data['licenseNumber'] ?? '';
   String get confirmPassword => data['confirmPassword'] ?? '';
 
+  bool get isSubmitting => data['isSubmitting'] ?? false;
+  bool get ok => data['ok'] ?? false;
+  String? get emailError => data['emailError'];
+
+  // CopyWith
   SignUpState copyWith(Map<String, dynamic> newData) {
     return SignUpState(
       data: {...data, ...newData},
     );
   }
 
+  // Initial state
   factory SignUpState.initial() {
     return SignUpState(
       data: {
-        'isSubmitting': false,
         'email': '',
+        'firstName': '',
         'password': '',
-        'validated_password': '',
-        'ok': false,
-        'name': '',
-        'lastName': '',
-        'phoneNumber': '',
-        'licenseNumber': '',
         'confirmPassword': '',
+        'isSubmitting': false,
+        'ok': false,
+        'emailError': null,
       },
     );
   }
 
+  // Equality override
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;

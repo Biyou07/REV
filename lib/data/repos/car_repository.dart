@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../databases/db_helper.dart';
 import '../models/car_model.dart';
+import 'dart:convert';
 
 /// Car Repository - handles all car-related database operations
 class CarRepository {
@@ -9,6 +10,80 @@ class CarRepository {
 
   /// Get database instance
   Future<Database> get _database => _dbHelper.database;
+
+  /// Known categories for the home screen
+  static const List<String> homeCategories = [
+    'event',
+    'family',
+    'vacation',
+    'business',
+    'airport transfer',
+    'adventure / off-road',
+    'luxury / vip',
+    'daily commute',
+  ];
+
+  /// Fetch cars for home screen per category
+  /// - `category`: category name ('all' for all categories)
+  Future<List<CarPreview>> getCarsForHome({
+    required String category,
+  }) async {
+    final db = await _dbHelper.database;
+
+    // If category is "all", fetch for all known categories
+    if (category.toLowerCase() == 'all') {
+      List<CarPreview> combined = [];
+      for (final cat in homeCategories) {
+        final cars = await _fetchCarsByCategory(db, cat);
+        combined.addAll(cars);
+      }
+      return combined;
+    } else {
+      // Fetch cars only for the requested category
+      return _fetchCarsByCategory(db, category);
+    }
+  }
+
+  /// Private helper method to fetch cars for a specific category
+  Future<List<CarPreview>> _fetchCarsByCategory(
+      Database db, String category) async {
+    final result = await db.rawQuery('''
+      SELECT c.id, c.brand, c.model, c.year, c.category,
+             c.pricing_json,
+             c.average_rating,
+             c.reviews_count,
+             ci.image_url AS main_image
+      FROM cars c
+      LEFT JOIN car_images ci
+        ON c.id = ci.car_id AND ci.is_main = 1
+      WHERE c.category = ?
+      ORDER BY c.created_at DESC;
+    ''', [category]);
+
+    return result.map((row) {
+      // Parse pricing_json to extract the price
+      // Expected format: {"days": 3, "price": 100}
+      double pricing = 0.0;
+      final pricingJson = row['pricing_json'] as String?;
+      if (pricingJson != null) {
+        try {
+          final pricingData = jsonDecode(pricingJson) as Map<String, dynamic>;
+          // Extract price from the JSON structure
+          if (pricingData.containsKey('price')) {
+            pricing = (pricingData['price'] as num).toDouble();
+          }
+        } catch (e) {
+          pricing = 0.0;
+        }
+      }
+
+      // Transform row to match CarPreview.fromMap expectations
+      final transformedRow = Map<String, dynamic>.from(row);
+      transformedRow['pricing_json'] = pricing; // Replace JSON string with parsed number
+      
+      return CarPreview.fromMap(transformedRow);
+    }).toList();
+  }
 
   /// Insert a new car
   Future<int> insertCar(CarModel car) async {

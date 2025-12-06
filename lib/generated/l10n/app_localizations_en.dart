@@ -9,52 +9,19 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'REV Car Rental';
+  String get appTitle => 'REV';
 
   @override
-  String get welcome => 'Find your Drive';
+  String get findYourDrive => 'Find Your Drive';
 
   @override
-  String get signUp => 'Sign up';
+  String get signUp => 'Sign Up';
 
   @override
-  String get logIn => 'Log in';
+  String get logIn => 'Log In';
 
   @override
-  String get email => 'Email';
-
-  @override
-  String get password => 'Password';
-
-  @override
-  String get confirmPassword => 'Confirm password';
-
-  @override
-  String get createAccount => 'Create account';
-
-  @override
-  String get signIn => 'Sign in';
-
-  @override
-  String get myRentals => 'My rentals';
-
-  @override
-  String get myFavorites => 'My favorites';
-
-  @override
-  String get carDetails => 'Car Details';
-
-  @override
-  String get continueButton => 'Continue';
-
-  @override
-  String get searchAnywhere => 'search anywhere';
-
-  @override
-  String get noRentalsYet => 'No rentals yet';
-
-  @override
-  String get noFavoritesYet => 'No favourites yet';
+  String get delete => 'Delete';
 
   @override
   String get view => 'View';
@@ -63,22 +30,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modify => 'Modify';
 
   @override
-  String get delete => 'Delete';
+  String get selectPickupLocation => 'Select Pickup Location';
 
   @override
-  String get favouritesRefreshed => 'Favourites refreshed';
-
-  @override
-  String get undo => 'Undo';
-
-  @override
-  String get findYourDrive => 'Find your Drive';
-
-  @override
-  String get selectPickupLocation => 'Select pickup location';
-
-  @override
-  String get selectReturnLocation => 'Select return location';
+  String get selectReturnLocation => 'Select Return Location';
 
   @override
   String get rentalConfirmedSuccessfully => 'Rental confirmed successfully';
@@ -93,8 +48,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnDate => 'Return Date';
 
   @override
-  String get durationPriceUpdateInfo =>
-      'Price will be updated based on duration';
+  String durationDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get durationPriceUpdateInfo => 'Price will update based on duration';
 
   @override
   String get pickupLocation => 'Pickup Location';
@@ -106,16 +65,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priceSummary => 'Price Summary';
 
   @override
-  String get baseRatePerDay => 'Base rate per day';
+  String get baseRatePerDay => 'Base Rate Per Day';
 
   @override
-  String get numberOfDays => 'Number of days';
+  String get numberOfDays => 'Number of Days';
 
   @override
   String get subtotal => 'Subtotal';
 
   @override
-  String get taxesAndFees => 'Taxes and fees';
+  String get taxesAndFees => 'Taxes and Fees';
 
   @override
   String get totalPrice => 'Total Price';
@@ -130,26 +89,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datePlaceholder => 'Select date';
 
   @override
-  String get selectLocation => 'Select location';
-
-  @override
-  String removedFromFavourites(Object carTitle) {
-    return 'Removed $carTitle from favourites';
-  }
-
-  @override
-  String priceForDays(Object days, Object price) {
-    return 'Price for $days days: $price';
-  }
-
-  @override
-  String durationDays(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days',
-      one: '1 day',
-    );
-    return '$_temp0';
-  }
+  String get selectLocation => 'Select Location';
 }

@@ -1,75 +1,101 @@
+import '../../data/models/car_model.dart';
+
 class HomeDataState {
-  final Map<String, dynamic> data;
+  final String selectedCategory;
+  final Map<String, List<CarPreview>> carsByCategory;
+  final Map<String, bool> isLoadingByCategory;
+  final Map<String, bool> hasErrorByCategory;
 
   const HomeDataState({
-    required this.data,
+    required this.selectedCategory,
+    required this.carsByCategory,
+    required this.isLoadingByCategory,
+    required this.hasErrorByCategory,
   });
 
-  int get selectedIndex => data['selectedIndex'] ?? 0;
-  String get selectedCategory => data['selectedCategory'] ?? 'all';
-  List<Map<String, dynamic>> get cars => data['cars'] ?? [];
-  bool get isLoading => data['isLoading'] ?? false;
-  bool get hasError => data['hasError'] ?? false;
+  /// Whether the global UI is loading (any category is loading)
+  bool get isLoading => isLoadingByCategory.values.any((loading) => loading);
 
-  List<Map<String, dynamic>> get filteredCars {
-    if (selectedCategory == 'all') return cars;
+  /// Whether any category has an error
+  bool get hasError => hasErrorByCategory.values.any((error) => error);
 
-    String categoryKey =
-        selectedCategory == 'events' ? 'marriages/events' : selectedCategory;
+  /// Get cars for a specific category
+  List<CarPreview> getCars(String category) => carsByCategory[category] ?? [];
 
-    return cars.where((car) {
-      final carCategory = (car['category_type'] as String).toLowerCase();
-      return carCategory == categoryKey.toLowerCase();
-    }).toList();
-  }
-
-  Map<String, List<Map<String, dynamic>>> get carsByCategory {
-    final categories = {
-      'marriages/events': 'Marriages / Events',
-      'family': 'Family',
-      'vacation': 'Vacation',
-    };
-
-    final Map<String, List<Map<String, dynamic>>> result = {};
-
-    for (final entry in categories.entries) {
-      final categoryCars = cars.where((car) {
-        final carCategory = (car['category_type'] as String).toLowerCase();
-        return carCategory == entry.key.toLowerCase();
-      }).toList();
-
-      if (categoryCars.isNotEmpty) {
-        result[entry.value] = categoryCars;
-      }
-    }
-
-    return result;
-  }
-
-  HomeDataState copyWith(Map<String, dynamic> newData) {
+  /// Copy with updates for global fields
+  HomeDataState copyWith({
+    String? selectedCategory,
+    Map<String, List<CarPreview>>? carsByCategory,
+    Map<String, bool>? isLoadingByCategory,
+    Map<String, bool>? hasErrorByCategory,
+  }) {
     return HomeDataState(
-      data: {...data, ...newData},
+      selectedCategory: selectedCategory ?? this.selectedCategory,
+      carsByCategory: carsByCategory ?? this.carsByCategory,
+      isLoadingByCategory: isLoadingByCategory ?? this.isLoadingByCategory,
+      hasErrorByCategory: hasErrorByCategory ?? this.hasErrorByCategory,
     );
   }
 
-  factory HomeDataState.initial() {
+  /// Copy with updates for a single category (used in Cubit)
+  HomeDataState copyWithCategory(String category, {
+    List<CarPreview>? cars,
+    bool? isLoading,
+    bool? hasError,
+  }) {
+    final updatedCarsByCategory = Map<String, List<CarPreview>>.from(carsByCategory);
+    if (cars != null) updatedCarsByCategory[category] = cars;
+
+    final updatedIsLoading = Map<String, bool>.from(isLoadingByCategory);
+    if (isLoading != null) updatedIsLoading[category] = isLoading;
+
+    final updatedHasError = Map<String, bool>.from(hasErrorByCategory);
+    if (hasError != null) updatedHasError[category] = hasError;
+
     return HomeDataState(
-      data: {
-        'selectedIndex': 0,
-        'selectedCategory': 'all',
-        'cars': [],
-        'isLoading': false,
-        'hasError': false,
-      },
+      selectedCategory: this.selectedCategory,
+      carsByCategory: updatedCarsByCategory,
+      isLoadingByCategory: updatedIsLoading,
+      hasErrorByCategory: updatedHasError,
+    );
+  }
+
+  /// Initial state factory
+  factory HomeDataState.initial() {
+    final categories = [
+      'event',
+      'family',
+      'vacation',
+      'business',
+      'airport transfer',
+      'adventure / off-road',
+      'luxury / vip',
+      'daily commute',
+    ];
+
+    return HomeDataState(
+      selectedCategory: 'all',
+      carsByCategory: {for (var cat in categories) cat: []},
+      isLoadingByCategory: {for (var cat in categories) cat: false},
+      hasErrorByCategory: {for (var cat in categories) cat: false},
     );
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is HomeDataState && other.data.toString() == data.toString();
+    return other is HomeDataState &&
+        other.selectedCategory == selectedCategory &&
+        other.carsByCategory.toString() == carsByCategory.toString() &&
+        other.isLoadingByCategory.toString() == isLoadingByCategory.toString() &&
+        other.hasErrorByCategory.toString() == hasErrorByCategory.toString();
   }
 
   @override
-  int get hashCode => data.toString().hashCode;
+  int get hashCode => Object.hash(
+        selectedCategory,
+        carsByCategory.toString(),
+        isLoadingByCategory.toString(),
+        hasErrorByCategory.toString(),
+      );
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rev/data/repos/user_repository.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/sign_up_cubit.dart';
 import '../../../Bloc/auth_state/sign_up_state.dart';
+import '../../../data/repos/user_repository.dart';
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
@@ -10,7 +12,7 @@ class SignUpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignUpCubit(),
+      create: (context) => SignUpCubit(UserRepository()),
       child: const _SignUpScreenContent(),
     );
   }
@@ -111,25 +113,30 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(height: spacing * 2),
-                      TextFormField(
-                        style: TextStyle(color: theme.colorScheme.onSurface),
-                        keyboardType: TextInputType.emailAddress,
-                        validator: cubit.validateEmail,
-                        textInputAction: TextInputAction.next,
-                        onChanged: cubit.updateEmail,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          helperText:
-                              "Enter your first name as it appears in your driver's licence",
-                          prefixIcon: Icon(Icons.email_outlined),
-                        ),
+                      BlocBuilder<SignUpCubit, SignUpState>(
+                        builder: (context, state) {
+                          return TextFormField(
+                            style: TextStyle(color: theme.colorScheme.onSurface),
+                            keyboardType: TextInputType.emailAddress,
+                            validator: cubit.validateEmail,
+                            textInputAction: TextInputAction.next,
+                            onChanged: cubit.updateEmail,
+                            decoration: InputDecoration(
+                              labelText: 'Email',
+                              helperText:
+                                  "Enter your first name as it appears in your driver's licence",
+                              prefixIcon: const Icon(Icons.email_outlined),
+                              errorText: state.emailError,
+                            ),
+                          );
+                        },
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
                         style: TextStyle(color: theme.colorScheme.onSurface),
-                        validator: cubit.validateName,
+                        validator: cubit.validateFirstName,
                         textInputAction: TextInputAction.next,
-                        onChanged: cubit.updateName,
+                        onChanged: cubit.updateFirstName,
                         decoration: const InputDecoration(
                           labelText: 'First name',
                           helperText:
@@ -145,7 +152,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: (value) {
                           cubit.updatePassword(value);
-                          cubit.updateValidatedPassword(value);
+                          cubit.updateConfirmPassword(value);
                         },
                         decoration: InputDecoration(
                           labelText: 'Password',

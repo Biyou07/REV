@@ -40,14 +40,10 @@ class DBHelper {
       CREATE TABLE users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         first_name VARCHAR(100) NOT NULL,
-        last_name VARCHAR(100) NOT NULL,
         email VARCHAR(255) UNIQUE NOT NULL,
+        theme VARCHAR(20) DEFAULT 'Dark',
+        language VARCHAR(20) DEFAULT 'en',
         password_hash VARCHAR(255) NOT NULL,
-        phone VARCHAR(50),
-        role VARCHAR(20) NOT NULL,
-        license_number VARCHAR(50) UNIQUE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     ''');
 
@@ -85,6 +81,8 @@ class DBHelper {
         pricing_json TEXT NOT NULL,
         availability_status VARCHAR(20) DEFAULT 'available',
         description TEXT,
+        average_rating REAL DEFAULT 0,
+        reviews_count INTEGER DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (agency_id) REFERENCES agencies(id)

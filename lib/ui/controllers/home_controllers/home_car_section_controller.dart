@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../Bloc/home_state/home_data_cubit.dart';
+import '../../../Bloc/home_state/home_data_state.dart';
 import 'home_car_card_controller.dart';
 
 class HomeCarSectionController {
@@ -9,7 +11,9 @@ class HomeCarSectionController {
     required String title,
     required String categoryKey,
   }) {
-    final cars = cubit.filterCarsByCategoryKey(categoryKey);
+    return BlocBuilder<HomeDataCubit, HomeDataState>(
+      builder: (context, state) {
+        final cars = state.getCars(categoryKey);
     if (cars.isEmpty) return const SizedBox.shrink();
 
     return Column(
@@ -35,11 +39,13 @@ class HomeCarSectionController {
             itemCount: cars.length,
             itemBuilder: (context, index) {
               final car = cars[index];
-              return HomeCarCardController.buildCarCard(context, cubit, car);
+                  return HomeCarCardController.buildCarCard(context, car);
             },
           ),
         ),
       ],
+        );
+      },
     );
   }
 }
