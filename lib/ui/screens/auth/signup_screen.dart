@@ -4,7 +4,7 @@ import 'package:rev/data/repos/user_repository.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/sign_up_cubit.dart';
 import '../../../Bloc/auth_state/sign_up_state.dart';
-import '../../../data/repos/user_repository.dart';
+import '../../../generated/l10n/app_localizations.dart';
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
@@ -34,6 +34,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
     final size = MediaQuery.sizeOf(context);
     final double horiz = (size.width * 0.08).clamp(16, 28);
     final double spacing = (size.height * 0.02).clamp(12, 20);
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocConsumer<SignUpCubit, SignUpState>(
       listener: (context, state) {
@@ -59,7 +60,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
             elevation: 0,
             backgroundColor: Colors.transparent,
             foregroundColor: theme.colorScheme.onSurface,
-            title: Text('Sign Up', style: TextStyle(color: theme.colorScheme.onSurface)),
+            title: Text(l10n.signUpTitle, style: TextStyle(color: theme.colorScheme.onSurface)),
             centerTitle: false,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
@@ -122,9 +123,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                             textInputAction: TextInputAction.next,
                             onChanged: cubit.updateEmail,
                             decoration: InputDecoration(
-                              labelText: 'Email',
-                              helperText:
-                                  "Enter your first name as it appears in your driver's licence",
+                              labelText: l10n.emailLabel,
+                              helperText: l10n.emailHelperText,
                               prefixIcon: const Icon(Icons.email_outlined),
                               errorText: state.emailError,
                             ),
@@ -137,11 +137,10 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         validator: cubit.validateFirstName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateFirstName,
-                        decoration: const InputDecoration(
-                          labelText: 'First name',
-                          helperText:
-                              "Enter your last name as it appears in your driver's licence",
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: l10n.firstNameLabel,
+                          helperText: l10n.firstNameHelperText,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                       ),
                       SizedBox(height: spacing),
@@ -150,13 +149,13 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         obscureText: _obscure,
                         validator: cubit.validatePassword,
                         textInputAction: TextInputAction.next,
-                        onChanged: (value) {
-                          cubit.updatePassword(value);
-                          cubit.updateConfirmPassword(value);
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(Icons.lock_outline,
+                          onChanged: (value) {
+                            cubit.updatePassword(value);
+                            cubit.updateConfirmPassword(value);
+                          },
+                          decoration: InputDecoration(
+                            labelText: l10n.passwordLabel,
+                            prefixIcon: Icon(Icons.lock_outline,
                               color: theme.colorScheme.onSurface.withOpacity(0.7)),
                           suffixIcon: IconButton(
                             onPressed: () =>
@@ -179,7 +178,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         onChanged: cubit.updateConfirmPassword,
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: 'Confirm password',
+                          labelText: l10n.confirmPasswordLabel,
                           prefixIcon: Icon(Icons.lock_outline,
                               color: theme.colorScheme.onSurface.withOpacity(0.7)),
                           suffixIcon: IconButton(
@@ -206,7 +205,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing * 1.5),
                       CustomButton(
                         label:
-                            state.isSubmitting ? 'Creating…' : 'Create account',
+                            state.isSubmitting ? l10n.creatingAccount : l10n.createAccountAction,
                         onPressed: state.isSubmitting ? null : _submit,
                         isPrimary: true,
                       ),

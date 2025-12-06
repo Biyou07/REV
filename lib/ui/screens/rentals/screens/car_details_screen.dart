@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
-import '../../../shared_widgets/app_bottom_nav.dart';
 import 'checkout.dart';
 import '../widgets/car_image_hero.dart.dart';
 import '../widgets/car_specs_grid.dart';
@@ -34,63 +34,108 @@ class CarDetailsScreen extends StatelessWidget {
           final theme = Theme.of(context);
           return Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,
-        body: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: CarImageHero(
-                rental: rental,
-                heroTag: heroTag,
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Container(
-                width: double.infinity,
-                color: theme.colorScheme.primary,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  rental.title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: theme.colorScheme.onPrimary,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+            body: CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  expandedHeight: 300,
+                  pinned: true,
+                  backgroundColor: theme.scaffoldBackgroundColor,
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: CarImageHero(
+                      rental: rental,
+                      heroTag: heroTag,
+                    ),
                   ),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const CarSpecsGrid(),
-                    const SizedBox(height: 24),
-                    ProviderInfoCard(rental: rental),
-                    const SizedBox(height: 24),
-                    const DescriptionSection(),
-                    const SizedBox(height: 32),
-                    const PriceSection(),
-                    const SizedBox(height: 24),
-                    _buildContinueButton(context),
-                    const SizedBox(height: 100),
+                  leading: IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: Colors.black26,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.arrow_back_ios,
+                          color: Colors.white, size: 20),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  actions: [
+                    IconButton(
+                      icon: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                          color: Colors.black26,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.favorite_border,
+                            color: Colors.white, size: 20),
+                      ),
+                      onPressed: () {
+                        context.read<RentalCubit>().toggleFavorite(rental.id);
+                      },
+                    ),
                   ],
                 ),
-              ),
+                SliverPadding(
+                  padding: const EdgeInsets.all(16),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            rental.title,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              const Icon(Icons.star,
+                                  color: Colors.amber, size: 20),
+                              const SizedBox(width: 4),
+                              Text(
+                                rental.rating.toString(),
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      const CarSpecsGrid(),
+                      const SizedBox(height: 24),
+                      ProviderInfoCard(rental: rental),
+                      const SizedBox(height: 24),
+                      const DescriptionSection(),
+                      const SizedBox(height: 24),
+                      PriceSection(),
+                      const SizedBox(height: 32),
+                      _buildContinueButton(context, rental, heroTag),
+                      const SizedBox(height: 20),
+                    ]),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
           );
         },
       ),
     );
   }
 
-  Widget _buildContinueButton(BuildContext context) {
+  Widget _buildContinueButton(
+      BuildContext context, Rental rental, String heroTag) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
         final cubit = context.read<CarDetailsCubit>();
+        final l10n = AppLocalizations.of(context)!;
+
         return SizedBox(
           width: double.infinity,
           height: 56,
@@ -116,7 +161,7 @@ class CarDetailsScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Continue',
+              l10n.continueLabel,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontSize: 18,

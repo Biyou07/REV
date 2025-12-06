@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
 import '../../../../Bloc/rental_state/rental_state.dart';
@@ -14,6 +14,7 @@ class MyFavouritesScreen extends StatelessWidget {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -29,7 +30,7 @@ class MyFavouritesScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'My favorites',
+          l10n.screenFavoritesTitle,
           style: TextStyle(
             color: theme.colorScheme.onSurface,
             fontSize: 24 * scale,
@@ -40,50 +41,27 @@ class MyFavouritesScreen extends StatelessWidget {
       ),
       body: BlocBuilder<RentalCubit, RentalState>(
         builder: (context, state) {
-          final favoriteRentals = state.favoriteRentals;
+          final List<Rental> favorites = state.favorites.cast<Rental>().toList();
 
-          return favoriteRentals.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.favorite_border,
-                        size: 80 * scale,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
-                      ),
-                      SizedBox(height: 16 * scale),
-                      Text(
-                        'No favourites yet',
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                          fontSize: 18 * scale,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : ListView.builder(
-                  padding: EdgeInsets.all(20 * scale),
-                  itemCount: favoriteRentals.length,
-                  itemBuilder: (context, index) {
-                    final rental = favoriteRentals[index];
-                    return _FavouriteCarCard(
-                      rental: rental,
-                      scale: scale,
-                      onFavouriteTap: () {
-                        context.read<RentalCubit>().toggleFavorite(rental.id, rental: rental);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('${rental.title} removed from favourites'),
-                            backgroundColor: const Color(0xFFFF3B30),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                );
+          if (favorites.isEmpty) {
+            return Center(
+              child: Text(
+                l10n.noRentalsMessage, 
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withOpacity(0.5),
+                ),
+              ),
+            );
+          }
+
+          return ListView.builder(
+            padding: EdgeInsets.all(16 * scale),
+            itemCount: favorites.length,
+            itemBuilder: (context, index) {
+              final Rental rental = favorites[index];
+              return _FavoriteCard(rental: rental, scale: scale, l10n: l10n);
+            },
+          );
         },
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
@@ -91,133 +69,80 @@ class MyFavouritesScreen extends StatelessWidget {
   }
 }
 
-class _FavouriteCarCard extends StatelessWidget {
+class _FavoriteCard extends StatelessWidget {
   final Rental rental;
   final double scale;
-  final VoidCallback onFavouriteTap;
+  final AppLocalizations l10n;
 
-  const _FavouriteCarCard({
+  const _FavoriteCard({
     required this.rental,
     required this.scale,
-    required this.onFavouriteTap,
+    required this.l10n,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 20 * scale),
+      margin: EdgeInsets.only(bottom: 16 * scale),
+      padding: EdgeInsets.all(12 * scale),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(18 * scale),
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
-            offset: const Offset(0, 2),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(18 * scale)),
-            child: Stack(
-              children: [
-                Hero(
-                  tag: 'favourite-${rental.id}',
-                  child: Image.network(
-                    rental.imageAsset,
-                    height: 240 * scale,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 240 * scale,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              const Color(0xFF1A1A1D),
-                              const Color(0xFF2D2D30),
-                            ],
-                          ),
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.directions_car,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
-                            size: 64 * scale,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset(
+                  rental.imageAsset,
+                  width: 100 * scale,
+                  height: 70 * scale,
+                  fit: BoxFit.cover,
                 ),
-                Positioned(
-                  top: 12 * scale,
-                  right: 12 * scale,
-                  child: GestureDetector(
-                    onTap: onFavouriteTap,
-                    child: Container(
-                      padding: EdgeInsets.all(8 * scale),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.favorite,
-                        color: theme.colorScheme.primary,
-                        size: 24 * scale,
+              ),
+              SizedBox(width: 16 * scale),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rental.title,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 16 * scale,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(16 * scale),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  rental.title,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface,
-                    fontSize: 20 * scale,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 12 * scale),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    SizedBox(height: 4 * scale),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          '${NumberFormat('#,###').format(rental.price)} DA',
+                          '\$${rental.price.toStringAsFixed(0)}/day',
                           style: TextStyle(
-                            color: theme.colorScheme.onSurface,
+                            color: theme.colorScheme.primary,
                             fontSize: 14 * scale,
                             fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: theme.colorScheme.onSurface,
                           ),
                         ),
-                        SizedBox(height: 8 * scale),
                         Row(
                           children: [
                             Text(
                               rental.rating.toString(),
                               style: TextStyle(
                                 color: theme.colorScheme.onSurface,
-                                fontSize: 16 * scale,
+                                fontSize: 14 * scale,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -225,7 +150,7 @@ class _FavouriteCarCard extends StatelessWidget {
                             Icon(
                               Icons.star,
                               color: const Color(0xFF7A3BE6),
-                              size: 18 * scale,
+                              size: 16 * scale,
                             ),
                           ],
                         ),
@@ -233,26 +158,30 @@ class _FavouriteCarCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 16 * scale),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pushNamed(
-                        '/car-details',
-                        arguments: rental,
-                      );
-                    },
-                    icon: const Icon(Icons.visibility),
-                    label: const Text('View'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.colorScheme.onSurface,
-                      side: BorderSide(color: theme.colorScheme.onSurface),
-                      padding: EdgeInsets.symmetric(vertical: 12 * scale),
-                    ),
-                  ),
+              ),
+            ],
+          ),
+          SizedBox(height: 12 * scale),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pushNamed(
+                  '/car-details',
+                  arguments: rental,
+                );
+              },
+              icon: Icon(Icons.visibility, size: 18 * scale),
+              label: Text(l10n.viewAction),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface,
+                side: BorderSide(
+                    color: theme.colorScheme.onSurface.withOpacity(0.2)),
+                padding: EdgeInsets.symmetric(vertical: 10 * scale),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
+              ),
             ),
           ),
         ],

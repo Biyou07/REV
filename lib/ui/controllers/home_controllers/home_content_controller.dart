@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../Bloc/home_state/home_data_state.dart';
 import '../../../../core/constants/constants.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import 'home_car_section_controller.dart';
 
 class HomeContentController {
@@ -50,10 +51,11 @@ class HomeContentController {
           Builder(
             builder: (context) {
               final theme = Theme.of(context);
+              final l10n = AppLocalizations.of(context)!;
               return Column(
                 children: [
                   Text(
-                    'Failed to load cars',
+                    l10n.failedToLoadCars,
                     style: TextStyle(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                       fontSize: 16,
@@ -66,7 +68,7 @@ class HomeContentController {
                       backgroundColor: theme.colorScheme.primary,
                       foregroundColor: theme.colorScheme.onPrimary,
                     ),
-                    child: const Text('Retry'),
+                    child: Text(l10n.retryAction),
                   ),
                 ],
               );
@@ -81,8 +83,9 @@ class HomeContentController {
     return Center(
       child: Builder(
         builder: (context) {
+          final l10n = AppLocalizations.of(context)!;
           return Text(
-            'No cars available',
+            l10n.noCarsAvailable,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
               fontSize: 16,

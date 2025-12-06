@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 /// Car Preview Model - lightweight model for home screen listings
 class CarPreview {
   final int id;
