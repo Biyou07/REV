@@ -4,6 +4,11 @@ import 'package:rev/data/repos/user_repository.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/login_cubit.dart';
 import '../../../Bloc/auth_state/login_state.dart';
+import '../../../Bloc/prefrences_state/theme_cubit.dart';
+import '../../../Bloc/prefrences_state/locale_cubit.dart';
+import '../../../Bloc/prefrences_state/theme_state.dart';
+import '../../../Bloc/profile_state/profile_cubit.dart';
+import '../../../generated/l10n/app_localizations.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -34,13 +39,14 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
     final double spacing = (size.height * 0.02).clamp(12, 20);
 
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: theme.colorScheme.onSurface,
-        title: Text('Log in', style: TextStyle(color: theme.colorScheme.onSurface)),
+        title: Text(l10n.loginTitle, style: TextStyle(color: theme.colorScheme.onSurface)),
         centerTitle: false,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -52,8 +58,26 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
       ),
       body: BlocListener<LoginCubit, LoginState>(
         listener: (context, state) {
-          if (state.ok) {
+          if (state.ok && state.user != null) {
+            final user = state.user!;
             WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (user.theme != null) {
+                AppThemeMode? themeMode;
+                if (user.theme == 'Light') {
+                  themeMode = AppThemeMode.light;
+                } else if (user.theme == 'Dark') {
+                  themeMode = AppThemeMode.dark;
+                } else if (user.theme == 'System') {
+                  themeMode = AppThemeMode.system;
+                }
+                if (themeMode != null) {
+                  context.read<ThemeCubit>().setThemeMode(themeMode);
+                }
+              }
+              if (user.language != null) {
+                context.read<LocaleCubit>().setLocale(Locale(user.language!));
+              }
+              context.read<ProfileCubit>().loadUser();
               Navigator.of(context).pushReplacementNamed('/home');
               context.read<LoginCubit>().resetSubmission();
             });
@@ -150,7 +174,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           onChanged: cubit.updatePassword,
                           onFieldSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: l10n.passwordLabelLogin,
                             prefixIcon: Icon(Icons.lock_outline,
                                 color: theme.colorScheme.onSurface.withOpacity(0.7)),
                             suffixIcon: IconButton(
@@ -196,7 +220,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                         ),
                         SizedBox(height: spacing * 1.5),
                         CustomButton(
-                          label: state.isSubmitting ? 'Signing in…' : 'Sign in',
+                          label: state.isSubmitting ? l10n.signingIn : l10n.signInAction,
                           onPressed: state.isSubmitting ? null : _submit,
                           isPrimary: true,
                         ),
@@ -205,7 +229,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           builder: (context) {
                               final innerTheme = Theme.of(context);
                               return CustomButton(
-                                label: 'Create an account',
+                                label: l10n.createAccountButton,
                                 onPressed: () =>
                                     Navigator.of(context).pushNamed('/signup'),
                                 isPrimary: false,

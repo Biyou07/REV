@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/user_repository.dart';
+import '../../data/services/session_service.dart';
 import 'sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
@@ -101,6 +102,9 @@ class SignUpCubit extends Cubit<SignUpState> {
       );
 
       print('User created with ID: $id');
+
+      SessionService.setCurrentUserId(id);
+      SessionService.setCurrentUserEmail(state.email.trim());
 
       emit(state.copyWith({
         'isSubmitting': false,

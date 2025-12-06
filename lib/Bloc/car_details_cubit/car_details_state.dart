@@ -6,6 +6,8 @@ class CarDetailsState {
   final String? error;
   final int currentImageIndex;
   final bool isFavorite;
+  final bool isLoading;
+  final String? error;
 
   const CarDetailsState({
     this.carDetails,
@@ -21,6 +23,8 @@ class CarDetailsState {
     String? error,
     int? currentImageIndex,
     bool? isFavorite,
+    bool? isLoading,
+    String? error,
   }) {
     return CarDetailsState(
       carDetails: carDetails ?? this.carDetails,
@@ -28,6 +32,8 @@ class CarDetailsState {
       error: error,
       currentImageIndex: currentImageIndex ?? this.currentImageIndex,
       isFavorite: isFavorite ?? this.isFavorite,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
     );
   }
 
@@ -39,7 +45,8 @@ class CarDetailsState {
         other.isLoading == isLoading &&
         other.error == error &&
         other.currentImageIndex == currentImageIndex &&
-        other.isFavorite == isFavorite;
+        other.isFavorite == isFavorite &&
+        other.isLoading == isLoading;
   }
 
   @override

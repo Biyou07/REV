@@ -10,6 +10,8 @@ class CarSpecsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
+        if (state.car == null) return const SizedBox.shrink();
+        
         final cubit = context.read<CarDetailsCubit>();
         final specs = cubit.getCarSpecs();
         
@@ -40,6 +42,19 @@ class CarSpecsGrid extends StatelessWidget {
                 'Doors',
                 specs['Doors'] ?? 'N/A',
               ),
+              if (specs['color'] != null && specs['color'] != 'N/A') ...[
+                const SizedBox(height: 16),
+                Container(height: 1, color: const Color(0xFF7A3BE6)),
+                const SizedBox(height: 16),
+                _buildSpecRow(
+                  Icons.color_lens,
+                  'color',
+                  specs['color']!,
+                  Icons.category,
+                  'type',
+                  specs['type']!,
+                ),
+              ],
             ],
           ),
         );

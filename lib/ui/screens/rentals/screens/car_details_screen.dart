@@ -27,6 +27,9 @@ class CarDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
+    dbService.initialize();
+    
     return BlocProvider(
       create: (context) => CarDetailsCubit(
         carRepository: CarRepository(),
@@ -250,7 +253,18 @@ class CarDetailsScreen extends StatelessWidget {
   Widget _buildContinueButton(BuildContext context, car) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
+        if (state.car == null) return const SizedBox.shrink();
+        
         final cubit = context.read<CarDetailsCubit>();
+        final l10n = AppLocalizations.of(context)!;
+        final car = state.car!;
+        final mainImage = state.images.isNotEmpty
+            ? state.images.firstWhere(
+                (img) => img.isMain,
+                orElse: () => state.images.first,
+              ).imageUrl
+            : '';
+
         return SizedBox(
           width: double.infinity,
           height: 56,
@@ -277,7 +291,7 @@ class CarDetailsScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Continue',
+              l10n.continueLabel,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontSize: 18,

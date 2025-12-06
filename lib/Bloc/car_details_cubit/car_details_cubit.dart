@@ -3,6 +3,7 @@ import '../../data/repos/car_repository.dart';
 import '../../data/models/car_model.dart';
 import '../rental_state/rental_cubit.dart';
 import 'car_details_state.dart';
+import '../../../data/models/car_model.dart';
 
 class CarDetailsCubit extends Cubit<CarDetailsState> {
   final CarRepository carRepository;
@@ -55,7 +56,9 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
 
   /// Change the currently displayed image index
   void changeImage(int index) {
-    emit(state.copyWith(currentImageIndex: index));
+    if (index >= 0 && index < state.images.length) {
+      emit(state.copyWith(currentImageIndex: index));
+    }
   }
 
   /// Get car specifications as a map

@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite/sqflite.dart';
 import 'Bloc/rental_state/rental_cubit.dart';
 import 'Bloc/favorites_state/favorites_cubit.dart';
 import 'Bloc/rentals_state/rentals_cubit.dart';
@@ -15,7 +18,13 @@ import 'data/services/session_service.dart';
 import 'generated/l10n/app_localizations.dart';
 import 'routes/app_routes.dart';
 
-void main() => runApp(const MyApp());
+void main() {
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

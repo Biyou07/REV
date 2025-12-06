@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'home_data_state.dart';
 import '../../data/repos/car_repository.dart';
-import '../../data/models/car_model.dart';
 
 class HomeDataCubit extends Cubit<HomeDataState> {
   final CarRepository carRepository;

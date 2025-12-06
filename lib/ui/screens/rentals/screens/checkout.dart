@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
@@ -45,109 +46,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     'Annaba Marina',
     'Tlemcen Station',
     'Bejaia Port',
-    'Setif Center',
-    'Mostaganem Beach',
   ];
 
-  int get _numberOfDays {
-    if (_pickupDate == null || _returnDate == null) return 0;
-    return _returnDate!.difference(_pickupDate!).inDays;
-  }
-
-  double get _subtotal {
-    return (widget.baseRatePerDay ?? 0.0) * _numberOfDays;
-  }
-
-  double get _taxesAndFees {
-    return _subtotal * 0.12;
-  }
-
-  double get _totalPrice {
-    return _subtotal + _taxesAndFees;
-  }
-
-  bool get _isFormValid {
-    return _pickupDate != null &&
-        _returnDate != null &&
-        _pickupLocation != null &&
-        _returnLocation != null &&
-        _numberOfDays > 0;
-  }
-
-  Future<void> _selectPickupDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: _pickupDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF7A3BE6),
-              onPrimary: Colors.white,
-              surface: Color(0xFF121216),
-              onSurface: Colors.white,
-            ),
-            dialogBackgroundColor: const Color(0xFF121216),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        _pickupDate = picked;
-        // Reset return date if it's before pickup date
-        if (_returnDate != null && _returnDate!.isBefore(picked)) {
-          _returnDate = null;
-        }
-      });
-    }
-  }
-
-  Future<void> _selectReturnDate(BuildContext context) async {
-    final DateTime firstDate = _pickupDate?.add(const Duration(days: 1)) ?? 
-        DateTime.now().add(const Duration(days: 1));
-    
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: _returnDate ?? firstDate,
-      firstDate: firstDate,
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF7A3BE6),
-              onPrimary: Colors.white,
-              surface: Color(0xFF121216),
-              onSurface: Colors.white,
-            ),
-            dialogBackgroundColor: const Color(0xFF121216),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        _returnDate = picked;
-      });
-    }
-  }
-
-  Future<void> _showLocationPicker({required bool isPickup}) async {
+  void _showLocationPicker(BuildContext context, bool isPickup) {
     final l10n = AppLocalizations.of(context)!;
-    final String? selected = await showModalBottomSheet<String>(
+    showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF121216),
+      backgroundColor: const Color(0xFF2A2A2A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
+      builder: (BuildContext context) {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 20),
           child: Column(
@@ -163,42 +72,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                isPickup 
-                    ? l10n.selectPickupLocation
-                    : l10n.selectReturnLocation,
+                isPickup ? l10n.selectPickupLocation : l10n.selectReturnLocation,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Expanded(
                 child: ListView.builder(
-                  shrinkWrap: true,
                   itemCount: _locations.length,
                   itemBuilder: (context, index) {
-                    final location = _locations[index];
-                    final isSelected = isPickup
-                        ? _pickupLocation == location
-                        : _returnLocation == location;
-                    
                     return ListTile(
-                      leading: Icon(
-                        Icons.place,
-                        color: isSelected ? const Color(0xFF7A3BE6) : Colors.white54,
-                      ),
                       title: Text(
-                        location,
-                        style: TextStyle(
-                          color: isSelected ? const Color(0xFF7A3BE6) : Colors.white,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        ),
+                        _locations[index],
+                        style: const TextStyle(color: Colors.white70),
                       ),
-                      trailing: isSelected
-                          ? const Icon(Icons.check, color: Color(0xFF7A3BE6))
-                          : null,
-                      onTap: () => Navigator.pop(context, location),
+                      onTap: () {
+                        setState(() {
+                          if (isPickup) {
+                            _pickupLocation = _locations[index];
+                          } else {
+                            _returnLocation = _locations[index];
+                          }
+                        });
+                        Navigator.pop(context);
+                      },
                     );
                   },
                 ),
@@ -208,27 +108,57 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         );
       },
     );
+  }
 
-    if (selected != null) {
+  Future<void> _selectDate(BuildContext context, bool isPickup) async {
+    final DateTime now = DateTime.now();
+    final DateTime initialDate = isPickup
+        ? (_pickupDate ?? now)
+        : (_returnDate ?? _pickupDate?.add(const Duration(days: 1)) ?? now);
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: isPickup ? now : (_pickupDate ?? now),
+      lastDate: DateTime(now.year + 1),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: Color(0xFF7A3BE6),
+              onPrimary: Colors.white,
+              surface: Color(0xFF2A2A2A),
+              onSurface: Colors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
       setState(() {
         if (isPickup) {
-          _pickupLocation = selected;
+          _pickupDate = picked;
+          if (_returnDate != null && _returnDate!.isBefore(picked)) {
+            _returnDate = null;
+          }
         } else {
-          _returnLocation = selected;
+          _returnDate = picked;
         }
       });
     }
   }
 
-  Future<void> _confirmRental() async {
-    if (!_isFormValid) return;
+  int get _rentalDays {
+    if (_pickupDate == null || _returnDate == null) return 0;
+    return _returnDate!.difference(_pickupDate!).inDays + 1;
+  }
 
-    setState(() {
-      _isProcessing = true;
-    });
-
-    // Simulate processing delay
-    await Future.delayed(const Duration(milliseconds: 800));
+  double get _totalPrice {
+    if (widget.baseRatePerDay == null) return 0.0;
+    return widget.baseRatePerDay! * _rentalDays;
+  }
 
     final rental = Rental(
       id: DateTime.now().millisecondsSinceEpoch,
@@ -246,36 +176,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       rating: widget.rating,
     );
 
-    if (mounted) {
-      context.read<RentalCubit>().addRental(rental);
+      context.read<RentalCubit>().addRental(newRental);
 
-      setState(() {
-        _isProcessing = false;
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            '/my-rentals',
+            (route) => route.isFirst,
+          );
+        }
       });
-
-      // Show success message
-      final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.rentalConfirmedSuccessfully),
-          backgroundColor: const Color(0xFF2ECC71),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-
-      // Navigate back to home or rentals screen
-      Navigator.pop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
-    final double buttonHeight = (56 * scale).clamp(44.0, 60.0);
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0D),
+      backgroundColor: const Color(0xFF1E1E1E),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -283,241 +204,132 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          l10n.rentalDetails,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20 * scale,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(20 * scale),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Date Selection Section
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildDateField(
-                      label: l10n.pickupDate,
-                      date: _pickupDate,
-                      onTap: () => _selectPickupDate(context),
-                      l10n: l10n,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildDateField(
-                      label: l10n.returnDate,
-                      date: _returnDate,
-                      onTap: () => _selectReturnDate(context),
-                      l10n: l10n,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20 * scale),
-
-              // Duration Display
-              Text(
-                l10n.durationDays(_numberOfDays),
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 16 * scale,
-                  fontWeight: FontWeight.w500,
+        padding: EdgeInsets.symmetric(horizontal: 24 * scale),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Hero(
+                tag: widget.heroTag,
+                child: Image.asset(
+                  widget.imageAsset ?? 'assets/images/default_car.png',
+                  height: 180 * scale,
+                  fit: BoxFit.contain,
                 ),
               ),
-              SizedBox(height: 12 * scale),
-
-              // Info Banner
-              Container(
-                padding: EdgeInsets.all(12 * scale),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF121216),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Colors.white12,
-                    width: 1,
+            ),
+            SizedBox(height: 20 * scale),
+            Text(
+              widget.carTitle ?? 'Car Model',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 28 * scale,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 30 * scale),
+            _buildDropdown(
+              l10n.pickupLocation,
+              _pickupLocation,
+              Icons.location_on,
+              scale,
+              () => _showLocationPicker(context, true),
+              l10n,
+            ),
+            SizedBox(height: 16 * scale),
+            _buildDropdown(
+              l10n.selectReturnLocation,
+              _returnLocation,
+              Icons.assignment_return,
+              scale,
+              () => _showLocationPicker(context, false),
+              l10n,
+            ),
+            SizedBox(height: 16 * scale),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildDateField(
+                    label: l10n.pickupLabel,
+                    date: _pickupDate,
+                    onTap: () => _selectDate(context, true),
+                    scale: scale,
+                    l10n: l10n,
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: Colors.white54,
-                      size: 20 * scale,
-                    ),
-                    SizedBox(width: 12 * scale),
-                    Expanded(
-                      child: Text(
-                        l10n.durationPriceUpdateInfo,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _buildDateField(
+                    label: l10n.returnDate,
+                    date: _returnDate,
+                    onTap: () => _selectDate(context, false),
+                    scale: scale,
+                    l10n: l10n,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 20 * scale),
+            Text(
+              l10n.durationDays(_rentalDays),
+              style: TextStyle(
+                color: const Color(0xFF7A3BE6),
+                fontSize: 16 * scale,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Divider(color: Colors.white24, height: 40),
+            _buildPriceRow(
+              l10n.totalLabel,
+              '\$${_totalPrice.toStringAsFixed(2)}',
+              scale,
+            ),
+            SizedBox(height: 30 * scale),
+            SizedBox(
+              width: double.infinity,
+              height: 56 * scale,
+              child: ElevatedButton(
+                onPressed: _isProcessing
+                    ? null
+                    : (_pickupDate != null && _returnDate != null
+                        ? _processBooking
+                        : null),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF7A3BE6),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  disabledBackgroundColor: Colors.grey.withOpacity(0.3),
+                ),
+                child: _isProcessing
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(
+                        l10n.confirm,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.7),
-                          fontSize: 13 * scale,
+                          fontSize: 18 * scale,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
                       ),
+              ),
+            ),
+            if (_pickupDate == null || _returnDate == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Center(
+                  child: Text(
+                    l10n.willCalculateAutomatically,
+                    style: TextStyle(
+                      color: Colors.white38,
+                      fontSize: 12 * scale,
                     ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 24 * scale),
-
-              // Pickup Location
-              _buildLocationField(
-                label: l10n.pickupLocation,
-                value: _pickupLocation,
-                onTap: () => _showLocationPicker(isPickup: true),
-                icon: Icons.location_on,
-                l10n: l10n,
-              ),
-              SizedBox(height: 16 * scale),
-
-              // Return Location
-              _buildLocationField(
-                label: l10n.returnLocation,
-                value: _returnLocation,
-                onTap: () => _showLocationPicker(isPickup: false),
-                icon: Icons.arrow_downward,
-                l10n: l10n,
-              ),
-              SizedBox(height: 32 * scale),
-
-              // Price Summary Card
-              Container(
-                padding: EdgeInsets.all(20 * scale),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF121216),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white12,
-                    width: 1,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.priceSummary,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18 * scale,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 20 * scale),
-                    _buildPriceRow(
-                      l10n.baseRatePerDay,
-                      _numberOfDays > 0 && widget.baseRatePerDay != null
-                          ? '${NumberFormat('#,###').format(widget.baseRatePerDay!)} DA'
-                          : '—',
-                    ),
-                    SizedBox(height: 12 * scale),
-                    _buildPriceRow(
-                      l10n.numberOfDays,
-                      _numberOfDays > 0 ? _numberOfDays.toString() : '—',
-                    ),
-                    SizedBox(height: 12 * scale),
-                    _buildPriceRow(
-                      l10n.subtotal,
-                      _numberOfDays > 0
-                          ? '${NumberFormat('#,###').format(_subtotal)} DA'
-                          : '—',
-                    ),
-                    SizedBox(height: 12 * scale),
-                    _buildPriceRow(
-                      l10n.taxesAndFees,
-                      _numberOfDays > 0
-                          ? '${NumberFormat('#,###').format(_taxesAndFees)} DA'
-                          : '—',
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16 * scale),
-                      child: const Divider(color: Colors.white12, height: 1),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.totalPrice,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16 * scale,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              _numberOfDays > 0
-                                  ? '${NumberFormat('#,###').format(_totalPrice)} DA'
-                                  : l10n.willCalculateAutomatically,
-                              style: TextStyle(
-                                color: _numberOfDays > 0
-                                    ? const Color(0xFF7A3BE6)
-                                    : Colors.white54,
-                                fontSize: 16 * scale,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ),
-              SizedBox(height: 32 * scale),
-
-              // Confirm Button
-              SizedBox(
-                width: double.infinity,
-                height: buttonHeight,
-                child: ElevatedButton(
-                  onPressed: _isFormValid && !_isProcessing
-                      ? _confirmRental
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7A3BE6),
-                    disabledBackgroundColor: const Color(0xFF7A3BE6).withOpacity(0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12 * scale),
-                    ),
-                    elevation: 0,
-                    minimumSize: Size(double.infinity, buttonHeight),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: _isProcessing
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            l10n.confirm,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16 * scale,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-              SizedBox(height: 20 * scale),
-            ],
-          ),
+            SizedBox(height: 20 * scale),
+          ],
         ),
       ),
     );
@@ -527,69 +339,63 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required String label,
     required DateTime? date,
     required VoidCallback onTap,
+    required double scale,
     required AppLocalizations l10n,
   }) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: 14 * scale,
-            fontWeight: FontWeight.w500,
-          ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(12 * scale),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2A2A),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white10),
         ),
-        SizedBox(height: 8 * scale),
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 14 * scale),
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: const Color(0xFF7A3BE6),
-                width: 1.5,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 12 * scale,
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            SizedBox(height: 4 * scale),
+            Row(
               children: [
-                Text(
-                  date != null
-                      ? DateFormat('MM/dd/yyyy').format(date)
-                      : l10n.datePlaceholder,
-                  style: TextStyle(
-                    color: date != null ? Colors.white : Colors.white38,
-                    fontSize: 14 * scale,
-                  ),
-                ),
                 Icon(
                   Icons.calendar_today,
                   color: const Color(0xFF7A3BE6),
-                  size: 18 * scale,
+                  size: 16 * scale,
+                ),
+                SizedBox(width: 8 * scale),
+                Text(
+                  date != null
+                      ? DateFormat('MMM dd, yyyy').format(date)
+                      : l10n.datePlaceholder,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14 * scale,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildLocationField({
-    required String label,
-    required String? value,
-    required VoidCallback onTap,
-    required IconData icon,
-    required AppLocalizations l10n,
-  }) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+  Widget _buildDropdown(
+    String label,
+    String? value,
+    IconData icon,
+    double scale,
+    VoidCallback onTap,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -602,16 +408,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ),
         SizedBox(height: 8 * scale),
-        InkWell(
+        GestureDetector(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 14 * scale),
+            padding: EdgeInsets.symmetric(
+                horizontal: 16 * scale, vertical: 14 * scale),
             decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
+              color: const Color(0xFF2A2A2A),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF7A3BE6),
+                color: value != null ? const Color(0xFF7A3BE6) : Colors.white10,
                 width: 1.5,
               ),
             ),
@@ -640,9 +446,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _buildPriceRow(String label, String value) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
+  Widget _buildPriceRow(String label, String value, double scale) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -658,7 +462,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 15 * scale,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ],
