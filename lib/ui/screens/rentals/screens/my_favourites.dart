@@ -166,10 +166,13 @@ class _FavoriteCard extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () {
-                Navigator.of(context).pushNamed(
-                  '/car-details',
-                  arguments: rental,
-                );
+                final carId = int.tryParse(rental.id);
+                if (carId != null) {
+                  Navigator.of(context).pushNamed(
+                    '/car-details',
+                    arguments: carId,
+                  );
+                }
               },
               icon: Icon(Icons.visibility, size: 18 * scale),
               label: Text(l10n.viewAction),

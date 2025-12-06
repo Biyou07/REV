@@ -10,6 +10,8 @@ class CarSpecsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
+        if (state.car == null) return const SizedBox.shrink();
+        
         final cubit = context.read<CarDetailsCubit>();
         final specs = cubit.getCarSpecs();
         
@@ -22,9 +24,9 @@ class CarSpecsGrid extends StatelessWidget {
           child: Column(
             children: [
               _buildSpecRow(
-                Icons.speed,
-                'max speed',
-                specs['maxSpeed']!,
+                Icons.settings,
+                'transmission',
+                specs['transmission']!,
                 Icons.event_seat,
                 'seating capacity',
                 specs['seats']!,
@@ -33,13 +35,26 @@ class CarSpecsGrid extends StatelessWidget {
               Container(height: 1, color: const Color(0xFF7A3BE6)),
               const SizedBox(height: 16),
               _buildSpecRow(
-                Icons.ac_unit,
-                'air-conditioned',
-                specs['airConditioned']!,
                 Icons.local_gas_station,
-                'Gasoline',
+                'fuel type',
                 specs['fuelType']!,
+                Icons.door_front_door,
+                'doors',
+                specs['doors']!,
               ),
+              if (specs['color'] != null && specs['color'] != 'N/A') ...[
+                const SizedBox(height: 16),
+                Container(height: 1, color: const Color(0xFF7A3BE6)),
+                const SizedBox(height: 16),
+                _buildSpecRow(
+                  Icons.color_lens,
+                  'color',
+                  specs['color']!,
+                  Icons.category,
+                  'type',
+                  specs['type']!,
+                ),
+              ],
             ],
           ),
         );

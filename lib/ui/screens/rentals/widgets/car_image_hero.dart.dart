@@ -2,70 +2,79 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
-import '../../../../../domain/entities/rental.dart';
 
 class CarImageHero extends StatelessWidget {
-  final Rental rental;
   final String heroTag;
 
   const CarImageHero({
     super.key,
-    required this.rental,
     required this.heroTag,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 300,
-      child: Stack(
-        children: [
-          _buildHeroImage(),
-          _buildBackButton(context),
-          _buildFavoriteButton(),
-          _buildImageIndicators(),
-        ],
-      ),
-    );
-  }
+    return BlocBuilder<CarDetailsCubit, CarDetailsState>(
+      builder: (context, state) {
+        if (state.car == null || state.images.isEmpty) {
+          return SizedBox(
+            height: 300,
+            child: _buildErrorPlaceholder(context),
+          );
+        }
 
-  Widget _buildHeroImage() {
-    return Hero(
-      tag: '$heroTag-${rental.id}',
-      child: rental.imageAsset.startsWith('http')
-          ? Image.network(
-              rental.imageAsset,
-              height: 300,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => _buildErrorPlaceholder(),
-            )
-          : Image.asset(
-              rental.imageAsset,
-              height: 300,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => _buildErrorPlaceholder(),
-            ),
-    );
-  }
+        final currentImage = state.images[
+            state.currentImageIndex.clamp(0, state.images.length - 1)];
 
-  Widget _buildErrorPlaceholder() {
-    return Builder(
-      builder: (context) {
-        final theme = Theme.of(context);
-        return Container(
+        return SizedBox(
           height: 300,
-          color: theme.colorScheme.surfaceVariant,
-          child: Center(
-            child: Icon(
-              Icons.image_not_supported,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-              size: 64,
-            ),
+          child: Stack(
+            children: [
+              _buildHeroImage(context, currentImage.imageUrl, state.car!.id),
+              _buildBackButton(context),
+              _buildFavoriteButton(),
+              if (state.images.length > 1) _buildImageIndicators(context, state),
+            ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildHeroImage(BuildContext context, String imageUrl, int carId) {
+    return Hero(
+      tag: '$heroTag-$carId',
+      child: imageUrl.startsWith('http')
+          ? Image.network(
+              imageUrl,
+              height: 300,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  _buildErrorPlaceholder(context),
+            )
+          : Image.asset(
+              imageUrl,
+              height: 300,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  _buildErrorPlaceholder(context),
+            ),
+    );
+  }
+
+  Widget _buildErrorPlaceholder(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      height: 300,
+      color: theme.colorScheme.surfaceVariant,
+      child: Center(
+        child: Icon(
+          Icons.image_not_supported,
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+          size: 64,
+        ),
+      ),
     );
   }
 
@@ -114,33 +123,32 @@ class CarImageHero extends StatelessWidget {
     );
   }
 
-  Widget _buildImageIndicators() {
+  Widget _buildImageIndicators(BuildContext context, CarDetailsState state) {
     return Positioned(
       bottom: 10,
       left: 0,
       right: 0,
-      child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
-        builder: (context, state) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              3,
-              (index) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Container(
-                  width: 8,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: state.currentImageIndex == index
-                        ? Colors.white
-                        : Colors.white54,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(
+          state.images.length,
+          (index) => GestureDetector(
+            onTap: () => context.read<CarDetailsCubit>().changeImage(index),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Container(
+                width: 8,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: state.currentImageIndex == index
+                      ? Colors.white
+                      : Colors.white54,
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
