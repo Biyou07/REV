@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:rev/Bloc/rental_cubit.dart';
 import 'package:rev/presentation/screens/rentals/my_rentals_screen.dart';
 
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
   group('MyRentalsScreen Widget Tests', () {
     testWidgets('Should render rental cards with sample data', (WidgetTester tester) async {
       // Build the widget wrapped with BlocProvider
