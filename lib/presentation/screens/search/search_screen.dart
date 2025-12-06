@@ -226,7 +226,15 @@ class _SearchScreenState extends State<SearchScreen> {
                 _buildSearchInput(),
                 
                 // Filters Section (collapsible)
-                if (_showFilters) _buildFiltersSection(),
+                if (_showFilters)
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.5,
+                      ),
+                      child: _buildFiltersSection(),
+                    ),
+                  ),
 
                 // Results Section
                 Expanded(
