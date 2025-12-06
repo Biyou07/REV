@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:rev/providers/rental_provider.dart';
-import 'package:rev/views/screens/rentals/my_rentals_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rev/Bloc/rental_cubit.dart';
+import 'package:rev/presentation/screens/rentals/my_rentals_screen.dart';
 
 void main() {
   group('MyRentalsScreen Widget Tests', () {
     testWidgets('Should render rental cards with sample data', (WidgetTester tester) async {
-      // Build the widget wrapped with Provider
+      // Build the widget wrapped with BlocProvider
       await tester.pumpWidget(
-        ChangeNotifierProvider(
-          create: (_) => RentalProvider(),
+        BlocProvider(
+          create: (_) => RentalCubit(),
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );
@@ -26,10 +26,10 @@ void main() {
     });
 
     testWidgets('Should show delete button for rentals', (WidgetTester tester) async {
-      // Build the widget with Provider
+      // Build the widget with BlocProvider
       await tester.pumpWidget(
-        ChangeNotifierProvider(
-          create: (_) => RentalProvider(),
+        BlocProvider(
+          create: (_) => RentalCubit(),
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );
@@ -45,15 +45,12 @@ void main() {
     });
 
     testWidgets('Should show empty state when no rentals exist', (WidgetTester tester) async {
-      // Create a provider with empty list
-      final provider = RentalProvider();
-      // Clear the rentals list
-      provider.rentals.clear();
-      provider.notifyListeners();
+      // Create a cubit with empty list (default state is empty)
+      final cubit = RentalCubit();
 
       await tester.pumpWidget(
-        ChangeNotifierProvider.value(
-          value: provider,
+        BlocProvider.value(
+          value: cubit,
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );
@@ -66,8 +63,8 @@ void main() {
 
     testWidgets('Should have View buttons that navigate to details', (WidgetTester tester) async {
       await tester.pumpWidget(
-        ChangeNotifierProvider(
-          create: (_) => RentalProvider(),
+        BlocProvider(
+          create: (_) => RentalCubit(),
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );

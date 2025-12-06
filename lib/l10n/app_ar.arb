@@ -1,0 +1,19 @@
+{
+  "@@locale": "ar",
+  "appTitle": "ريف - تأجير السيارات",
+  "welcome": "اعثر على سيارتك",
+  "signUp": "إنشاء حساب",
+  "logIn": "تسجيل الدخول",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "createAccount": "إنشاء حساب",
+  "signIn": "تسجيل الدخول",
+  "myRentals": "إيجاراتي",
+  "myFavorites": "المفضلة",
+  "carDetails": "تفاصيل السيارة",
+  "continueButton": "متابعة",
+  "searchAnywhere": "ابحث في أي مكان",
+  "noRentalsYet": "لا توجد إيجارات بعد",
+  "noFavoritesYet": "لا توجد مفضلات بعد"
+}

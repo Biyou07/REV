@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:rev/generated/l10n/app_localizations.dart';
-import 'providers/rental_provider.dart';
-import 'views/screens/rentals/checkout.dart';
+import 'presentation/screens/rentals/my_rentals_screen.dart';
+import 'presentation/screens/rentals/my_favourites.dart';
 
 void main() => runApp(const MyApp());
 
@@ -13,33 +11,148 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => RentalProvider()),
+        BlocProvider(create: (_) => RentalCubit()),
+        BlocProvider(create: (_) => ProfileCubit()),
+        BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => LocaleCubit()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'REV - Car Rentals',
-        locale: const Locale('ar'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('en'),
-          Locale('ar'),
-          Locale('fr'),
-        ],
         theme: ThemeData(
           primaryColor: const Color(0xFF7A3BE6),
           scaffoldBackgroundColor: const Color(0xFF0B0B0D),
           useMaterial3: true,
           textTheme: GoogleFonts.montserratTextTheme(),
         ),
-        home: const CheckoutScreen(),
+        home: const MyFavouritesScreen(),
       ),
+    );
+  }
+}
+
+/// Centralized route configuration class for scalable routing
+class AppRoutes {
+  // Route names
+  static const String splash = '/';
+  static const String welcome = '/welcome';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String home = '/home';
+  static const String carDetails = '/car-details';
+  static const String myFavorites = '/my-favorites';
+  static const String myRentals = '/my-rentals';
+  static const String search = '/search';
+  static const String userProfile = '/profile';
+
+  /// Route generator function that handles all navigation
+  static Route<dynamic> generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case splash:
+        return MaterialPageRoute(
+          builder: (_) => const SplashScreenWrapper(),
+          settings: settings,
+        );
+
+      case welcome:
+        return MaterialPageRoute(
+          builder: (_) => const WelcomeScreenWrapper(),
+          settings: settings,
+        );
+
+      case login:
+        return MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+          settings: settings,
+        );
+
+      case signup:
+        return MaterialPageRoute(
+          builder: (_) => const SignUpScreen(),
+          settings: settings,
+        );
+
+      case home:
+        return MaterialPageRoute(
+          builder: (_) => const HomeScreen(),
+          settings: settings,
+        );
+
+      case userProfile:
+        return MaterialPageRoute(
+          builder: (_) => const ProfileScreen(),
+          settings: settings,
+        );
+
+      case carDetails:
+        final args = settings.arguments;
+        if (args is Rental) {
+          return MaterialPageRoute(
+            builder: (_) => CarDetailsScreen(
+              rental: args,
+              heroTag: 'rental',
+            ),
+            settings: settings,
+          );
+        }
+        throw ArgumentError('Rental argument required for car details');
+
+      case myFavorites:
+        return MaterialPageRoute(
+          builder: (_) => const MyFavouritesScreen(),
+          settings: settings,
+        );
+
+      case myRentals:
+        return MaterialPageRoute(
+          builder: (_) => const MyRentalsScreen(),
+          settings: settings,
+        );
+
+      case profile:
+        return MaterialPageRoute(
+          builder: (_) => const ProfileScreen(),
+          settings: settings,
+        );
+
+      default:
+        return MaterialPageRoute(
+          builder: (_) => const SplashScreenWrapper(),
+        );
+    }
+  }
+}
+
+/// Wrapper for SplashScreen that handles navigation after 2 seconds
+class SplashScreenWrapper extends StatelessWidget {
+  const SplashScreenWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SplashScreen(
+      onFinished: () {
+        Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
+      },
+      transitionDelay: const Duration(seconds: 2),
+    );
+  }
+}
+
+/// Wrapper for WelcomeScreen that handles navigation callbacks
+class WelcomeScreenWrapper extends StatelessWidget {
+  const WelcomeScreenWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return WelcomeScreen(
+      onSignUp: () {
+        Navigator.of(context).pushNamed(AppRoutes.signup);
+      },
+      onLogin: () {
+        Navigator.of(context).pushNamed(AppRoutes.login);
+      },
     );
   }
 }
