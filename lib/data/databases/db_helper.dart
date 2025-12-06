@@ -105,6 +105,15 @@ class DBHelper {
       )
     ''');
 
+    await db.execute('''
+      CREATE TABLE favorits (
+        user_id INTEGER NOT NULL,
+        car_id INTEGER NOT NULL,
+        PRIMARY KEY (user_id, car_id),
+        FOREIGN KEY (user_id) REFERENCES users(id),
+        FOREIGN KEY (car_id) REFERENCES cars(id)
+    )
+    ''');
   }
 
   /// Handle database upgrades
@@ -132,4 +141,3 @@ class DBHelper {
     _database = null;
   }
 }
-
