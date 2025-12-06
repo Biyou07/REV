@@ -96,12 +96,6 @@ class AppRoutes {
           settings: settings,
         );
 
-      case allCards:
-        return MaterialPageRoute(
-          builder: (_) => const AllCardsScreen(),
-          settings: settings,
-        );
-
       default:
         return MaterialPageRoute(
           builder: (_) => const SplashScreenWrapper(),
