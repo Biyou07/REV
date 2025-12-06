@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../generated/l10n/app_localizations.dart';
-import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
+import '../../../../data/datasources/local/database_service.dart';
 import 'checkout.dart';
 import '../widgets/car_image_hero.dart.dart';
 import '../widgets/car_specs_grid.dart';
@@ -13,21 +13,27 @@ import '../widgets/description_section.dart';
 import '../widgets/price_section.dart';
 
 class CarDetailsScreen extends StatelessWidget {
-  final Rental rental;
+  final int carId;
   final String heroTag;
 
   const CarDetailsScreen({
     super.key,
-    required this.rental,
-    this.heroTag = 'rental',
+    required this.carId,
+    this.heroTag = 'car',
   });
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
+    dbService.initialize();
+    
     return BlocProvider(
       create: (context) => CarDetailsCubit(
-        rental: rental,
+        carId: carId,
         rentalCubit: context.read<RentalCubit>(),
+        carRepository: dbService.cars,
+        carImageRepository: dbService.carImages,
+        agencyRepository: dbService.agencies,
       ),
       child: Builder(
         builder: (context) {
@@ -41,9 +47,8 @@ class CarDetailsScreen extends StatelessWidget {
                   pinned: true,
                   backgroundColor: theme.scaffoldBackgroundColor,
                   flexibleSpace: FlexibleSpaceBar(
-                    background: CarImageHero(
-                      rental: rental,
-                      heroTag: heroTag,
+                    background: const CarImageHero(
+                      heroTag: 'car',
                     ),
                   ),
                   leading: IconButton(
@@ -59,18 +64,27 @@ class CarDetailsScreen extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   actions: [
-                    IconButton(
-                      icon: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                          color: Colors.black26,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.favorite_border,
-                            color: Colors.white, size: 20),
-                      ),
-                      onPressed: () {
-                        context.read<RentalCubit>().toggleFavorite(rental.id);
+                    BlocBuilder<CarDetailsCubit, CarDetailsState>(
+                      builder: (context, state) {
+                        return IconButton(
+                          icon: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: const BoxDecoration(
+                              color: Colors.black26,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              state.isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              color: state.isFavorite ? Colors.red : Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          onPressed: () {
+                            context.read<CarDetailsCubit>().toggleFavorite();
+                          },
+                        );
                       },
                     ),
                   ],
@@ -79,45 +93,91 @@ class CarDetailsScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            rental.title,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              const Icon(Icons.star,
-                                  color: Colors.amber, size: 20),
-                              const SizedBox(width: 4),
-                              Text(
-                                rental.rating.toString(),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: theme.colorScheme.onSurface,
+                      BlocBuilder<CarDetailsCubit, CarDetailsState>(
+                        builder: (context, state) {
+                          if (state.isLoading) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(32.0),
+                                child: CircularProgressIndicator(),
+                              ),
+                            );
+                          }
+
+                          if (state.error != null || state.car == null) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32.0),
+                                child: Text(
+                                  state.error ?? 'Failed to load car details',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
+                            );
+                          }
+
+                          final car = state.car!;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      car.title,
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: theme.colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.star,
+                                          color: Colors.amber, size: 20),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        car.avgRating.toStringAsFixed(1),
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      if (car.numReviews > 0) ...[
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          '(${car.numReviews})',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.7),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 24),
+                              const CarSpecsGrid(),
+                              const SizedBox(height: 24),
+                              const ProviderInfoCard(),
+                              const SizedBox(height: 24),
+                              const DescriptionSection(),
+                              const SizedBox(height: 24),
+                              const PriceSection(),
+                              const SizedBox(height: 32),
+                              _buildContinueButton(context, carId, heroTag),
+                              const SizedBox(height: 20),
                             ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                      const SizedBox(height: 24),
-                      const CarSpecsGrid(),
-                      const SizedBox(height: 24),
-                      ProviderInfoCard(rental: rental),
-                      const SizedBox(height: 24),
-                      const DescriptionSection(),
-                      const SizedBox(height: 24),
-                      PriceSection(),
-                      const SizedBox(height: 32),
-                      _buildContinueButton(context, rental, heroTag),
-                      const SizedBox(height: 20),
                     ]),
                   ),
                 ),
@@ -130,11 +190,20 @@ class CarDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildContinueButton(
-      BuildContext context, Rental rental, String heroTag) {
+      BuildContext context, int carId, String heroTag) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
+        if (state.car == null) return const SizedBox.shrink();
+        
         final cubit = context.read<CarDetailsCubit>();
         final l10n = AppLocalizations.of(context)!;
+        final car = state.car!;
+        final mainImage = state.images.isNotEmpty
+            ? state.images.firstWhere(
+                (img) => img.isMain,
+                orElse: () => state.images.first,
+              ).imageUrl
+            : '';
 
         return SizedBox(
           width: double.infinity,
@@ -144,12 +213,12 @@ class CarDetailsScreen extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => CheckoutScreen(
-                    carTitle: rental.title,
-                    imageAsset: rental.imageAsset,
+                    carTitle: car.title,
+                    imageAsset: mainImage,
                     baseRatePerDay: cubit.calculateDailyRate(),
-                    heroTag: '$heroTag-${rental.id}',
-                    provider: rental.provider,
-                    rating: rental.rating,
+                    heroTag: '$heroTag-$carId',
+                    provider: car.agencyName ?? 'Provider',
+                    rating: car.avgRating,
                   ),
                 ),
               );

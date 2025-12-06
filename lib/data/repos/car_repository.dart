@@ -98,5 +98,17 @@ class CarRepository {
     return CarPreview.fromMap(maps.first);
   }
 
- 
+  /// Get full car details by ID with all attributes and agency name
+  Future<CarDetails?> getCarDetailsById(int id) async {
+    final db = await _database;
+    final result = await db.rawQuery('''
+      SELECT c.*, a.name AS agency_name
+      FROM cars c
+      LEFT JOIN agencies a ON c.agency_id = a.id
+      WHERE c.id = ?
+    ''', [id]);
+
+    if (result.isEmpty) return null;
+    return CarDetails.fromMap(result.first);
+  }
 }
