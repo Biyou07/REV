@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/constants.dart';
-import '../../../../main.dart';
+import '../../../routes/app_routes.dart'; 
 
 class HomeHeroController {
   static Widget buildHeroSection(BuildContext context) {

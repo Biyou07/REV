@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../Bloc/home_data_cubit.dart';
+import '../../../Bloc/home_data_state.dart';
 import '../../../core/constants/constants.dart';
+import '../../controllers/home_controllers/home_car_card_controller.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -16,20 +20,17 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _selectedBrand;
   String? _selectedModel;
   late RangeValues _yearRange;
-  String? _selectedTransmission;
   String? _selectedFuelType;
   RangeValues _seatsRange = const RangeValues(2, 9);
   RangeValues _priceRange = const RangeValues(0, 1000);
-  String? _selectedType;
   String? _selectedCategory;
+  bool _showFilters = false;
 
   @override
   void initState() {
     super.initState();
-    // Initialize year range
     final currentYear = DateTime.now().year;
     _yearRange = RangeValues(1990, currentYear.toDouble());
-    // Open keyboard automatically when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.requestFocus();
     });
@@ -42,135 +43,242 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  List<Map<String, dynamic>> _getFilteredCars(HomeDataState state) {
+    List<Map<String, dynamic>> cars = List.from(state.cars);
+
+    // Search query filter
+    final query = _searchController.text.toLowerCase().trim();
+    if (query.isNotEmpty) {
+      cars = cars.where((car) {
+        final make = (car['car_make'] as String? ?? '').toLowerCase();
+        final model = (car['car_model'] as String? ?? '').toLowerCase();
+        final title = '$make $model'.toLowerCase();
+        return title.contains(query);
+      }).toList();
+    }
+
+    // Brand filter
+    if (_selectedBrand != null) {
+      cars = cars.where((car) {
+        return (car['car_make'] as String?)?.toLowerCase() ==
+            _selectedBrand!.toLowerCase();
+      }).toList();
+    }
+
+    // Model filter
+    if (_selectedModel != null) {
+      cars = cars.where((car) {
+        return (car['car_model'] as String?)?.toLowerCase() ==
+            _selectedModel!.toLowerCase();
+      }).toList();
+    }
+
+    // Year range filter
+    cars = cars.where((car) {
+      final year = car['car_year'] as int? ?? 0;
+      return year >= _yearRange.start && year <= _yearRange.end;
+    }).toList();
+
+    // Fuel type filter
+    if (_selectedFuelType != null) {
+      cars = cars.where((car) {
+        final powerType = (car['power_type'] as String? ?? '').toLowerCase();
+        final fuelMap = {
+          'Petrol': 'gasoline',
+          'Diesel': 'diesel',
+          'Electric': 'electric',
+          'Hybrid': 'hybrid',
+        };
+        return powerType == fuelMap[_selectedFuelType]?.toLowerCase();
+      }).toList();
+    }
+
+    // Seats range filter
+    cars = cars.where((car) {
+      final seats = car['seating_capacity'] as int? ?? 0;
+      return seats >= _seatsRange.start && seats <= _seatsRange.end;
+    }).toList();
+
+    // Price range filter
+    cars = cars.where((car) {
+      final pricing = car['pricing'] as List<dynamic>? ?? [];
+      if (pricing.isEmpty) return false;
+      final minPrice = pricing
+          .map((p) => (p['price'] as num).toDouble())
+          .reduce((a, b) => a < b ? a : b);
+      return minPrice >= _priceRange.start && minPrice <= _priceRange.end;
+    }).toList();
+
+    // Category filter
+    if (_selectedCategory != null) {
+      final categoryMap = {
+        'Economy': 'vacation',
+        'Luxury': 'marriages/events',
+        'Sports': 'family',
+        'Family': 'family',
+        'Business': 'marriages/events',
+      };
+      final categoryKey = categoryMap[_selectedCategory] ?? '';
+      if (categoryKey.isNotEmpty) {
+        cars = cars.where((car) {
+          final carCategory =
+              (car['category_type'] as String? ?? '').toLowerCase();
+          return carCategory == categoryKey.toLowerCase();
+        }).toList();
+      }
+    }
+
+    return cars;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.pureBlack,
-      appBar: AppBar(
-        elevation: 0,
+    return BlocProvider(
+      create: (context) => HomeDataCubit()..loadCars(),
+      child: Scaffold(
         backgroundColor: AppColors.pureBlack,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: AppColors.pureWhite,
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: AppColors.pureBlack,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back,
+              color: AppColors.pureWhite,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          'Search Cars',
-          style: TextStyle(
-            color: AppColors.pureWhite,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: Colors.white.withOpacity(0.12),
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          // Search Input Field
-          _buildSearchInput(),
-          
-          // Filters Section
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildSectionTitle('Filters'),
-                  const SizedBox(height: 16),
-                  
-                  // Brand Filter
-                  _buildDropdownFilter(
-                    label: 'Brand',
-                    value: _selectedBrand,
-                    items: const ['Toyota', 'Honda', 'BMW', 'Mercedes', 'Audi', 'Volvo', 'Ford', 'Nissan'],
-                    onChanged: (value) => setState(() => _selectedBrand = value),
-                  ),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Model Filter
-                  _buildDropdownFilter(
-                    label: 'Model',
-                    value: _selectedModel,
-                    items: const ['Camry', 'Civic', 'X5', 'C-Class', 'A4', 'XC90', 'F-150', 'Altima'],
-                    onChanged: (value) => setState(() => _selectedModel = value),
-                  ),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Year Range Filter
-                  _buildYearRangeFilter(),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Transmission Filter
-                  _buildDropdownFilter(
-                    label: 'Transmission',
-                    value: _selectedTransmission,
-                    items: const ['Automatic', 'Manual', 'CVT'],
-                    onChanged: (value) => setState(() => _selectedTransmission = value),
-                  ),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Fuel Type Filter
-                  _buildDropdownFilter(
-                    label: 'Fuel Type',
-                    value: _selectedFuelType,
-                    items: const ['Petrol', 'Diesel', 'Electric', 'Hybrid'],
-                    onChanged: (value) => setState(() => _selectedFuelType = value),
-                  ),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Seats Range Filter
-                  _buildSeatsRangeFilter(),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Price Range Filter
-                  _buildPriceRangeFilter(),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Type Filter
-                  _buildDropdownFilter(
-                    label: 'Type',
-                    value: _selectedType,
-                    items: const ['Sedan', 'Hatchback', 'SUV', 'Coupe', 'Convertible', 'Wagon'],
-                    onChanged: (value) => setState(() => _selectedType = value),
-                  ),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Category Filter
-                  _buildDropdownFilter(
-                    label: 'Category',
-                    value: _selectedCategory,
-                    items: const ['Economy', 'Luxury', 'Sports', 'Family', 'Business'],
-                    onChanged: (value) => setState(() => _selectedCategory = value),
-                  ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Clear Filters Button
-                  _buildClearFiltersButton(),
-                  
-                  const SizedBox(height: 24),
-                ],
-              ),
+          title: Text(
+            'Search Cars',
+            style: TextStyle(
+              color: AppColors.pureWhite,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ],
+          actions: [
+            IconButton(
+              icon: Icon(
+                _showFilters ? Icons.filter_list : Icons.filter_list_outlined,
+                color: AppColors.pureWhite,
+              ),
+              onPressed: () {
+                setState(() {
+                  _showFilters = !_showFilters;
+                });
+              },
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: Colors.white.withOpacity(0.12),
+            ),
+          ),
+        ),
+        body: BlocBuilder<HomeDataCubit, HomeDataState>(
+          builder: (context, state) {
+            if (state.isLoading) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                ),
+              );
+            }
+
+            if (state.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.red,
+                      size: 64,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Failed to load cars',
+                      style: TextStyle(
+                        color: AppColors.pureWhite.withOpacity(0.8),
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () => context.read<HomeDataCubit>().loadCars(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            final filteredCars = _getFilteredCars(state);
+            final cubit = context.read<HomeDataCubit>();
+
+            return Column(
+              children: [
+                // Search Input Field
+                _buildSearchInput(),
+                
+                // Filters Section (collapsible)
+                if (_showFilters) _buildFiltersSection(),
+
+                // Results Section
+                Expanded(
+                  child: filteredCars.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.search_off,
+                                size: 80,
+                                color: AppColors.pureWhite.withOpacity(0.3),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'No cars found',
+                                style: TextStyle(
+                                  color: AppColors.pureWhite.withOpacity(0.6),
+                                  fontSize: 18,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Try adjusting your search or filters',
+                                style: TextStyle(
+                                  color: AppColors.pureWhite.withOpacity(0.4),
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: filteredCars.length,
+                          itemBuilder: (context, index) {
+                            final car = filteredCars[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: HomeCarCardController.buildCarCard(
+                                context,
+                                cubit,
+                                car,
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -225,6 +333,82 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
+  Widget _buildFiltersSection() {
+    return Container(
+      color: AppColors.navbarBackground,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildSectionTitle('Filters'),
+            const SizedBox(height: 16),
+            
+            // Brand Filter
+            _buildDropdownFilter(
+              label: 'Brand',
+              value: _selectedBrand,
+              items: const ['Toyota', 'Honda', 'BMW', 'Mercedes', 'Audi', 'Volvo', 'Ford', 'Nissan'],
+              onChanged: (value) => setState(() => _selectedBrand = value),
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Model Filter
+            _buildDropdownFilter(
+              label: 'Model',
+              value: _selectedModel,
+              items: const ['Camry', 'Civic', 'X5', 'C-Class', 'A4', 'XC90', 'F-150', 'Altima'],
+              onChanged: (value) => setState(() => _selectedModel = value),
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Year Range Filter
+            _buildYearRangeFilter(),
+            
+            const SizedBox(height: 16),
+            
+            // Fuel Type Filter
+            _buildDropdownFilter(
+              label: 'Fuel Type',
+              value: _selectedFuelType,
+              items: const ['Petrol', 'Diesel', 'Electric', 'Hybrid'],
+              onChanged: (value) => setState(() => _selectedFuelType = value),
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Seats Range Filter
+            _buildSeatsRangeFilter(),
+            
+            const SizedBox(height: 16),
+            
+            // Price Range Filter
+            _buildPriceRangeFilter(),
+            
+            const SizedBox(height: 16),
+            
+            // Category Filter
+            _buildDropdownFilter(
+              label: 'Category',
+              value: _selectedCategory,
+              items: const ['Economy', 'Luxury', 'Sports', 'Family', 'Business'],
+              onChanged: (value) => setState(() => _selectedCategory = value),
+            ),
+            
+            const SizedBox(height: 24),
+            
+            // Clear Filters Button
+            _buildClearFiltersButton(),
+            
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -256,7 +440,7 @@ class _SearchScreenState extends State<SearchScreen> {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.navbarBackground,
+            color: AppColors.pureBlack,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: Colors.white.withOpacity(0.1),
@@ -414,7 +598,7 @@ class _SearchScreenState extends State<SearchScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Price per Day',
+          'Price per Day (DA)',
           style: TextStyle(
             color: AppColors.pureWhite.withOpacity(0.8),
             fontSize: 14,
@@ -430,8 +614,8 @@ class _SearchScreenState extends State<SearchScreen> {
           activeColor: AppColors.primary,
           inactiveColor: AppColors.primary.withOpacity(0.3),
           labels: RangeLabels(
-            '\$${_priceRange.start.toInt()}',
-            '\$${_priceRange.end.toInt()}',
+            '${_priceRange.start.toInt()} DA',
+            '${_priceRange.end.toInt()} DA',
           ),
           onChanged: (RangeValues values) {
             setState(() {
@@ -443,14 +627,14 @@ class _SearchScreenState extends State<SearchScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '\$${_priceRange.start.toInt()}',
+              '${_priceRange.start.toInt()} DA',
               style: TextStyle(
                 color: AppColors.pureWhite.withOpacity(0.7),
                 fontSize: 12,
               ),
             ),
             Text(
-              '\$${_priceRange.end.toInt()}',
+              '${_priceRange.end.toInt()} DA',
               style: TextStyle(
                 color: AppColors.pureWhite.withOpacity(0.7),
                 fontSize: 12,
@@ -470,11 +654,9 @@ class _SearchScreenState extends State<SearchScreen> {
           _selectedBrand = null;
           _selectedModel = null;
           _yearRange = RangeValues(1990, currentYear.toDouble());
-          _selectedTransmission = null;
           _selectedFuelType = null;
           _seatsRange = const RangeValues(2, 9);
           _priceRange = const RangeValues(0, 1000);
-          _selectedType = null;
           _selectedCategory = null;
           _searchController.clear();
         });
@@ -500,4 +682,3 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 }
-

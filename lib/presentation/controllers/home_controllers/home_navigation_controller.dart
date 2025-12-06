@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../Bloc/home_data_cubit.dart';
 import '../../../../domain/entities/rental.dart';
-import '../../../main.dart';
+import '../../../routes/app_routes.dart';
 
 class HomeNavigationController {
   static void navigateToCarDetails(
