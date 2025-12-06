@@ -14,7 +14,7 @@ class HomeNavigationController {
       endDate: DateTime.now().add(const Duration(days: 3)),
       pickupLocation: 'Downtown',
       dropoffLocation: 'Airport',
-      price: car.pricing,
+      price: car.price,
       imageAsset: car.mainImage ?? '',
       provider: 'Provider',
       rating: car.avgRating,

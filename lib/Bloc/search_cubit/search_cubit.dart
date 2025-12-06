@@ -105,8 +105,8 @@ class SearchCubit extends Cubit<SearchState> {
 
     // Price range filter
     cars = cars.where((car) {
-      return car.pricing >= state.priceRange.start &&
-             car.pricing <= state.priceRange.end;
+      return car.price >= state.priceRange.start &&
+             car.price <= state.priceRange.end;
     }).toList();
 
     // Category filter
