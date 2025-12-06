@@ -1,41 +1,63 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/user.dart';
+import '../../data/models/user_model.dart';
+import '../../data/repos/user_repository.dart';
+import '../../data/services/session_service.dart';
 import 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit() : super(ProfileState.initial()) {
-    // Load current user (in a real app, this would fetch from storage/API)
+  final UserRepository _userRepository;
+
+  ProfileCubit(this._userRepository) : super(ProfileState.initial()) {
     _loadUser();
   }
 
-  void _loadUser() {
-    // Simulate loading user data
-    // In a real app, this would fetch from SharedPreferences, secure storage, or API
-    emit(state.copyWith(
-      isLoading: true,
-    ));
+  /// Public method to reload user data (useful after login)
+  void loadUser() {
+    _loadUser();
+  }
 
-    // Simulate API call
-    Future.delayed(const Duration(milliseconds: 500), () {
-      // Mock user data matching login credentials
-      // Login: test@example.com / 123456
-      final mockUser = User(
-        id: '1',
-        name: 'Test User',
-        email: 'test@example.com',
-      );
+  void _loadUser() async {
+    emit(state.copyWith(isLoading: true));
+
+    try {
+      final userId = SessionService.getCurrentUserId();
+      if (userId == null) {
+        emit(state.copyWith(
+          isLoading: false,
+          error: 'No user logged in',
+        ));
+        return;
+      }
+
+      final userModel = await _userRepository.getUserById(userId);
+      if (userModel == null) {
+        emit(state.copyWith(
+          isLoading: false,
+          error: 'User not found',
+        ));
+        return;
+      }
 
       emit(state.copyWith(
-        user: mockUser,
+        user: userModel,
         isLoading: false,
+        error: null,
       ));
-    });
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      ));
+    }
   }
 
   void updatePasswordData(String field, String value) {
     final newPasswordData = Map<String, dynamic>.from(state.passwordData);
     newPasswordData[field] = value;
-    emit(state.copyWith(passwordData: newPasswordData));
+    emit(state.copyWith(
+      passwordData: newPasswordData,
+      currentPasswordError: null,
+    ));
   }
 
   void startEditing() {
@@ -55,7 +77,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     // Simulate API call
     Future.delayed(const Duration(milliseconds: 500), () {
-      final updatedUser = state.user!.copyWith(name: newName);
+      final updatedUser = state.user!.copyWith(firstName: newName);
       emit(state.copyWith(
         user: updatedUser,
         isLoading: false,
@@ -84,39 +106,114 @@ class ProfileCubit extends Cubit<ProfileState> {
     required String confirmPassword,
   }) async {
     if (newPassword != confirmPassword) {
-      emit(state.copyWith(error: 'New passwords do not match'));
+      emit(state.copyWith(
+        error: 'New passwords do not match',
+        currentPasswordError: null,
+      ));
       return false;
     }
 
     if (newPassword.length < 6) {
-      emit(state.copyWith(error: 'Password must be at least 6 characters'));
+      emit(state.copyWith(
+        error: 'Password must be at least 6 characters',
+        currentPasswordError: null,
+      ));
+      return false;
+    }
+
+    final userId = SessionService.getCurrentUserId();
+    if (userId == null) {
+      emit(state.copyWith(
+        error: 'No user logged in',
+        currentPasswordError: null,
+      ));
       return false;
     }
 
     emit(state.copyWith(
       isLoading: true,
       error: null,
+      currentPasswordError: null,
     ));
 
-    // Simulate API call
-    await Future.delayed(const Duration(milliseconds: 800));
+    try {
+      final success = await _userRepository.changePassword(
+        userId: userId,
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
 
-    // In a real app, verify current password and update via API
-    emit(state.copyWith(
-      isLoading: false,
-      isChangingPassword: false,
-      passwordData: {},
-    ));
-
-    return true;
+      if (success) {
+        emit(state.copyWith(
+          isLoading: false,
+          isChangingPassword: false,
+          passwordData: {},
+          error: null,
+          currentPasswordError: null,
+        ));
+        return true;
+      } else {
+        emit(state.copyWith(
+          isLoading: false,
+          error: 'Failed to change password',
+          currentPasswordError: null,
+        ));
+        return false;
+      }
+    } catch (e) {
+      final errorMessage = e.toString().replaceAll('Exception: ', '');
+      emit(state.copyWith(
+        isLoading: false,
+        error: errorMessage,
+        currentPasswordError: errorMessage,
+        // Don't close the change password section on error
+      ));
+      return false;
+    }
   }
 
   void logout() {
+    SessionService.clearSession();
     emit(ProfileState.initial());
   }
 
   void clearError() {
-    emit(state.copyWith(error: null));
+    emit(state.copyWith(
+      error: null,
+      currentPasswordError: null,
+    ));
+  }
+
+  Future<void> updateTheme(String theme) async {
+    final userId = SessionService.getCurrentUserId();
+    if (userId == null) return;
+
+    try {
+      await _userRepository.updateThemeAndLanguage(
+        userId: userId,
+        theme: theme,
+      );
+      // Reload user to get updated theme
+      _loadUser();
+    } catch (e) {
+      emit(state.copyWith(error: e.toString()));
+    }
+  }
+
+  Future<void> updateLanguage(String language) async {
+    final userId = SessionService.getCurrentUserId();
+    if (userId == null) return;
+
+    try {
+      await _userRepository.updateThemeAndLanguage(
+        userId: userId,
+        language: language,
+      );
+      // Reload user to get updated language
+      _loadUser();
+    } catch (e) {
+      emit(state.copyWith(error: e.toString()));
+    }
   }
 }
 

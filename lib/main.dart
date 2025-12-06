@@ -6,6 +6,7 @@ import 'Bloc/prefrences_state/theme_cubit.dart';
 import 'Bloc/prefrences_state/locale_cubit.dart';
 import 'Bloc/prefrences_state/locale_state.dart';
 import 'Bloc/prefrences_state/theme_state.dart';
+import 'data/repos/user_repository.dart';
 import 'generated/l10n/app_localizations.dart';
 import 'routes/app_routes.dart';
 
@@ -19,7 +20,7 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => RentalCubit()),
-        BlocProvider(create: (_) => ProfileCubit()),
+        BlocProvider(create: (_) => ProfileCubit(UserRepository())),
         BlocProvider(create: (_) => ThemeCubit()),
         BlocProvider(create: (_) => LocaleCubit()),
       ],

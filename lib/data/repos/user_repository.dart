@@ -49,6 +49,40 @@ class UserRepository {
     return await db.insert(_tableName, user.toMap());
   }
 
+  Future<UserModel?> login({
+  required String email,
+  required String password,
+}) async {
+  final db = await _database;
+
+  // Hash the password using sha256
+  final hashedPassword = sha256.convert(utf8.encode(password)).toString();
+
+  // Query the database
+  final List<Map<String, dynamic>> maps = await db.query(
+    _tableName,
+    where: 'email = ? AND password_hash = ?',
+    whereArgs: [email, hashedPassword],
+  );
+
+  if (maps.isEmpty) return null;
+
+  return UserModel.fromMap(maps.first);
+}
+
+  /// Get user by ID
+  Future<UserModel?> getUserById(int userId) async {
+    final db = await _database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      _tableName,
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+
+    if (maps.isEmpty) return null;
+    return UserModel.fromMap(maps.first);
+  }
+
   /// Update user theme and language
   Future<int> updateThemeAndLanguage({
     required int userId,
@@ -69,5 +103,43 @@ class UserRepository {
       where: 'id = ?',
       whereArgs: [userId],
     );
+  }
+
+  /// Change user password
+  /// Verifies current password and updates to new password
+  /// Throws exception if current password is incorrect
+  Future<bool> changePassword({
+    required int userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final db = await _database;
+
+    // Get current user to verify password
+    final user = await getUserById(userId);
+    if (user == null) {
+      throw Exception('User not found');
+    }
+
+    // Hash the current password to verify
+    final currentPasswordHash = sha256.convert(utf8.encode(currentPassword)).toString();
+
+    // Verify current password matches
+    if (user.passwordHash != currentPasswordHash) {
+      throw Exception('Current password is incorrect');
+    }
+
+    // Hash the new password
+    final newPasswordHash = sha256.convert(utf8.encode(newPassword)).toString();
+
+    // Update password in database
+    final result = await db.update(
+      _tableName,
+      {'password_hash': newPasswordHash},
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+
+    return result > 0;
   }
 }

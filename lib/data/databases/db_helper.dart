@@ -43,7 +43,7 @@ class DBHelper {
         email VARCHAR(255) UNIQUE NOT NULL,
         theme VARCHAR(20) DEFAULT 'Dark',
         language VARCHAR(20) DEFAULT 'en',
-        password_hash VARCHAR(255) NOT NULL,
+        password_hash VARCHAR(255) NOT NULL
       )
     ''');
 
@@ -51,14 +51,7 @@ class DBHelper {
     await db.execute('''
       CREATE TABLE agencies (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        name VARCHAR(255) NOT NULL,
-        address VARCHAR(255),
-        phone VARCHAR(50),
-        email VARCHAR(255),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(id)
+        name VARCHAR(255) NOT NULL
       )
     ''');
 
@@ -77,14 +70,10 @@ class DBHelper {
         seats INTEGER,
         doors INTEGER,
         color VARCHAR(50),
-        license_plate VARCHAR(50) UNIQUE,
         pricing_json TEXT NOT NULL,
-        availability_status VARCHAR(20) DEFAULT 'available',
         description TEXT,
         average_rating REAL DEFAULT 0,
         reviews_count INTEGER DEFAULT 0,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (agency_id) REFERENCES agencies(id)
       )
     ''');
@@ -97,7 +86,6 @@ class DBHelper {
         image_url VARCHAR(255) NOT NULL,
         is_main BOOLEAN DEFAULT 0,
         position INTEGER DEFAULT 0,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE
       )
     ''');
@@ -112,72 +100,11 @@ class DBHelper {
         end_date DATE NOT NULL,
         total_price REAL NOT NULL,
         status VARCHAR(20) DEFAULT 'pending',
-        payment_status VARCHAR(20) DEFAULT 'pending',
-        payment_method VARCHAR(50),
-        transaction_id VARCHAR(100),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (customer_id) REFERENCES users(id),
         FOREIGN KEY (car_id) REFERENCES cars(id)
       )
     ''');
 
-    // 6. payments table
-    await db.execute('''
-      CREATE TABLE payments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        reservation_id INTEGER NOT NULL,
-        amount REAL NOT NULL,
-        payment_method VARCHAR(50) NOT NULL,
-        status VARCHAR(20) DEFAULT 'pending',
-        transaction_id VARCHAR(100),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE
-      )
-    ''');
-
-    // 7. reviews table
-    await db.execute('''
-      CREATE TABLE reviews (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        reservation_id INTEGER NOT NULL,
-        customer_id INTEGER NOT NULL,
-        rating INTEGER CHECK (rating BETWEEN 1 AND 5),
-        comment TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE,
-        FOREIGN KEY (customer_id) REFERENCES users(id)
-      )
-    ''');
-
-    // 8. notifications table
-    await db.execute('''
-      CREATE TABLE notifications (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        title VARCHAR(255) NOT NULL,
-        message TEXT NOT NULL,
-        type VARCHAR(50),
-        is_read BOOLEAN DEFAULT 0,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    ''');
-
-    // 9. logs table
-    await db.execute('''
-      CREATE TABLE logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER,
-        action VARCHAR(255) NOT NULL,
-        entity_type VARCHAR(50),
-        entity_id INTEGER,
-        details TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      )
-    ''');
   }
 
   /// Handle database upgrades

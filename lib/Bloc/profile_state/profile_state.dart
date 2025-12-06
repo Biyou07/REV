@@ -1,9 +1,10 @@
-import '../../domain/entities/user.dart';
+import '../../data/models/user_model.dart';
 
 class ProfileState {
-  final User? user;
+  final UserModel? user;
   final bool isLoading;
   final String? error;
+  final String? currentPasswordError;
   final bool isEditing;
   final bool isChangingPassword;
   final Map<String, dynamic> passwordData;
@@ -12,15 +13,17 @@ class ProfileState {
     this.user,
     this.isLoading = false,
     this.error,
+    this.currentPasswordError,
     this.isEditing = false,
     this.isChangingPassword = false,
     this.passwordData = const {},
   });
 
   ProfileState copyWith({
-    User? user,
+    UserModel? user,
     bool? isLoading,
     String? error,
+    String? currentPasswordError,
     bool? isEditing,
     bool? isChangingPassword,
     Map<String, dynamic>? passwordData,
@@ -29,6 +32,7 @@ class ProfileState {
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
       error: error,
+      currentPasswordError: currentPasswordError,
       isEditing: isEditing ?? this.isEditing,
       isChangingPassword: isChangingPassword ?? this.isChangingPassword,
       passwordData: passwordData ?? this.passwordData,

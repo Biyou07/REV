@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../../data/repos/user_repository.dart';
+import '../../data/services/session_service.dart';
 import 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final UserRepository _userRepository;
 
-  static const String _dummyEmail = 'test@example.com';
-  static const String _dummyPassword = '123456';
+  LoginCubit(this._userRepository) : super(LoginState.initial());
 
-  LoginCubit() : super(LoginState.initial());
-
+  /// ----------------------------
+  /// Update Fields
+  /// ----------------------------
   void updateEmail(String value) {
-    emit(state.copyWith({'email': value}));
+    emit(state.copyWith({'email': value, 'passwordError': null}));
   }
 
   void updatePassword(String value) {
-    emit(state.copyWith({'password': value}));
+    emit(state.copyWith({'password': value, 'passwordError': null}));
   }
 
+  /// ----------------------------
+  /// Validators
+  /// ----------------------------
   String? validateEmail(String? value) {
     final String v = (value ?? '').trim();
     if (v.isEmpty) return 'Email is required';
@@ -30,33 +35,87 @@ class LoginCubit extends Cubit<LoginState> {
   String? validatePassword(String? value) {
     final String v = (value ?? '').trim();
     if (v.isEmpty) return 'Password is required';
-    if (v.length < 6) return 'Minimum 6 characters';
+    if (state.passwordError != null) return state.passwordError;
     return null;
   }
 
-  Future<bool> submit() async {
+  /// ----------------------------
+  /// Submit (Login)
+  /// ----------------------------
+  Future<void> submit() async {
     final form = formKey.currentState;
-    if (form == null) return false;
-    if (!form.validate()) return false;
-
-    emit(state.copyWith({'isSubmitting': true}));
-
-    // Simulate API call
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-
+    if (form == null) return;
+    
+    // Only check with database if fields aren't empty
     final email = state.email.trim();
     final password = state.password.trim();
-    final isValid = email == _dummyEmail && password == _dummyPassword;
+    
+    if (email.isEmpty || password.isEmpty) {
+      // Just validate the form for empty fields
+      form.validate();
+      return;
+    }
+
+    // Validate form first
+    if (!form.validate()) return;
 
     emit(state.copyWith({
-      'isSubmitting': false,
-      'ok': isValid,
+      'isSubmitting': true,
+      'errorMessage': '',
+      'passwordError': null,
     }));
 
-    return isValid;
+    try {
+      final user = await _userRepository.login(
+        email: email,
+        password: password,
+      );
+
+      if (user == null) {
+        emit(state.copyWith({
+          'isSubmitting': false,
+          'ok': false,
+          'errorMessage': 'Invalid email or password',
+          'passwordError': 'Invalid email or password',
+        }));
+        // Trigger form validation to show the error
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          formKey.currentState?.validate();
+        });
+        return;
+      }
+
+      // Save user ID to session
+      if (user.id != null) {
+        SessionService.setCurrentUserId(user.id!);
+        SessionService.setCurrentUserEmail(user.email);
+      }
+
+      emit(state.copyWith({
+        'isSubmitting': false,
+        'ok': true,
+        'user': user,
+        'passwordError': null,
+      }));
+    } catch (e) {
+      emit(state.copyWith({
+        'isSubmitting': false,
+        'ok': false,
+        'errorMessage': e.toString(),
+        'passwordError': 'Invalid email or password',
+      }));
+      // Trigger form validation to show the error
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        formKey.currentState?.validate();
+      });
+    }
   }
 
   void resetSubmission() {
-    emit(state.copyWith({'ok': false}));
+    emit(state.copyWith({
+      'ok': false,
+      'errorMessage': '',
+      'passwordError': null,
+    }));
   }
 }

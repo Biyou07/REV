@@ -25,6 +25,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  bool _passwordChangedSuccessfully = false;
 
   @override
   void dispose() {
@@ -38,20 +39,8 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
   Widget build(BuildContext context) {
     return BlocConsumer<ProfileCubit, ProfileState>(
       listener: (context, state) {
-        if (state.error != null && state.error!.isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.error!),
-              backgroundColor: const Color(0xFFE74C3C),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          );
-          context.read<ProfileCubit>().clearError();
-        } else if (!state.isChangingPassword &&
-            _currentPasswordController.text.isNotEmpty) {
+        // Only show success snackbar when password is actually changed successfully
+        if (_passwordChangedSuccessfully && !state.isChangingPassword) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Password changed successfully'),
@@ -65,12 +54,14 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
           _currentPasswordController.clear();
           _newPasswordController.clear();
           _confirmPasswordController.clear();
+          _passwordChangedSuccessfully = false;
         }
       },
       builder: (context, state) {
         final theme = Theme.of(context);
         final isDark = theme.brightness == Brightness.dark;
         final primaryColor = theme.colorScheme.primary;
+        final hasError = state.currentPasswordError != null;
 
         return Container(
           padding: const EdgeInsets.all(24),
@@ -119,7 +110,10 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                   if (!widget.isChangingPassword)
                     IconButton(
                       icon: Icon(Icons.edit, color: primaryColor),
-                      onPressed: widget.onStartChange,
+                      onPressed: () {
+                        _passwordChangedSuccessfully = false;
+                        widget.onStartChange();
+                      },
                     ),
                 ],
               ),
@@ -129,24 +123,70 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                   key: _formKey,
                   child: Column(
                     children: [
-                      CustomTextField(
+                      TextFormField(
                         controller: _currentPasswordController,
-                        label: 'Current Password',
                         obscureText: true,
-                        prefixIcon: Icons.lock_outline,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (value) {
+                          // Clear error when user types
+                          if (state.currentPasswordError != null) {
+                            context.read<ProfileCubit>().clearError();
+                          }
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Current password is required';
                           }
+                          if (state.currentPasswordError != null) {
+                            return state.currentPasswordError;
+                          }
                           return null;
                         },
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          labelText: 'Current Password',
+                          prefixIcon: Icon(Icons.lock_outline,
+                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                          errorText: state.currentPasswordError,
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE74C3C),
+                              width: 1.6,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE74C3C),
+                              width: 1.6,
+                            ),
+                          ),
+                          enabledBorder: hasError
+                              ? OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFFE74C3C),
+                                    width: 1.6,
+                                  ),
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      CustomTextField(
+                      TextFormField(
                         controller: _newPasswordController,
-                        label: 'New Password',
                         obscureText: true,
-                        prefixIcon: Icons.lock,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (value) {
+                          // Clear error when user types
+                          if (state.currentPasswordError != null) {
+                            context.read<ProfileCubit>().clearError();
+                          }
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'New password is required';
@@ -156,13 +196,50 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                           }
                           return null;
                         },
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          labelText: 'New Password',
+                          prefixIcon: Icon(Icons.lock,
+                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE74C3C),
+                              width: 1.6,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE74C3C),
+                              width: 1.6,
+                            ),
+                          ),
+                          enabledBorder: hasError
+                              ? OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFFE74C3C),
+                                    width: 1.6,
+                                  ),
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      CustomTextField(
+                      TextFormField(
                         controller: _confirmPasswordController,
-                        label: 'Confirm New Password',
                         obscureText: true,
-                        prefixIcon: Icons.lock_clock,
+                        textInputAction: TextInputAction.done,
+                        onChanged: (value) {
+                          // Clear error when user types
+                          if (state.currentPasswordError != null) {
+                            context.read<ProfileCubit>().clearError();
+                          }
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please confirm your password';
@@ -172,6 +249,38 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                           }
                           return null;
                         },
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          labelText: 'Confirm New Password',
+                          prefixIcon: Icon(Icons.lock_clock,
+                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE74C3C),
+                              width: 1.6,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE74C3C),
+                              width: 1.6,
+                            ),
+                          ),
+                          enabledBorder: hasError
+                              ? OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFFE74C3C),
+                                    width: 1.6,
+                                  ),
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 24),
                       Row(
@@ -185,6 +294,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                                       _currentPasswordController.clear();
                                       _newPasswordController.clear();
                                       _confirmPasswordController.clear();
+                                      _passwordChangedSuccessfully = false;
                                       widget.onCancel();
                                     },
                               isPrimary: false,
@@ -210,7 +320,13 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                                                   _confirmPasswordController.text,
                                             );
                                         if (success) {
+                                          _passwordChangedSuccessfully = true;
                                           _formKey.currentState!.reset();
+                                        } else {
+                                          // Trigger form validation to show error
+                                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                                            _formKey.currentState?.validate();
+                                          });
                                         }
                                       }
                                     },

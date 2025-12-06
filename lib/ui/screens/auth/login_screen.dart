@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rev/data/repos/user_repository.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/login_cubit.dart';
 import '../../../Bloc/auth_state/login_state.dart';
@@ -10,7 +11,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => LoginCubit(),
+      create: (context) => LoginCubit(UserRepository()),
       child: const _LoginScreenContent(),
     );
   }
@@ -92,18 +93,11 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
               child: BlocBuilder<LoginCubit, LoginState>(
                 builder: (context, state) {
                   final cubit = context.read<LoginCubit>();
+                  final hasError = state.passwordError != null;
 
                   Future<void> _submit() async {
                     if (state.isSubmitting) return;
-
-                    final isValid = await cubit.submit();
-
-                    if (!isValid && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Invalid email or password')),
-                      );
-                    }
+                    await cubit.submit();
                   }
 
                   return Form(
@@ -118,10 +112,33 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           validator: cubit.validateEmail,
                           textInputAction: TextInputAction.next,
                           onChanged: cubit.updateEmail,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.email_outlined,
+                            prefixIcon: const Icon(Icons.email_outlined,
                                 color: null),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE74C3C),
+                                width: 1.6,
+                              ),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE74C3C),
+                                width: 1.6,
+                              ),
+                            ),
+                            enabledBorder: hasError
+                                ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFFE74C3C),
+                                      width: 1.6,
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                         SizedBox(height: spacing),
@@ -143,9 +160,30 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                                   ? Icons.visibility_off
                                   : Icons.visibility),
                             ),
-                            border: OutlineInputBorder(
+                            errorText: state.passwordError,
+                            errorBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE74C3C),
+                                width: 1.6,
+                              ),
                             ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE74C3C),
+                                width: 1.6,
+                              ),
+                            ),
+                            enabledBorder: hasError
+                                ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFFE74C3C),
+                                      width: 1.6,
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                         SizedBox(height: spacing * 1.5),

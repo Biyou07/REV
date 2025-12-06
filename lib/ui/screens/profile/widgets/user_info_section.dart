@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../../data/models/user_model.dart';
 import '../../../shared_widgets/custom_button.dart';
 import '../../../shared_widgets/custom_text_field.dart';
 
 class UserInfoSection extends StatefulWidget {
-  final dynamic user;
+  final UserModel user;
   final bool isEditing;
   final VoidCallback onEdit;
   final Function(String) onSave;
@@ -27,7 +28,7 @@ class _UserInfoSectionState extends State<UserInfoSection> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.user.name);
+    _nameController = TextEditingController(text: widget.user.firstName);
   }
 
   @override
@@ -55,64 +56,21 @@ class _UserInfoSectionState extends State<UserInfoSection> {
       ),
       child: Column(
         children: [
-          // Profile Avatar with improved design
-          Stack(
-            children: [
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF7A3BE6), Color(0xFF9F7EDB)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF7A3BE6).withValues(alpha: 0.4),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    widget.user.name.isNotEmpty
-                        ? widget.user.name[0].toUpperCase()
-                        : 'U',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 42,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
+          // Profile Avatar with CircleAvatar
+          CircleAvatar(
+            radius: 50,
+            backgroundColor: theme.colorScheme.primary,
+            child: Text(
+              widget.user.firstName.isNotEmpty
+                  ? widget.user.firstName[0].toUpperCase()
+                  : 'U',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 42,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
               ),
-              if (!widget.isEditing)
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF7A3BE6),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.surface,
-                        width: 3,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.edit, size: 16, color: Colors.white),
-                      onPressed: widget.onEdit,
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
           const SizedBox(height: 24),
 
@@ -127,7 +85,7 @@ class _UserInfoSectionState extends State<UserInfoSection> {
             Column(
               children: [
                 Text(
-                  widget.user.name,
+                  widget.user.firstName,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 24,
@@ -163,8 +121,8 @@ class _UserInfoSectionState extends State<UserInfoSection> {
             ),
             _InfoRow(
               icon: Icons.person_outline,
-              label: 'Full Name',
-              value: widget.user.name,
+              label: 'First Name',
+              value: widget.user.firstName,
             ),
             const SizedBox(height: 20),
             _InfoRow(
@@ -182,7 +140,7 @@ class _UserInfoSectionState extends State<UserInfoSection> {
                   child: CustomButton(
                     label: 'Cancel',
                     onPressed: () {
-                      _nameController.text = widget.user.name;
+                      _nameController.text = widget.user.firstName;
                       widget.onCancel();
                     },
                     isPrimary: false,

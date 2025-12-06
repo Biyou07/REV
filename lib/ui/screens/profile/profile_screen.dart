@@ -4,6 +4,7 @@ import 'package:rev/Bloc/profile_state/profile_cubit.dart';
 import 'package:rev/Bloc/profile_state/profile_state.dart';
 import 'package:rev/Bloc/prefrences_state/theme_cubit.dart';
 import 'package:rev/Bloc/prefrences_state/theme_state.dart';
+import 'package:rev/data/repos/user_repository.dart';
 import 'package:rev/Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/Bloc/rental_state/rental_state.dart';
 import 'package:rev/Bloc/prefrences_state/locale_cubit.dart';
@@ -17,8 +18,22 @@ import 'widgets/change_password_section.dart';
 import 'widgets/theme_section.dart';
 import 'widgets/language_section.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Reload user data when screen opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProfileCubit>().loadUser();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,26 +54,56 @@ class ProfileScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (context, profileState) {
-          final user = profileState.user;
-
-          if (profileState.isLoading && user == null) {
-            return Center(
-              child: CircularProgressIndicator(
-                color: theme.colorScheme.primary,
-              ),
-            );
+      body: BlocListener<ProfileCubit, ProfileState>(
+        listener: (context, state) {
+          // Sync theme and language from user data to ThemeCubit and LocaleCubit
+          if (state.user != null && !state.isLoading) {
+            final user = state.user!;
+            
+            // Sync theme
+            if (user.theme != null) {
+              AppThemeMode? themeMode;
+              if (user.theme == 'Light') {
+                themeMode = AppThemeMode.light;
+              } else if (user.theme == 'Dark') {
+                themeMode = AppThemeMode.dark;
+              } else if (user.theme == 'System') {
+                themeMode = AppThemeMode.system;
+              }
+              if (themeMode != null && context.read<ThemeCubit>().state.themeMode != themeMode) {
+                context.read<ThemeCubit>().setThemeMode(themeMode);
+              }
+            }
+            
+            // Sync language
+            if (user.language != null) {
+              final locale = Locale(user.language!);
+              if (context.read<LocaleCubit>().state.locale.languageCode != user.language) {
+                context.read<LocaleCubit>().setLocale(locale);
+              }
+            }
           }
+        },
+        child: BlocBuilder<ProfileCubit, ProfileState>(
+          builder: (context, profileState) {
+            final user = profileState.user;
 
-          if (user == null) {
-            return Center(
-              child: Text(
-                'No user data available',
-                style: TextStyle(color: theme.colorScheme.onSurface),
-              ),
-            );
-          }
+            if (profileState.isLoading && user == null) {
+              return Center(
+                child: CircularProgressIndicator(
+                  color: theme.colorScheme.primary,
+                ),
+              );
+            }
+
+            if (user == null) {
+              return Center(
+                child: Text(
+                  'No user data available',
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                ),
+              );
+            }
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -102,8 +147,17 @@ class ProfileScreen extends StatelessWidget {
                     return ThemeSection(
                       currentTheme: themeState.themeMode,
                       onThemeChanged: (mode) {
-                        // This triggers the state change in the Cubit
                         context.read<ThemeCubit>().setThemeMode(mode);
+                        // Save to database
+                        final userId = profileState.user?.id;
+                        if (userId != null) {
+                          final themeString = mode == AppThemeMode.light
+                              ? 'Light'
+                              : mode == AppThemeMode.dark
+                                  ? 'Dark'
+                                  : 'System';
+                          context.read<ProfileCubit>().updateTheme(themeString);
+                        }
                       },
                     );
                   },
@@ -117,6 +171,11 @@ class ProfileScreen extends StatelessWidget {
                       currentLocale: localeState.locale,
                       onLanguageChanged: (locale) {
                         context.read<LocaleCubit>().setLocale(locale);
+                        // Save to database
+                        final userId = profileState.user?.id;
+                        if (userId != null) {
+                          context.read<ProfileCubit>().updateLanguage(locale.languageCode);
+                        }
                       },
                     );
                   },
@@ -136,7 +195,8 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           );
-        },
+          },
+        ),
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
     );
