@@ -17,7 +17,7 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
 
   // Business logic methods
   void toggleFavorite() {
-    rentalCubit.toggleFavorite(state.rental.id);
+    rentalCubit.toggleFavorite(state.rental.id, rental: state.rental);
     emit(state.copyWith(
       isFavorite: rentalCubit.isFavorite(state.rental.id),
     ));

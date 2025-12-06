@@ -11,14 +11,25 @@ class RentalCubit extends Cubit<RentalState> {
 
   bool isFavorite(String rentalId) => state.isFavorite(rentalId);
 
-  void toggleFavorite(String rentalId) {
+  void toggleFavorite(String rentalId, {Rental? rental}) {
     final newFavorites = Set<String>.from(state.favorites);
+    final newFavoriteRentals = List<Rental>.from(state.favoriteRentals);
+
     if (newFavorites.contains(rentalId)) {
+      // Remove from favorites
       newFavorites.remove(rentalId);
+      newFavoriteRentals.removeWhere((r) => r.id == rentalId);
     } else {
+      // Add to favorites
       newFavorites.add(rentalId);
+      if (rental != null && !newFavoriteRentals.any((r) => r.id == rentalId)) {
+        newFavoriteRentals.add(rental);
+      }
     }
-    emit(state.copyWith(favorites: newFavorites));
+    emit(state.copyWith(
+      favorites: newFavorites,
+      favoriteRentals: newFavoriteRentals,
+    ));
   }
 
   void deleteRental(String id) {
