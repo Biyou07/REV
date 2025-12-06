@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../../domain/entities/rental.dart';
-import '../../../../Bloc/rental_cubit.dart';
-import '../../../../Bloc/rental_state.dart';
-import '../../widgets/app_bottom_nav.dart';
+import '../../../../../domain/entities/rental.dart';
+import '../../../../Bloc/rental_state/rental_cubit.dart';
+import '../../../../Bloc/rental_state/rental_state.dart';
+import '../../../shared_widgets/app_bottom_nav.dart';
 
 class MyFavouritesScreen extends StatelessWidget {
   const MyFavouritesScreen({super.key});

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import '../presentation/screens/welcome/splash_screen.dart';
-import '../presentation/screens/welcome/welcome_screen.dart';
-import '../presentation/screens/auth/login_screen.dart';
-import '../presentation/screens/auth/signup_screen.dart';
-import '../presentation/screens/homescreen/home_screen.dart';
-import '../presentation/screens/rentals/car_details_screen.dart';
-import '../presentation/screens/rentals/my_favourites.dart';
-import '../presentation/screens/rentals/my_rentals_screen.dart';
-import '../presentation/screens/profile/profile_screen.dart';
-import '../presentation/screens/search/search_screen.dart';
+import '../ui/screens/welcome/splash_screen.dart';
+import '../ui/screens/welcome/welcome_screen.dart';
+import '../ui/screens/auth/login_screen.dart';
+import '../ui/screens/auth/signup_screen.dart';
+import '../ui/screens/homescreen/home_screen.dart';
+import '../ui/screens/rentals/screens/car_details_screen.dart';
+import '../ui/screens/rentals/screens/my_favourites.dart';
+import '../ui/screens/rentals/screens/my_rentals_screen.dart';
+import '../ui/screens/profile/profile_screen.dart';
+import '../ui/screens/search/search_screen.dart';
 import '../domain/entities/rental.dart';
 
 /// Centralized route configuration class for scalable routing
@@ -24,6 +24,7 @@ class AppRoutes {
   static const String myRentals = '/my-rentals';
   static const String search = '/search';
   static const String userProfile = '/profile';
+  static const String allCards = '/all-cards';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -92,6 +93,12 @@ class AppRoutes {
       case search:
         return MaterialPageRoute(
           builder: (_) => const SearchScreen(),
+          settings: settings,
+        );
+
+      case allCards:
+        return MaterialPageRoute(
+          builder: (_) => const AllCardsScreen(),
           settings: settings,
         );
 

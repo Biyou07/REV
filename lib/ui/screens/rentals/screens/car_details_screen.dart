@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../domain/entities/rental.dart';
-import '../../../../Bloc/car_details_cubit.dart';
-import '../../../../Bloc/car_details_state.dart';
-import '../../../../Bloc/rental_cubit.dart';
-import '../../widgets/app_bottom_nav.dart';
-import './checkout.dart';
-import 'widgets/car_image_hero.dart.dart';
-import './widgets/car_specs_grid.dart';
-import './widgets/provider_info_card.dart';
-import './widgets/description_section.dart';
-import './widgets/price_section.dart';
+import '../../../../../domain/entities/rental.dart';
+import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
+import '../../../../Bloc/car_details_cubit/car_details_state.dart';
+import '../../../../Bloc/rental_state/rental_cubit.dart';
+import '../../../shared_widgets/app_bottom_nav.dart';
+import 'checkout.dart';
+import '../widgets/car_image_hero.dart.dart';
+import '../widgets/car_specs_grid.dart';
+import '../widgets/provider_info_card.dart';
+import '../widgets/description_section.dart';
+import '../widgets/price_section.dart';
 
 class CarDetailsScreen extends StatelessWidget {
   final Rental rental;

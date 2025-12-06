@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'Bloc/rental_cubit.dart';
-import 'Bloc/profile_cubit.dart';
-import 'Bloc/theme_cubit.dart';
-import 'Bloc/locale_cubit.dart';
-import 'Bloc/locale_state.dart';
-import 'Bloc/theme_state.dart';
+import 'Bloc/rental_state/rental_cubit.dart';
+import 'Bloc/profile_state/profile_cubit.dart';
+import 'Bloc/prefrences_state/theme_cubit.dart';
+import 'Bloc/prefrences_state/locale_cubit.dart';
+import 'Bloc/prefrences_state/locale_state.dart';
+import 'Bloc/prefrences_state/theme_state.dart';
 import 'generated/l10n/app_localizations.dart';
 import 'routes/app_routes.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../../Bloc/profile_cubit.dart';
-import '../../../../../Bloc/profile_state.dart';
-import '../../../widgets/custom_button.dart';
-import '../../../widgets/custom_text_field.dart';
+import '../../../../Bloc/profile_state/profile_cubit.dart';
+import '../../../../Bloc/profile_state/profile_state.dart';
+import '../../../shared_widgets/custom_button.dart';
+import '../../../shared_widgets/custom_text_field.dart';
 
 class ChangePasswordSection extends StatefulWidget {
   final bool isChangingPassword;

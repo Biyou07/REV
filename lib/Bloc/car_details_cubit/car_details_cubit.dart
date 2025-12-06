@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/rental.dart';
-import 'rental_cubit.dart';
+import '../../../domain/entities/rental.dart';
+import '../rental_state/rental_cubit.dart';
 import 'car_details_state.dart';
 
 class CarDetailsCubit extends Cubit<CarDetailsState> {

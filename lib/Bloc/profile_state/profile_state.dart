@@ -1,4 +1,4 @@
-import '../domain/entities/user.dart';
+import '../../domain/entities/user.dart';
 
 class ProfileState {
   final User? user;

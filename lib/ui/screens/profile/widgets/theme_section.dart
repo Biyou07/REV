@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rev/Bloc/theme_state.dart'; // Adjust path if needed
+import 'package:rev/Bloc/prefrences_state/theme_state.dart'; // Adjust path if needed
 
 class ThemeSection extends StatelessWidget {
   final AppThemeMode currentTheme;

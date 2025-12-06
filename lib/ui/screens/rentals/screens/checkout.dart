@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import '../../../../domain/entities/rental.dart';
-import '../../../../Bloc/rental_cubit.dart';
+import '../../../../../domain/entities/rental.dart';
+import '../../../../Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 
 

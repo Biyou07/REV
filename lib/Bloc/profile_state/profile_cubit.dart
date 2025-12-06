@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../domain/entities/user.dart';
+import '../../domain/entities/user.dart';
 import 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {

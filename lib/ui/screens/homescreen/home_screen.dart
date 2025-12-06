@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../widgets/app_bottom_nav.dart';
 
-import '../../../Bloc/home_data_cubit.dart';
-import '../../../Bloc/home_data_state.dart';
+
+import '../../shared_widgets/app_bottom_nav.dart';
+
+import '../../../Bloc/home_state/home_data_cubit.dart';
+import '../../../Bloc/home_state/home_data_state.dart';
 
 import '../../controllers/home_controllers/home_hero_controller.dart';
 import '../../controllers/home_controllers/home_category_controller.dart';

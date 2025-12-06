@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../Bloc/car_details_cubit.dart';
-import '../../../../Bloc/car_details_state.dart';
+import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
+import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 
 class DescriptionSection extends StatelessWidget {
   const DescriptionSection({super.key});

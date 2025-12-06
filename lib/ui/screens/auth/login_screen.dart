@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../widgets/custom_button.dart';
-import '../../../Bloc/login_cubit.dart';
-import '../../../Bloc/login_state.dart';
+import '../../shared_widgets/custom_button.dart';
+import '../../../Bloc/auth_state/login_cubit.dart';
+import '../../../Bloc/auth_state/login_state.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});

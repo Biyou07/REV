@@ -1,4 +1,4 @@
-import '../domain/entities/rental.dart';
+import '../../domain/entities/rental.dart';
 
 class RentalState {
   final List<Rental> rentals;

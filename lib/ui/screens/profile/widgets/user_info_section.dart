@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../widgets/custom_button.dart';
-import '../../../widgets/custom_text_field.dart';
+import '../../../shared_widgets/custom_button.dart';
+import '../../../shared_widgets/custom_text_field.dart';
 
 class UserInfoSection extends StatefulWidget {
   final dynamic user;

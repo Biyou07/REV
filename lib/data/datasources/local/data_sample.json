@@ -100,46 +100,6 @@
       ]
     },
     {
-      "car_make": "BMW",
-      "car_model": "X5",
-      "car_year": 2023,
-      "max_speed": 240,
-      "seating_capacity": 7,
-      "air_conditioned": true,
-      "power_type": "hybrid",
-      "agency_name": "Prestige Rentals",
-      "reviews": 4.8,
-      "views": 21098,
-      "description": "Luxurious and spacious SUV offering comfort and advanced technology.",
-      "category_type": "family",
-      "image_url": "https://loremflickr.com/640/480/bmw,x5/all?random=6",
-      "pricing": [
-        { "days": 1, "price": 180 },
-        { "days": 3, "price": 500 },
-        { "days": 7, "price": 1100 }
-      ]
-    },
-    {
-      "car_make": "Nissan",
-      "car_model": "Leaf",
-      "car_year": 2023,
-      "max_speed": 150,
-      "seating_capacity": 5,
-      "air_conditioned": true,
-      "power_type": "electric",
-      "agency_name": "EcoDrive Rentals",
-      "reviews": 4.4,
-      "views": 8543,
-      "description": "Affordable all-electric car, great for short distances and city commutes.",
-      "category_type": "vacation",
-      "image_url": "https://loremflickr.com/640/480/nissan,leaf/all?random=7",
-      "pricing": [
-        { "days": 1, "price": 60 },
-        { "days": 3, "price": 170 },
-        { "days": 7, "price": 400 }
-      ]
-    },
-    {
       "car_make": "Chevrolet",
       "car_model": "Suburban",
       "car_year": 2022,
@@ -537,26 +497,6 @@
         { "days": 1, "price": 100 },
         { "days": 3, "price": 285 },
         { "days": 7, "price": 640 }
-      ]
-    },
-    {
-      "car_make": "Mini",
-      "car_model": "Cooper",
-      "car_year": 2024,
-      "max_speed": 205,
-      "seating_capacity": 4,
-      "air_conditioned": true,
-      "power_type": "electric",
-      "agency_name": "CityGo",
-      "reviews": 4.5,
-      "views": 12876,
-      "description": "Iconic go-kart handling in a fun, all-electric package. Perfect for the city.",
-      "category_type": "vacation",
-      "image_url": "https://loremflickr.com/640/480/mini,cooper/all?random=28",
-      "pricing": [
-        { "days": 1, "price": 80 },
-        { "days": 3, "price": 225 },
-        { "days": 7, "price": 500 }
       ]
     },
     {
