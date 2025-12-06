@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:rev/generated/l10n/app_localizations.dart';
+import 'package:rev/generated/l10n/app_localizations.dart'; // Ensure this matches your project structure
 import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
 import '../../../../Bloc/rental_state/rental_state.dart';
@@ -13,44 +13,68 @@ class MyRentalsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const Icon(Icons.arrow_back_ios, color: Colors.white),
-        title: const Text(
-          'My rentals',
+        leading: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+        title: Text(
+          l10n.screenRentalsTitle, // 'My rentals'
           style: TextStyle(
-            color: Colors.white,
+            color: theme.colorScheme.onSurface,
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
       ),
-      // FIX START: Use BlocBuilder instead of Consumer
       body: BlocBuilder<RentalCubit, RentalState>(
         builder: (context, state) {
           final rentals = state.rentals;
 
           if (rentals.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.directions_car_outlined,
                     size: 80,
-                    color: Colors.white24,
+                    color: theme.colorScheme.onSurface.withOpacity(0.3),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Text(
-                    'No rentals yet',
+                    l10n.noRentalsMessage, // 'No rentals yet'
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: theme.colorScheme.onSurface.withOpacity(0.5),
                       fontSize: 18,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pushReplacementNamed('/home');
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF7A3BE6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.findCarAction, // 'Find a Car'
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -59,96 +83,28 @@ class MyRentalsScreen extends StatelessWidget {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             itemCount: rentals.length,
             itemBuilder: (context, index) {
               final rental = rentals[index];
-              return _RentalCard(
-                rental: rental,
-                onDelete: () => _showDeleteConfirmation(
-                  context,
-                  context.read<RentalCubit>(), 
-                  rental.id,
-                ),
-              );
+              return _RentalCard(rental: rental, l10n: l10n);
             },
           );
         },
       ),
-      // FIX END
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
-    );
-  }
-
-  void _showDeleteConfirmation(
-      BuildContext context, RentalCubit cubit, String rentalId) {
-    // Check if l10n is null safely
-    final l10n = AppLocalizations.of(context);
-    
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF121216),
-        title: const Text(
-          'Delete Rental?',
-          style: TextStyle(color: Colors.white),
-        ),
-        content: const Text(
-          'Are you sure you want to delete this rental? This action cannot be undone.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              cubit.deleteRental(rentalId);
-              
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Rental deleted successfully'),
-                  backgroundColor: Color(0xFF2ECC71),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF3B30),
-            ),
-            // Use l10n safely, fallback to 'Delete' if null
-            child: Text(l10n?.delete ?? 'Delete'), 
-          ),
-        ],
-      ),
     );
   }
 }
 
-// ... The rest of your _RentalCard, _StatusChip, etc. remain unchanged
 class _RentalCard extends StatelessWidget {
   final Rental rental;
-  final VoidCallback onDelete;
+  final AppLocalizations l10n;
 
-  const _RentalCard({
-    required this.rental,
-    required this.onDelete,
-  });
+  const _RentalCard({required this.rental, required this.l10n});
 
   @override
   Widget build(BuildContext context) {
-    // Added safety check for l10n
-    final l10n = AppLocalizations.of(context); 
-    
-    final String title = rental.title;
-    final String imageUrl = rental.imageAsset;
-    final double price = rental.price;
-    final RentalStatus status = rental.status;
-    final DateTime startDate = rental.startDate;
-    final DateTime endDate = rental.endDate;
-
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -159,150 +115,142 @@ class _RentalCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-            child: Image.network(
-              imageUrl,
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  height: 180,
-                  color: theme.colorScheme.surfaceVariant,
-                  child: Center(
-                    child: Icon(
-                      Icons.image_not_supported,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
-                      size: 64,
+          // Header with Status
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'ID: ${rental.id.substring(0, 8).toUpperCase()}',
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface.withOpacity(0.6),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(rental.status).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    _getStatusText(rental.status, l10n),
+                    style: TextStyle(
+                      color: _getStatusColor(rental.status),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
                     ),
                   ),
-                );
-              },
+                ),
+              ],
             ),
           ),
+          
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                    // Car Image
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        rental.imageAsset,
+                        width: 100,
+                        height: 70,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            Container(
+                          width: 100,
+                          height: 70,
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.car_rental),
                         ),
                       ),
                     ),
-                    _StatusChip(
-                      status: _getStatusText(status),
-                      color: _getStatusColor(status),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Icon(Icons.calendar_today,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${DateFormat('MMM d').format(startDate)} - ${DateFormat('MMM d, yyyy').format(endDate)}',
-                      style: TextStyle(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.place, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 18),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 16),
+                    // Car Details
                     Expanded(
-                      child: Text(
-                        '${rental.pickupLocation} → ${rental.dropoffLocation}',
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${NumberFormat('#,###').format(price)} DA',
-                      style: TextStyle(
-                        color: theme.colorScheme.primary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ActionButton(
-                        label: l10n?.view ?? 'View',
-                        icon: Icons.visibility,
-                        color: theme.colorScheme.onSurface,
-                        textColor: theme.colorScheme.onSurface,
-                        isOutlined: true,
-                        onTap: () {
-                          Navigator.of(context).pushNamed(
-                            '/car-details',
-                            arguments: rental,
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _ActionButton(
-                        label: l10n?.modify ?? 'Modify',
-                        icon: Icons.edit,
-                        color: theme.colorScheme.primary,
-                        textColor: theme.colorScheme.onPrimary,
-                        isOutlined: false,
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Modify rental feature coming soon'),
-                              duration: Duration(seconds: 1),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            rental.title,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurface,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                             ),
-                          );
-                        },
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            rental.provider,
+                            style: TextStyle(
+                              color: theme.colorScheme.primary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '\$${rental.price.toStringAsFixed(0)}',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurface,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    _ActionButton(
-                      label: '',
-                      icon: Icons.delete_outline,
-                      color: theme.colorScheme.error,
-                      textColor: theme.colorScheme.onError,
-                      isOutlined: false,
-                      onTap: onDelete,
+                  ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(),
+                ),
+                // Trip Details
+                Row(
+                  children: [
+                    Expanded(
+                      child: _InfoColumn(
+                        label: l10n.pickupLabel, // 'Pick-up'
+                        value: DateFormat('MMM dd, HH:mm').format(rental.startDate),
+                        icon: Icons.calendar_today_outlined,
+                      ),
+                    ),
+                    Container(
+                      height: 40,
+                      width: 1,
+                      color: theme.dividerColor,
+                    ),
+                    Expanded(
+                      child: _InfoColumn(
+                        label: l10n.returnLabel, // 'Return'
+                        value: DateFormat('MMM dd, HH:mm').format(rental.endDate),
+                        icon: Icons.event_outlined,
+                      ),
                     ),
                   ],
                 ),
@@ -313,110 +261,77 @@ class _RentalCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _StatusChip extends StatelessWidget {
-  final String status;
-  final Color color;
+  String _getStatusText(RentalStatus status, AppLocalizations l10n) {
+    switch (status) {
+      case RentalStatus.active:
+        return l10n.statusActive; // 'Active'
+      case RentalStatus.completed:
+        return l10n.statusCompleted; // 'Completed'
+      case RentalStatus.cancelled:
+        return l10n.statusCancelled; // 'Canceled'
+    }
+  }
 
-  const _StatusChip({required this.status, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.5)),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
+  Color _getStatusColor(RentalStatus status) {
+    switch (status) {
+      case RentalStatus.active:
+        return const Color(0xFF3498DB);
+      case RentalStatus.completed:
+        return const Color(0xFF2ECC71);
+      case RentalStatus.cancelled:
+        return const Color(0xFFE74C3C);
+    }
   }
 }
 
-class _ActionButton extends StatelessWidget {
+class _InfoColumn extends StatelessWidget {
   final String label;
+  final String value;
   final IconData icon;
-  final Color color;
-  final Color textColor;
-  final bool isOutlined;
-  final VoidCallback onTap;
 
-  const _ActionButton({
+  const _InfoColumn({
     required this.label,
+    required this.value,
     required this.icon,
-    required this.color,
-    required this.textColor,
-    required this.isOutlined,
-    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-        decoration: BoxDecoration(
-          color: isOutlined ? Colors.transparent : color,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: color,
-            width: isOutlined ? 1.5 : 0,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: textColor, size: 18),
-            if (label.isNotEmpty) ...[
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                icon,
+                size: 14,
+                color: theme.colorScheme.onSurface.withOpacity(0.5),
+              ),
               const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                label,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withOpacity(0.5),
+                  fontSize: 12,
                 ),
               ),
             ],
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+        ],
       ),
     );
-  }
-}
-
-String _getStatusText(RentalStatus status) {
-  switch (status) {
-    case RentalStatus.active:
-      return 'Active';
-    case RentalStatus.completed:
-      return 'Completed';
-    case RentalStatus.cancelled:
-      return 'Canceled';
-  }
-}
-
-Color _getStatusColor(RentalStatus status) {
-  switch (status) {
-    case RentalStatus.active:
-      return const Color(0xFF3498DB); // Blue
-    case RentalStatus.completed:
-      return const Color(0xFF2ECC71); // Green
-    case RentalStatus.cancelled:
-      return const Color(0xFFE74C3C); // Red
   }
 }

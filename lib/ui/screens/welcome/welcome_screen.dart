@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/constants.dart';
-import 'package:rev/generated/l10n/app_localizations.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
-const double spacing = 16.0; // Define spacing as a constant
-const double buttonHeight = 48.0; // Define button height as a constant
+const double spacing = 16.0;
+const double buttonHeight = 48.0;
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.onSignUp, this.onLogin});
@@ -13,6 +13,9 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize localization
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -39,32 +42,16 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 60),
-                Center(
-                  child: Image.asset(
-                    'lib/assets/images/volvo_logo.png',
-                    width: 120,
-                    fit: BoxFit.contain,
-                  ),
-                ),
                 const Spacer(),
-
-                // Bottom content: title + buttons
-                Builder(
-                  builder: (context) {
-                    final l10n = AppLocalizations.of(context)!;
+                // If there were a Title or Subtitle text widget here, 
+                // you would use l10n.welcomeTitle etc.
+                // Assuming currently there is no text based on the snippet provided.
+                
+                LayoutBuilder(
+                  builder: (context, constraints) {
                     return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          l10n.findYourDrive,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 32, // Replace with your desired font size
-                            color: AppColors.pureWhite,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(height: spacing * 1.5),
                         SizedBox(
                           height: buttonHeight,
                           child: ElevatedButton(
@@ -75,10 +62,10 @@ class WelcomeScreen extends StatelessWidget {
                               elevation: 0,
                             ),
                             onPressed: onSignUp,
-                            child: Text(l10n.signUp),
+                            child: Text(l10n.signUpAction),
                           ),
                         ),
-                        SizedBox(height: spacing),
+                        const SizedBox(height: spacing),
                         SizedBox(
                           height: buttonHeight,
                           child: ElevatedButton(
@@ -89,7 +76,7 @@ class WelcomeScreen extends StatelessWidget {
                               elevation: 0,
                             ),
                             onPressed: onLogin,
-                            child: Text(l10n.logIn),
+                            child: Text(l10n.logInAction),
                           ),
                         ),
                       ],

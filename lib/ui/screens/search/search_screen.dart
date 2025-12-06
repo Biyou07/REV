@@ -6,6 +6,7 @@ import '../../../Bloc/search_cubit/search_cubit.dart';
 import '../../../Bloc/search_cubit/search_state.dart';
 import '../../../core/constants/constants.dart';
 import '../../../data/datasources/local/database_service.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../controllers/home_controllers/home_car_card_controller.dart';
 import 'widgets/search_input.dart';
 import 'widgets/filters_section.dart';
@@ -44,6 +45,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return MultiBlocProvider(
       providers: [
         BlocProvider(
@@ -69,7 +71,7 @@ class _SearchScreenState extends State<SearchScreen> {
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
-            'Search Cars',
+            l10n.searchCarsTitle,
             style: TextStyle(
               color: AppColors.pureWhite,
               fontSize: 18,
@@ -123,7 +125,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Failed to load cars',
+                      l10n.failedToLoadCars,
                       style: TextStyle(
                         color: AppColors.pureWhite.withOpacity(0.8),
                         fontSize: 16,
@@ -135,7 +137,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                       ),
-                      child: const Text('Retry'),
+                      child: Text(l10n.retryAction),
                     ),
                   ],
                 ),
@@ -146,7 +148,6 @@ class _SearchScreenState extends State<SearchScreen> {
               builder: (context, searchState) {
                 final searchCubit = context.read<SearchCubit>();
                 final filteredCars = searchCubit.getFilteredCars(homeState);
-                final homeCubit = context.read<HomeDataCubit>();
 
                 return Column(
                   children: [
@@ -189,7 +190,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
-                                    'No cars found',
+                                    l10n.noCarsFound,
                                     style: TextStyle(
                                       color: AppColors.pureWhite.withOpacity(0.6),
                                       fontSize: 18,
@@ -197,7 +198,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Try adjusting your search or filters',
+                                    l10n.searchEmptyMessage,
                                     style: TextStyle(
                                       color: AppColors.pureWhite.withOpacity(0.4),
                                       fontSize: 14,
