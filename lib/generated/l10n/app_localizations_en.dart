@@ -154,4 +154,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCarsAvailable => 'No cars available';
+
+  @override
+  String get loginTitle => 'Log in';
+
+  @override
+  String get passwordLabelLogin => 'Password';
+
+  @override
+  String get signingIn => 'Signing in…';
+
+  @override
+  String get signInAction => 'Sign in';
+
+  @override
+  String get createAccountButton => 'Create an account';
 }
