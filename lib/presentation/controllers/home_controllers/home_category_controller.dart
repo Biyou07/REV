@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../Bloc/home_data_cubit.dart';
 import '../../../Bloc/home_data_state.dart';
-import '../../../../core/constants/constants.dart';
 
 class HomeCategoryController {
   static Widget buildCategorySection(HomeDataCubit cubit, HomeDataState state) {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../widgets/custom_button.dart';
-import '../../../../core/constants/constants.dart';
 import '../../../Bloc/sign_up_cubit.dart';
 import '../../../Bloc/sign_up_state.dart';
 

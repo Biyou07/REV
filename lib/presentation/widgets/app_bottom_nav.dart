@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
 import '../../main.dart';
 import 'nav_item.dart';
 
@@ -34,9 +33,15 @@ class AppBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: theme.bottomNavigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceVariant,
+        // If isDark is true, force Colors.black. 
+        // Otherwise, use the theme's defined background (Light mode default).
+        color: isDark 
+            ? Colors.black 
+            : (theme.bottomNavigationBarTheme.backgroundColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),

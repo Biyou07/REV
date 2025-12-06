@@ -1,107 +1,21 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
 class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get apptitle => 'REV';
+  String get appTitle => 'REV Location de Voitures';
 
   @override
-  String get myFavorites => 'Mes favoris';
+  String get welcome => 'Trouvez votre voiture';
 
   @override
-  String get noFavouritesYet => 'Aucun favori pour le moment';
-
-  @override
-  String get favouritesRefreshed => 'Favoris actualisés';
-
-  @override
-  String removedFromFavourites(String carTitle) {
-    return '$carTitle retiré des favoris';
-  }
-
-  @override
-  String get undo => 'ANNULER';
-
-  @override
-  String get search => 'recherche';
-
-  @override
-  String get home => 'accueil';
-
-  @override
-  String get myRentals => 'Mes locations';
-
-  @override
-  String get profile => 'profil';
-
-  @override
-  String priceForDays(String price, int days) {
-    return '$price DA pour ${days}jours';
-  }
-
-  @override
-  String get rentalDetails => 'Détails de location';
-
-  @override
-  String get pickupDate => 'Date de prise en charge';
-
-  @override
-  String get returnDate => 'Date de retour';
-
-  @override
-  String durationDays(int days) {
-    return 'Durée : $days jours';
-  }
-
-  @override
-  String get durationPriceUpdateInfo =>
-      'La durée et le prix seront mis à jour lorsque les dates seront sélectionnées';
-
-  @override
-  String get pickupLocation => 'Lieu de prise en charge';
-
-  @override
-  String get returnLocation => 'Lieu de retour';
-
-  @override
-  String get selectLocation => 'sélectionner un lieu';
-
-  @override
-  String get priceSummary => 'Résumé des prix';
-
-  @override
-  String get baseRatePerDay => 'Tarif de base par jour';
-
-  @override
-  String get numberOfDays => 'Nombre de jours';
-
-  @override
-  String get subtotal => 'Sous-total';
-
-  @override
-  String get taxesAndFees => 'Taxes et frais (12%)';
-
-  @override
-  String get totalPrice => 'PRIX TOTAL :';
-
-  @override
-  String get willCalculateAutomatically => 'Sera calculé automatiquement';
-
-  @override
-  String get confirm => 'Confirmer';
-
-  @override
-  String get selectPickupLocation => 'Sélectionner le lieu de prise en charge';
-
-  @override
-  String get selectReturnLocation => 'Sélectionner le lieu de retour';
-
-  @override
-  String get rentalConfirmedSuccessfully => 'Location confirmée avec succès !';
-
-  @override
-  String get datePlaceholder => 'mm/jj/aaaa';
+  String get signUp => 'S\'inscrire';
 
   @override
   String get logIn => 'Se connecter';
@@ -113,104 +27,129 @@ class AppLocalizationsFr extends AppLocalizations {
   String get password => 'Mot de passe';
 
   @override
-  String get signingIn => 'Connexion…';
-
-  @override
-  String get signIn => 'Se connecter';
-
-  @override
-  String get createAnAccount => 'Créer un compte';
-
-  @override
-  String get invalidEmailOrPassword => 'E-mail ou mot de passe invalide';
+  String get confirmPassword => 'Confirmer le mot de passe';
 
   @override
   String get createAccount => 'Créer un compte';
 
   @override
-  String get fullName => 'Nom complet';
+  String get signIn => 'Se connecter';
 
   @override
-  String get confirmPassword => 'Confirmer le mot de passe';
+  String get myRentals => 'Mes locations';
 
   @override
-  String get creating => 'Création…';
+  String get myFavorites => 'Mes favoris';
 
   @override
-  String get welcome => 'Bienvenue !';
-
-  @override
-  String get logOut => 'Se déconnecter';
-
-  @override
-  String get maxSpeed => 'Vitesse maximale';
-
-  @override
-  String get seatingCapacity => 'Capacité d\'accueil';
-
-  @override
-  String get fuel => 'Carburant';
-
-  @override
-  String get airConditioned => 'Climatisé';
-
-  @override
-  String get yes => 'Oui';
-
-  @override
-  String get rentalProvider => 'fournisseur de location';
-
-  @override
-  String get views => '12K vues';
-
-  @override
-  String get description => 'Description';
-
-  @override
-  String get carDescription =>
-      'Une berline moderne et confortable équipée de la climatisation et d\'une transmission automatique fluide. Parfait pour les trajets en ville ou les longs voyages à travers l\'Algérie. Des performances fiables et une excellente efficacité énergétique en font un choix idéal pour les locations quotidiennes.';
-
-  @override
-  String get taxesAndFeesIncluded => 'Taxes et frais inclus';
+  String get carDetails => 'Détails de la voiture';
 
   @override
   String get continueButton => 'Continuer';
 
   @override
-  String get navigateToBookingFlow => 'Naviguer vers l\'écran de réservation';
+  String get searchAnywhere => 'rechercher n\'importe où';
 
   @override
-  String get noRentalsYet => 'Aucune location pour le moment';
+  String get noRentalsYet => 'Pas encore de locations';
 
   @override
-  String get view => 'Voir';
+  String get noFavoritesYet => 'Pas encore de favoris';
 
   @override
-  String get modify => 'Modifier';
+  String get view => 'View';
 
   @override
-  String get modifyRentalComingSoon =>
-      'Fonction de modification de location bientôt disponible';
+  String get modify => 'Modify';
 
   @override
-  String get deleteRental => 'Supprimer la location ?';
+  String get delete => 'Delete';
 
   @override
-  String get deleteRentalConfirmation =>
-      'Êtes-vous sûr de vouloir supprimer cette location ? Cette action ne peut pas être annulée.';
+  String get favouritesRefreshed => 'Favourites refreshed';
 
   @override
-  String get cancel => 'Annuler';
+  String get undo => 'Undo';
 
   @override
-  String get delete => 'Supprimer';
+  String get findYourDrive => 'Find your Drive';
 
   @override
-  String get rentalDeletedSuccessfully => 'Location supprimée avec succès';
+  String get selectPickupLocation => 'Select pickup location';
 
   @override
-  String get findYourDrive => 'Trouvez votre conduite';
+  String get selectReturnLocation => 'Select return location';
 
   @override
-  String get signUp => 'S\'inscrire';
+  String get rentalConfirmedSuccessfully => 'Rental confirmed successfully';
+
+  @override
+  String get rentalDetails => 'Rental Details';
+
+  @override
+  String get pickupDate => 'Pickup Date';
+
+  @override
+  String get returnDate => 'Return Date';
+
+  @override
+  String get durationPriceUpdateInfo =>
+      'Price will be updated based on duration';
+
+  @override
+  String get pickupLocation => 'Pickup Location';
+
+  @override
+  String get returnLocation => 'Return Location';
+
+  @override
+  String get priceSummary => 'Price Summary';
+
+  @override
+  String get baseRatePerDay => 'Base rate per day';
+
+  @override
+  String get numberOfDays => 'Number of days';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get taxesAndFees => 'Taxes and fees';
+
+  @override
+  String get totalPrice => 'Total Price';
+
+  @override
+  String get willCalculateAutomatically => 'Will calculate automatically';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get datePlaceholder => 'Select date';
+
+  @override
+  String get selectLocation => 'Select location';
+
+  @override
+  String removedFromFavourites(Object carTitle) {
+    return 'Removed $carTitle from favourites';
+  }
+
+  @override
+  String priceForDays(Object days, Object price) {
+    return 'Price for $days days: $price';
+  }
+
+  @override
+  String durationDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
 }

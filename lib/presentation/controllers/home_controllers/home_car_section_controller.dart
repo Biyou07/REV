@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../Bloc/home_data_cubit.dart';
-import '../../../../core/constants/constants.dart';
 import 'home_car_card_controller.dart';
 
 class HomeCarSectionController {

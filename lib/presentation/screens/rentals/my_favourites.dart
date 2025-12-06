@@ -35,11 +35,10 @@ class MyFavouritesScreen extends StatefulWidget {
 class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
   final ScrollController _scrollController = ScrollController();
   final List<FavouriteCar> _favourites = [];
-  bool _isLoadingMore = false;
+  final List<Map<String, dynamic>> _carDatabase = []; // Stores all available data
+  
   // ignore: unused_field
   bool _isRefreshing = false;
-
-  final List<Map<String, dynamic>> _carDatabase = [];
 
   @override
   void initState() {
@@ -55,63 +54,83 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
   }
 
   Future<void> _loadInitialData() async {
-    final String raw = await rootBundle
-        .loadString('lib/data/datasources/local/data_sample.json');
-    final List<dynamic> list = json.decode(raw) as List<dynamic>;
-    _carDatabase.clear();
-    _carDatabase.addAll(list.cast<Map<String, dynamic>>());
-    for (int i = 0; i < 10 && i < _carDatabase.length; i++) {
-      final carData = _carDatabase[i];
-      _favourites.add(
-        FavouriteCar(
-          id: '${DateTime.now().millisecondsSinceEpoch}_$i',
-          title:
-              '${carData['car_make']} ${carData['car_model']} ${carData['car_year']}',
-          imageAsset: carData['image_url'],
-          price: (carData['pricing'][0]['price'] as num).toDouble() * 1000,
-          days: carData['pricing'][0]['days'] as int,
-          rating: (carData['reviews'] as num).toDouble(),
-        ),
-      );
+    try {
+      final String raw = await rootBundle
+          .loadString('lib/data/datasources/local/data_sample.json');
+      final List<dynamic> list = json.decode(raw) as List<dynamic>;
+      
+      _carDatabase.clear();
+      _carDatabase.addAll(list.cast<Map<String, dynamic>>());
+
+      // Load the first batch (e.g., 10 items)
+      _addItemsToView(0, 10);
+      
+      if (mounted) setState(() {});
+    } catch (e) {
+      debugPrint("Error loading JSON data: $e");
     }
-    setState(() {});
   }
 
   void _onScroll() {
+    // Trigger loading when user is 500 pixels from the bottom
     if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 200 &&
-        !_isLoadingMore) {
+        _scrollController.position.maxScrollExtent - 500) {
       _loadMoreData();
     }
   }
 
-  Future<void> _loadMoreData() async {
-    if (_isLoadingMore) return;
+  void _loadMoreData() {
+    // If we are already displaying all available data, do nothing
+    if (_favourites.length >= _carDatabase.length) return;
 
-    setState(() {
-      _isLoadingMore = true;
-    });
+    // Load the next batch immediately (no delay, no loading bar)
+    // We try to add the next 5 items
+    int currentLength = _favourites.length;
+    int itemsToAdd = 5;
+    
+    // Ensure we don't exceed database size
+    if (currentLength + itemsToAdd > _carDatabase.length) {
+      itemsToAdd = _carDatabase.length - currentLength;
+    }
 
-    await Future.delayed(const Duration(milliseconds: 1500));
-
-    if (mounted) {
+    if (itemsToAdd > 0) {
       setState(() {
-        final startIndex = _favourites.length;
-        for (int i = 0; i < 5; i++) {
-          final carData = _carDatabase[(startIndex + i) % _carDatabase.length];
-          _favourites.add(
-            FavouriteCar(
-              id: '${DateTime.now().millisecondsSinceEpoch}_${startIndex + i}',
-              title: carData['title'],
-              imageAsset: carData['imageAsset'],
-              price: carData['price'],
-              days: carData['days'],
-              rating: carData['rating'],
-            ),
-          );
-        }
-        _isLoadingMore = false;
+        _addItemsToView(currentLength, itemsToAdd);
       });
+    }
+  }
+
+  void _addItemsToView(int startIndex, int count) {
+    for (int i = 0; i < count; i++) {
+      int dbIndex = startIndex + i;
+      if (dbIndex >= _carDatabase.length) break;
+
+      final carData = _carDatabase[dbIndex];
+      
+      // Safety check for keys to prevent crashes if JSON format varies
+      final price = carData['pricing'] is List && carData['pricing'].isNotEmpty
+          ? (carData['pricing'][0]['price'] as num).toDouble() * 1000
+          : (carData['price'] as num?)?.toDouble() ?? 0.0;
+          
+      final days = carData['pricing'] is List && carData['pricing'].isNotEmpty
+          ? carData['pricing'][0]['days'] as int
+          : (carData['days'] as int?) ?? 1;
+
+      final rating = carData['reviews'] != null 
+          ? (carData['reviews'] as num).toDouble()
+          : (carData['rating'] as num?)?.toDouble() ?? 0.0;
+
+      _favourites.add(
+        FavouriteCar(
+          // Create a unique ID or use ID from JSON if available
+          id: carData['id']?.toString() ?? '${DateTime.now().millisecondsSinceEpoch}_$dbIndex',
+          title: carData['title'] ?? '${carData['car_make']} ${carData['car_model']} ${carData['car_year']}',
+          imageAsset: carData['image_url'] ?? carData['imageAsset'] ?? '', 
+          price: price,
+          days: days,
+          rating: rating,
+        ),
+      );
     }
   }
 
@@ -120,12 +139,14 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
       _isRefreshing = true;
     });
 
-    await Future.delayed(const Duration(milliseconds: 1200));
+    // Keep a small delay only for the "pull to refresh" feel, or remove if preferred
+    await Future.delayed(const Duration(milliseconds: 1000));
 
     if (mounted) {
       setState(() {
         _favourites.clear();
-        _loadInitialData();
+        // Reload fresh from the beginning
+        _addItemsToView(0, 10);
         _isRefreshing = false;
       });
 
@@ -164,6 +185,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
         ),
       );
 
+      // Remove from list after delay
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted && !car.isFavourite) {
           setState(() {
@@ -180,14 +202,15 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     final theme = Theme.of(context);
+    
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon:
-              Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface, size: 20 * scale),
+          icon: Icon(Icons.arrow_back_ios,
+              color: theme.colorScheme.onSurface, size: 20 * scale),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -212,13 +235,15 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
                     Icon(
                       Icons.favorite_border,
                       size: 80 * scale,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.24),
                     ),
                     SizedBox(height: 16 * scale),
                     Text(
-                      l10n.noFavouritesYet,
+                      l10n.noFavoritesYet, // CORRECTED TYPO HERE
                       style: TextStyle(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         fontSize: 18 * scale,
                       ),
                     ),
@@ -228,28 +253,8 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
             : ListView.builder(
                 controller: _scrollController,
                 padding: EdgeInsets.all(20 * scale),
-                itemCount: _favourites.length + 1,
+                itemCount: _favourites.length,
                 itemBuilder: (context, index) {
-                  if (index == _favourites.length) {
-                    return _isLoadingMore
-                        ? Container(
-                            padding: EdgeInsets.symmetric(vertical: 20 * scale),
-                            child: const Center(
-                              child: SizedBox(
-                                height: 32,
-                                width: 32,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Color(0xFF7A3BE6),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
-                        : SizedBox(height: 20 * scale);
-                  }
-
                   final car = _favourites[index];
                   return _FavouriteCarCard(
                     car: car,
@@ -259,52 +264,7 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
                 },
               ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF121216),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _BottomNavIcon(
-                  icon: Icons.search,
-                  label: 'search',
-                  isActive: false,
-                  onTap: () {},
-                ),
-                _BottomNavIcon(
-                  icon: Icons.home_outlined,
-                  label: 'home',
-                  isActive: false,
-                  onTap: () {},
-                ),
-                _BottomNavIcon(
-                  icon: Icons.directions_car,
-                  label: 'My rentals',
-                  isActive: false,
-                  onTap: () {},
-                ),
-                _BottomNavIcon(
-                  icon: Icons.person_outline,
-                  label: 'profile',
-                  isActive: false,
-                  onTap: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
     );
   }
 }
@@ -370,7 +330,8 @@ class _FavouriteCarCard extends StatelessWidget {
                         child: Center(
                           child: Icon(
                             Icons.directions_car,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.24),
                             size: 64 * scale,
                           ),
                         ),
@@ -425,7 +386,9 @@ class _FavouriteCarCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.priceForDays(NumberFormat('#,###').format(car.price), car.days),
+                          l10n.priceForDays(
+                              NumberFormat('#,###').format(car.price),
+                              car.days),
                           style: TextStyle(
                             color: theme.colorScheme.onSurface,
                             fontSize: 14 * scale,
@@ -465,5 +428,3 @@ class _FavouriteCarCard extends StatelessWidget {
     );
   }
 }
-
-// bottom nav handled by AppBottomNavBar

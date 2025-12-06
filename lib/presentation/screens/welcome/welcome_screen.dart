@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/constants.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 
+const double spacing = 16.0; // Define spacing as a constant
+const double buttonHeight = 48.0; // Define button height as a constant
+
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.onSignUp, this.onLogin});
 
@@ -56,7 +59,7 @@ class WelcomeScreen extends StatelessWidget {
                           l10n.findYourDrive,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: titleSize,
+                            fontSize: 32, // Replace with your desired font size
                             color: AppColors.pureWhite,
                             fontWeight: FontWeight.w700,
                           ),

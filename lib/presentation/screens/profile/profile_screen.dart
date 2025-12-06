@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../Bloc/profile_cubit.dart';
-import '../../../../Bloc/profile_state.dart';
-import '../../../../Bloc/theme_cubit.dart';
-import '../../../../Bloc/theme_state.dart';
-import '../../../../Bloc/rental_cubit.dart';
-import '../../../../Bloc/rental_state.dart';
-import '../../../../Bloc/locale_cubit.dart';
-import '../../../../Bloc/locale_state.dart';
-import '../../../../domain/entities/rental.dart';
+import 'package:rev/Bloc/profile_cubit.dart';
+import 'package:rev/Bloc/profile_state.dart';
+import 'package:rev/Bloc/theme_cubit.dart';
+import 'package:rev/Bloc/theme_state.dart';
+import 'package:rev/Bloc/rental_cubit.dart';
+import 'package:rev/Bloc/rental_state.dart';
+import 'package:rev/Bloc/locale_cubit.dart';
+import 'package:rev/Bloc/locale_state.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/custom_button.dart';
-import '../../widgets/custom_text_field.dart';
 import '../../../../main.dart';
 import 'widgets/user_info_section.dart';
 import 'widgets/statistics_section.dart';
@@ -25,7 +23,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -43,104 +41,100 @@ class ProfileScreen extends StatelessWidget {
       ),
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, profileState) {
-          return BlocBuilder<RentalCubit, RentalState>(
-            builder: (context, rentalState) {
-              return BlocBuilder<ThemeCubit, ThemeState>(
-                builder: (context, themeState) {
-                  return BlocBuilder<LocaleCubit, LocaleState>(
-                    builder: (context, localeState) {
-                      if (profileState.isLoading && profileState.user == null) {
-                        return Center(
-                          child: CircularProgressIndicator(
-                            color: theme.colorScheme.primary,
-                          ),
-                        );
-                      }
+          final user = profileState.user;
 
-                      final user = profileState.user;
-                      if (user == null) {
-                        return Center(
-                          child: Text(
-                            'No user data available',
-                            style: TextStyle(color: theme.colorScheme.onSurface),
-                          ),
-                        );
-                      }
+          if (profileState.isLoading && user == null) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.primary,
+              ),
+            );
+          }
 
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const SizedBox(height: 8),
-                            // User Info Section with improved design
-                            UserInfoSection(
-                              user: user,
-                              isEditing: profileState.isEditing,
-                              onEdit: () =>
-                                  context.read<ProfileCubit>().startEditing(),
-                              onSave: (name) =>
-                                  context.read<ProfileCubit>().updateName(name),
-                              onCancel: () =>
-                                  context.read<ProfileCubit>().cancelEditing(),
-                            ),
-                            const SizedBox(height: 20),
+          if (user == null) {
+            return Center(
+              child: Text(
+                'No user data available',
+                style: TextStyle(color: theme.colorScheme.onSurface),
+              ),
+            );
+          }
 
-                            // Statistics Section
-                            StatisticsSection(rentals: rentalState.rentals),
-                            const SizedBox(height: 20),
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
 
-                            // Settings Sections
-                            ChangePasswordSection(
-                              isChangingPassword:
-                                  profileState.isChangingPassword,
-                              onStartChange: () =>
-                                  context
-                                      .read<ProfileCubit>()
-                                      .startChangingPassword(),
-                              onCancel: () =>
-                                  context
-                                      .read<ProfileCubit>()
-                                      .cancelChangingPassword(),
-                            ),
-                            const SizedBox(height: 16),
+                // --- User Info ---
+                UserInfoSection(
+                  user: user,
+                  isEditing: profileState.isEditing,
+                  onEdit: () => context.read<ProfileCubit>().startEditing(),
+                  onSave: (name) => context.read<ProfileCubit>().updateName(name),
+                  onCancel: () => context.read<ProfileCubit>().cancelEditing(),
+                ),
+                const SizedBox(height: 20),
 
-                            // Theme Section
-                            ThemeSection(
-                              currentTheme: themeState.themeMode,
-                              onThemeChanged: (mode) =>
-                                  context.read<ThemeCubit>().setThemeMode(mode),
-                            ),
-                            const SizedBox(height: 16),
+                // --- Statistics ---
+                BlocBuilder<RentalCubit, RentalState>(
+                  builder: (context, rentalState) {
+                    return StatisticsSection(rentals: rentalState.rentals);
+                  },
+                ),
+                const SizedBox(height: 20),
 
-                            // Language Section
-                            LanguageSection(
-                              currentLocale: localeState.locale,
-                              onLanguageChanged: (locale) =>
-                                  context
-                                      .read<LocaleCubit>()
-                                      .setLocale(locale),
-                            ),
-                            const SizedBox(height: 24),
+                // --- Change Password ---
+                ChangePasswordSection(
+                  isChangingPassword: profileState.isChangingPassword,
+                  onStartChange: () =>
+                      context.read<ProfileCubit>().startChangingPassword(),
+                  onCancel: () =>
+                      context.read<ProfileCubit>().cancelChangingPassword(),
+                ),
+                const SizedBox(height: 16),
 
-                            // Logout Button
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 32),
-                              child: CustomButton(
-                                label: 'Log Out',
-                                onPressed: () => _showLogoutDialog(context),
-                                backgroundColor: theme.colorScheme.error,
-                                foregroundColor: theme.colorScheme.onError,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              );
-            },
+                // --- Theme Settings ---
+                // This BlocBuilder listens to ThemeCubit changes
+                BlocBuilder<ThemeCubit, ThemeState>(
+                  builder: (context, themeState) {
+                    return ThemeSection(
+                      currentTheme: themeState.themeMode,
+                      onThemeChanged: (mode) {
+                        // This triggers the state change in the Cubit
+                        context.read<ThemeCubit>().setThemeMode(mode);
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // --- Language Settings ---
+                BlocBuilder<LocaleCubit, LocaleState>(
+                  builder: (context, localeState) {
+                    return LanguageSection(
+                      currentLocale: localeState.locale,
+                      onLanguageChanged: (locale) {
+                        context.read<LocaleCubit>().setLocale(locale);
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // --- Logout Button ---
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 32),
+                  child: CustomButton(
+                    label: 'Log Out',
+                    onPressed: () => _showLogoutDialog(context),
+                    backgroundColor: theme.colorScheme.error,
+                    foregroundColor: theme.colorScheme.onError,
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

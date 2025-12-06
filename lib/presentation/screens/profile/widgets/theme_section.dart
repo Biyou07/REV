@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../../Bloc/theme_cubit.dart';
-import '../../../../../Bloc/theme_state.dart';
+import 'package:rev/Bloc/theme_state.dart'; // Adjust path if needed
 
 class ThemeSection extends StatelessWidget {
   final AppThemeMode currentTheme;
   final Function(AppThemeMode) onThemeChanged;
 
   const ThemeSection({
+    super.key,
     required this.currentTheme,
     required this.onThemeChanged,
   });
@@ -96,6 +96,7 @@ class ThemeOption extends StatelessWidget {
   final VoidCallback onTap;
 
   const ThemeOption({
+    super.key,
     required this.label,
     required this.icon,
     required this.description,
@@ -109,71 +110,78 @@ class ThemeOption extends StatelessWidget {
     final primaryColor = theme.colorScheme.primary;
     final onSurface = theme.colorScheme.onSurface;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
+    return Container(
+      decoration: BoxDecoration(
+        // We apply the color here, but put Material/InkWell ON TOP
+        // so the ripple is visible.
+        color: isSelected
+            ? primaryColor.withValues(alpha: 0.2)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
           color: isSelected
-              ? primaryColor.withValues(alpha: 0.2)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? primaryColor
-                : onSurface.withValues(alpha: 0.1),
-            width: isSelected ? 2 : 1,
-          ),
+              ? primaryColor
+              : onSurface.withValues(alpha: 0.1),
+          width: isSelected ? 2 : 1,
         ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? primaryColor.withValues(alpha: 0.3)
-                    : onSurface.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                icon,
-                color: isSelected ? primaryColor : onSurface,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: isSelected ? onSurface : onSurface,
-                      fontSize: 16,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.normal,
-                    ),
+      ),
+      child: Material(
+        color: Colors.transparent, // Important: keep transparent to see Container color
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? primaryColor.withValues(alpha: 0.3)
+                        : onSurface.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    description,
-                    style: TextStyle(
-                      color: onSurface.withValues(alpha: 0.7),
-                      fontSize: 12,
-                    ),
+                  child: Icon(
+                    icon,
+                    color: isSelected ? primaryColor : onSurface,
+                    size: 24,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: onSurface,
+                          fontSize: 16,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: TextStyle(
+                          color: onSurface.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isSelected)
+                  Icon(
+                    Icons.check_circle,
+                    color: primaryColor,
+                    size: 24,
+                  ),
+              ],
             ),
-            if (isSelected)
-              Icon(
-                Icons.check_circle,
-                color: primaryColor,
-                size: 24,
-              ),
-          ],
+          ),
         ),
       ),
     );
