@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'presentation/screens/rentals/my_rentals_screen.dart';
 import 'presentation/screens/rentals/my_favourites.dart';
@@ -18,16 +18,25 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => ThemeCubit()),
         BlocProvider(create: (_) => LocaleCubit()),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'REV - Car Rentals',
-        theme: ThemeData(
-          primaryColor: const Color(0xFF7A3BE6),
-          scaffoldBackgroundColor: const Color(0xFF0B0B0D),
-          useMaterial3: true,
-          textTheme: GoogleFonts.montserratTextTheme(),
-        ),
-        home: const MyFavouritesScreen(),
+      child: BlocBuilder<ThemeCubit, ThemeState>(
+        builder: (context, themeState) {
+          return BlocBuilder<LocaleCubit, LocaleState>(
+            builder: (context, localeState) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                title: 'REV - Car Rentals',
+                theme: themeState.lightTheme,
+                darkTheme: themeState.darkTheme,
+                themeMode: themeState.materialThemeMode,
+                locale: localeState.locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                initialRoute: AppRoutes.splash,
+                onGenerateRoute: AppRoutes.generateRoute,
+              );
+            },
+          );
+        },
       ),
     );
   }
