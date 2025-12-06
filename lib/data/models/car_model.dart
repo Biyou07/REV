@@ -52,10 +52,99 @@ class CarPreview {
       year: row['year'] as int,
       category: row['category'] as String,
       mainImage: row['main_image'] as String?,
-      price: parsedPrice,        // ✔ parsed from JSON
-      numOfDays: parsedDays,     // ✔ parsed from JSON
+      price: parsedPrice,
+      numOfDays: parsedDays,
       avgRating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
       numReviews: row['reviews_count'] as int,
+    );
+  }
+}
+
+/// Car Details Model - full details from the database
+class CarDetails {
+  final int id;
+  final int agencyId;
+  final String mainImage;
+  final String agencyName;
+  final String category;
+  final String? type;
+  final String brand;
+  final String model;
+  final int? year;
+  final String? transmission;
+  final String? fuelType;
+  final int? seats;
+  final int? doors;
+  final String? color;
+
+  /// Parsed pricing fields
+  final int numOfDays;
+  final double price;
+
+  final String? description;
+  final double averageRating;
+  final int reviewsCount;
+
+  CarDetails({
+    required this.id,
+    required this.agencyId,
+    required this.mainImage,
+    required this.agencyName,
+    required this.category,
+    this.type,
+    required this.brand,
+    required this.model,
+    this.year,
+    this.transmission,
+    this.fuelType,
+    this.seats,
+    this.doors,
+    this.color,
+    required this.numOfDays,
+    required this.price,
+    this.description,
+    required this.averageRating,
+    required this.reviewsCount,
+  });
+
+  /// Factory constructor to create from a database row
+  factory CarDetails.fromMap(Map<String, dynamic> row) {
+    int numOfDays = 1;
+    double price = 0.0;
+
+    // Parse pricing JSON from database field
+    final pricingJson = row['pricing_json'] as String?;
+    if (pricingJson != null) {
+      try {
+        final pricingData = jsonDecode(pricingJson) as Map<String, dynamic>;
+        numOfDays = (pricingData['numOfDays'] as num?)?.toInt() ?? 1;
+        price = (pricingData['price'] as num?)?.toDouble() ?? 0.0;
+      } catch (_) {
+        numOfDays = 1;
+        price = 0.0;
+      }
+    }
+
+    return CarDetails(
+      id: row['id'] as int,
+      agencyId: row['agency_id'] as int,
+      mainImage: row['main_image'] as String? ?? '',
+      agencyName: row['agency_name'] as String? ?? 'Unknown Agency',
+      category: row['category'] as String,
+      type: row['type'] as String?,
+      brand: row['brand'] as String,
+      model: row['model'] as String,
+      year: row['year'] as int?,
+      transmission: row['transmission'] as String?,
+      fuelType: row['fuel_type'] as String?,
+      seats: row['seats'] as int?,
+      doors: row['doors'] as int?,
+      color: row['color'] as String?,
+      numOfDays: numOfDays,
+      price: price,
+      description: row['description'] as String?,
+      averageRating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
+      reviewsCount: row['reviews_count'] as int? ?? 0,
     );
   }
 }

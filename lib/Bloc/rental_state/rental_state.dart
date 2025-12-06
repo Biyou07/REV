@@ -2,7 +2,7 @@ import '../../domain/entities/rental.dart';
 
 class RentalState {
   final List<Rental> rentals;
-  final Set<String> favorites;
+  final Set<int> favorites;
   final List<Rental> favoriteRentals;
 
   const RentalState({
@@ -13,7 +13,7 @@ class RentalState {
 
   RentalState copyWith({
     List<Rental>? rentals,
-    Set<String>? favorites,
+    Set<int>? favorites,
     List<Rental>? favoriteRentals,
   }) {
     return RentalState(
@@ -23,9 +23,9 @@ class RentalState {
     );
   }
 
-  bool isFavorite(String rentalId) => favorites.contains(rentalId);
+  bool isFavorite(int rentalId) => favorites.contains(rentalId);
 
-  Rental? getRentalById(String id) {
+  Rental? getRentalById(int id) {
     try {
       return rentals.firstWhere((rental) => rental.id == id);
     } catch (e) {
@@ -49,4 +49,3 @@ class RentalState {
       favorites.hashCode ^
       favoriteRentals.length.hashCode;
 }
-

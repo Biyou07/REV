@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../../../../domain/entities/rental.dart';
 
 class ProviderInfoCard extends StatelessWidget {
-  final Rental rental;
+  final String agencyName;
+  final double rating;
+  final int? reviewsCount;
 
-  const ProviderInfoCard({super.key, required this.rental});
+  const ProviderInfoCard({
+    super.key,
+    required this.agencyName,
+    required this.rating,
+    this.reviewsCount,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +30,7 @@ class ProviderInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  rental.provider,
+                  agencyName,
                   style: TextStyle(
                     color: theme.colorScheme.onSurface,
                     fontSize: 16,
@@ -33,7 +39,7 @@ class ProviderInfoCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'rental provider',
+                  'Rental Provider',
                   style: TextStyle(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     fontSize: 14,
@@ -48,7 +54,7 @@ class ProviderInfoCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    '${rental.rating} / 5.0',
+                    '${rating.toStringAsFixed(1)} / 5.0',
                     style: TextStyle(
                       color: theme.colorScheme.onSurface,
                       fontSize: 14,
@@ -62,13 +68,14 @@ class ProviderInfoCard extends StatelessWidget {
                   ),
                 ],
               ),
-              Text(
-                '12K views',
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontSize: 12,
+              if (reviewsCount != null)
+                Text(
+                  '$reviewsCount reviews',
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    fontSize: 12,
+                  ),
                 ),
-              ),
             ],
           ),
         ],

@@ -1,56 +1,88 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../domain/entities/rental.dart';
+import '../../data/repos/car_repository.dart';
+import '../../data/models/car_model.dart';
 import '../rental_state/rental_cubit.dart';
 import 'car_details_state.dart';
 
 class CarDetailsCubit extends Cubit<CarDetailsState> {
+  final CarRepository carRepository;
   final RentalCubit rentalCubit;
 
   CarDetailsCubit({
-    required Rental rental,
+    required this.carRepository,
     required this.rentalCubit,
-  }) : super(CarDetailsState(
-          rental: rental,
-          currentImageIndex: 0,
-          isFavorite: rentalCubit.isFavorite(rental.id),
-        ));
+  }) : super(const CarDetailsState());
 
-  // Business logic methods
+  /// Load car details from database by ID
+  Future<void> loadCarDetails(int carId) async {
+    emit(state.copyWith(isLoading: true, error: null));
+    
+    try {
+      final carDetails = await carRepository.getCarDetailsById(carId);
+      
+      if (carDetails == null) {
+        emit(state.copyWith(
+          isLoading: false,
+          error: 'Car not found',
+        ));
+        return;
+      }
+
+      emit(state.copyWith(
+        carDetails: carDetails,
+        isLoading: false,
+        isFavorite: rentalCubit.isFavorite(carId),
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        error: 'Failed to load car details: $e',
+      ));
+    }
+  }
+
+  /// Toggle favorite status for this car
   void toggleFavorite() {
-    rentalCubit.toggleFavorite(state.rental.id, rental: state.rental);
+    if (state.carDetails == null) return;
+    
+    final carId = state.carDetails!.id;
+    rentalCubit.toggleFavorite(carId);
+    
     emit(state.copyWith(
-      isFavorite: rentalCubit.isFavorite(state.rental.id),
+      isFavorite: rentalCubit.isFavorite(carId),
     ));
   }
 
+  /// Change the currently displayed image index
   void changeImage(int index) {
     emit(state.copyWith(currentImageIndex: index));
   }
 
-  double calculateDailyRate() {
-    final baseRatePerDay = state.rental.price / 1.12;
-    final defaultDays =
-        state.rental.endDate.difference(state.rental.startDate).inDays;
-    return defaultDays > 0
-        ? baseRatePerDay / defaultDays
-        : state.rental.price / 3;
-  }
-
+  /// Get car specifications as a map
   Map<String, String> getCarSpecs() {
+    final car = state.carDetails;
+    if (car == null) return {};
+    
     return {
-      'maxSpeed': '230 km/h',
-      'seats': '5 seats',
-      'airConditioned': 'yes',
-      'fuelType': 'Gasoline',
+      'Transmission': car.transmission ?? 'N/A',
+      'Fuel Type': car.fuelType ?? 'N/A',
+      'Seats': car.seats != null ? '${car.seats} seats' : 'N/A',
+      'Doors': car.doors != null ? '${car.doors} doors' : 'N/A',
+      'Color': car.color ?? 'N/A',
     };
   }
 
-  String getDescription() {
-    return 'A modern and comfortable sedan equipped with air conditioning and a smooth automatic transmission. Perfect for city drives or long trips across Algeria. Reliable performance and excellent fuel efficiency make it ideal for daily rentals.';
+  /// Calculate daily rate from total price and number of days
+  double calculateDailyRate() {
+    final car = state.carDetails;
+    if (car == null || car.numOfDays == 0) return 0.0;
+    return car.price / car.numOfDays;
   }
 
+  /// Get formatted price string
   String getFormattedPrice() {
-    return '${state.rental.price.toStringAsFixed(2)} DA';
+    final car = state.carDetails;
+    if (car == null) return '0.00 DA';
+    return '${car.price.toStringAsFixed(2)} DA';
   }
 }
-

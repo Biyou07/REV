@@ -1,0 +1,96 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../data/repos/favorites_repository.dart';
+import 'favorites_state.dart';
+
+class FavoritesCubit extends Cubit<FavoritesState> {
+  final FavoritesRepository favoritesRepository;
+  final int userId;
+
+  FavoritesCubit({
+    required this.favoritesRepository,
+    required this.userId,
+  }) : super(const FavoritesState());
+
+  /// Load all favorites for the current user
+  Future<void> loadFavorites() async {
+    emit(state.copyWith(isLoading: true, error: null));
+    
+    try {
+      final favorites = await favoritesRepository.getFavorites(userId);
+      final favoriteIds = favorites.map((car) => car.id).toSet();
+      
+      emit(state.copyWith(
+        favorites: favorites,
+        favoriteCarIds: favoriteIds,
+        isLoading: false,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        error: 'Failed to load favorites: $e',
+      ));
+    }
+  }
+
+  /// Toggle favorite status for a car
+  Future<void> toggleFavorite(int carId) async {
+    final isFavorite = state.favoriteCarIds.contains(carId);
+    
+    try {
+      if (isFavorite) {
+        await favoritesRepository.removeFavorite(userId, carId);
+      } else {
+        await favoritesRepository.addFavorite(userId, carId);
+      }
+      
+      // Reload favorites to update UI
+      await loadFavorites();
+    } catch (e) {
+      emit(state.copyWith(
+        error: 'Failed to ${isFavorite ? 'remove' : 'add'} favorite: $e',
+      ));
+    }
+  }
+
+  /// Check if a car is in favorites (O(1) lookup)
+  bool isFavorite(int carId) {
+    return state.favoriteCarIds.contains(carId);
+  }
+
+  /// Add a car to favorites
+  Future<void> addFavorite(int carId) async {
+    if (state.favoriteCarIds.contains(carId)) return;
+    
+    try {
+      await favoritesRepository.addFavorite(userId, carId);
+      await loadFavorites();
+    } catch (e) {
+      emit(state.copyWith(error: 'Failed to add favorite: $e'));
+    }
+  }
+
+  /// Remove a car from favorites
+  Future<void> removeFavorite(int carId) async {
+    if (!state.favoriteCarIds.contains(carId)) return;
+    
+    try {
+      await favoritesRepository.removeFavorite(userId, carId);
+      await loadFavorites();
+    } catch (e) {
+      emit(state.copyWith(error: 'Failed to remove favorite: $e'));
+    }
+  }
+
+  /// Clear all favorites
+  Future<void> clearAllFavorites() async {
+    try {
+      await favoritesRepository.clearFavorites(userId);
+      await loadFavorites();
+    } catch (e) {
+      emit(state.copyWith(error: 'Failed to clear favorites: $e'));
+    }
+  }
+
+  /// Get count of favorites
+  int get favoritesCount => state.favorites.length;
+}

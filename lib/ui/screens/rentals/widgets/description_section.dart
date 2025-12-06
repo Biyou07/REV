@@ -10,7 +10,8 @@ class DescriptionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
-        final cubit = context.read<CarDetailsCubit>();
+        final description = state.carDetails?.description ?? 'No description available';
+        
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -24,7 +25,7 @@ class DescriptionSection extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              cubit.getDescription(),
+              description,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 14,

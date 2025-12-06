@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
+import '../../../../data/services/session_service.dart';
 
 
 class CheckoutScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class CheckoutScreen extends StatefulWidget {
   final String heroTag;
   final String provider;
   final double rating;
+  final int carId; // Car ID for rental creation
 
   const CheckoutScreen({
     super.key,
@@ -22,6 +24,7 @@ class CheckoutScreen extends StatefulWidget {
     this.heroTag = 'car',
     this.provider = 'Provider',
     this.rating = 0.0,
+    required this.carId,
   });
 
   @override
@@ -228,7 +231,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     await Future.delayed(const Duration(milliseconds: 800));
 
     final rental = Rental(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: DateTime.now().millisecondsSinceEpoch,
+      userId: SessionService.getCurrentUserId()!,
+      carId: widget.carId,
       title: widget.carTitle ?? '',
       status: RentalStatus.active,
       imageAsset: widget.imageAsset ?? '',

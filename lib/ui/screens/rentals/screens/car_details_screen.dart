@@ -1,93 +1,253 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../../domain/entities/rental.dart';
+import 'package:intl/intl.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
+import '../../../../Bloc/rental_state/rental_state.dart';
+import '../../../../Bloc/favorites_state/favorites_cubit.dart';
+import '../../../../Bloc/favorites_state/favorites_state.dart';
+import '../../../../data/repos/car_repository.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import 'checkout.dart';
-import '../widgets/car_image_hero.dart.dart';
 import '../widgets/car_specs_grid.dart';
 import '../widgets/provider_info_card.dart';
 import '../widgets/description_section.dart';
 import '../widgets/price_section.dart';
 
 class CarDetailsScreen extends StatelessWidget {
-  final Rental rental;
+  final int carId;
   final String heroTag;
 
   const CarDetailsScreen({
     super.key,
-    required this.rental,
-    this.heroTag = 'rental',
+    required this.carId,
+    this.heroTag = 'car',
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => CarDetailsCubit(
-        rental: rental,
+        carRepository: CarRepository(),
         rentalCubit: context.read<RentalCubit>(),
-      ),
-      child: Builder(
-        builder: (context) {
+      )..loadCarDetails(carId),
+      child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
+        builder: (context, state) {
           final theme = Theme.of(context);
-          return Scaffold(
-            backgroundColor: theme.scaffoldBackgroundColor,
-        body: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: CarImageHero(
-                rental: rental,
-                heroTag: heroTag,
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Container(
-                width: double.infinity,
-                color: theme.colorScheme.primary,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  rental.title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: theme.colorScheme.onPrimary,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+
+          // Loading State
+          if (state.isLoading) {
+            return Scaffold(
+              backgroundColor: theme.scaffoldBackgroundColor,
+              appBar: AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+                  onPressed: () => Navigator.pop(context),
                 ),
               ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            );
+          }
+
+          // Error State
+          if (state.error != null) {
+            return Scaffold(
+              backgroundColor: theme.scaffoldBackgroundColor,
+              appBar: AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              body: Center(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const CarSpecsGrid(),
+                    Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: theme.colorScheme.error,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      state.error!,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 24),
-                    ProviderInfoCard(rental: rental),
-                    const SizedBox(height: 24),
-                    const DescriptionSection(),
-                    const SizedBox(height: 32),
-                    const PriceSection(),
-                    const SizedBox(height: 24),
-                    _buildContinueButton(context),
-                    const SizedBox(height: 100),
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<CarDetailsCubit>().loadCarDetails(carId);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                      ),
+                      child: const Text('Retry'),
+                    ),
                   ],
                 ),
               ),
+            );
+          }
+
+          // Success State - Car Details Loaded
+          final car = state.carDetails;
+          if (car == null) {
+            return Scaffold(
+              backgroundColor: theme.scaffoldBackgroundColor,
+              body: Center(
+                child: Text(
+                  'No car data available',
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                ),
+              ),
+            );
+          }
+
+          return Scaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+                onPressed: () => Navigator.pop(context),
+              ),
+              actions: [
+                BlocBuilder<FavoritesCubit, FavoritesState>(
+                  builder: (context, favState) {
+                    final isFav = context.read<FavoritesCubit>().isFavorite(carId);
+                    return IconButton(
+                      icon: Icon(
+                        isFav ? Icons.favorite : Icons.favorite_border,
+                        color: isFav ? Colors.red : theme.colorScheme.onSurface,
+                      ),
+                      onPressed: () {
+                        context.read<FavoritesCubit>().toggleFavorite(carId);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(isFav ? 'Removed from favorites' : 'Added to favorites'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
-        ),
-        bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
+            body: CustomScrollView(
+              slivers: [
+                // Car Image Hero
+                SliverToBoxAdapter(
+                  child: Hero(
+                    tag: '$heroTag-$carId',
+                    child: Image.network(
+                      car.mainImage,
+                      height: 300,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 300,
+                          color: theme.colorScheme.surfaceVariant,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.directions_car,
+                                size: 80,
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Image not available',
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+
+                // Car Title
+                SliverToBoxAdapter(
+                  child: Container(
+                    width: double.infinity,
+                    color: theme.colorScheme.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      '${car.brand} ${car.model}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimary,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Car Details Content
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Specs Grid
+                        const CarSpecsGrid(),
+                        const SizedBox(height: 24),
+
+                        // Provider Info
+                        ProviderInfoCard(
+                          agencyName: car.agencyName,
+                          rating: car.averageRating,
+                          reviewsCount: car.reviewsCount,
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Description
+                        const DescriptionSection(),
+                        const SizedBox(height: 32),
+
+                        // Price
+                        const PriceSection(),
+                        const SizedBox(height: 24),
+
+                        // Continue Button
+                        _buildContinueButton(context, car),
+                        const SizedBox(height: 100),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            bottomNavigationBar: const AppBottomNavBar(currentIndex: 0),
           );
         },
       ),
     );
   }
 
-  Widget _buildContinueButton(BuildContext context) {
+  Widget _buildContinueButton(BuildContext context, car) {
     return BlocBuilder<CarDetailsCubit, CarDetailsState>(
       builder: (context, state) {
         final cubit = context.read<CarDetailsCubit>();
@@ -99,12 +259,13 @@ class CarDetailsScreen extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => CheckoutScreen(
-                    carTitle: rental.title,
-                    imageAsset: rental.imageAsset,
+                    carId: carId, // Pass car ID
+                    carTitle: '${car.brand} ${car.model}',
+                    imageAsset: car.mainImage,
                     baseRatePerDay: cubit.calculateDailyRate(),
-                    heroTag: '$heroTag-${rental.id}',
-                    provider: rental.provider,
-                    rating: rental.rating,
+                    heroTag: '$heroTag-$carId',
+                    provider: car.agencyName,
+                    rating: car.averageRating,
                   ),
                 ),
               );

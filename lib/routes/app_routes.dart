@@ -9,7 +9,6 @@ import '../ui/screens/rentals/screens/my_favourites.dart';
 import '../ui/screens/rentals/screens/my_rentals_screen.dart';
 import '../ui/screens/profile/profile_screen.dart';
 import '../ui/screens/search/search_screen.dart';
-import '../domain/entities/rental.dart';
 
 /// Centralized route configuration class for scalable routing
 class AppRoutes {
@@ -66,16 +65,16 @@ class AppRoutes {
 
       case carDetails:
         final args = settings.arguments;
-        if (args is Rental) {
+        if (args is int) {
           return MaterialPageRoute(
             builder: (_) => CarDetailsScreen(
-              rental: args,
-              heroTag: 'rental',
+              carId: args,
+              heroTag: 'car',
             ),
             settings: settings,
           );
         }
-        throw ArgumentError('Rental argument required for car details');
+        throw ArgumentError('Car ID (int) required for car details');
 
       case myFavorites:
         return MaterialPageRoute(

@@ -11,7 +11,7 @@ class DBHelper {
 
   static Database? _database;
   static const String _databaseName = 'car_rental.db';
-  static const int _databaseVersion = 1;
+  static const int _databaseVersion = 2; // INCREMENTED VERSION TO TRIGGER MIGRATION
 
   /// Get database instance (lazy initialization)
   Future<Database> get database async {
@@ -90,9 +90,9 @@ class DBHelper {
       )
     ''');
 
-    // 5. reservations table
+    // 5. rentals table
     await db.execute('''
-      CREATE TABLE reservations (
+      CREATE TABLE rentals (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         customer_id INTEGER NOT NULL,
         car_id INTEGER NOT NULL,
@@ -105,6 +105,7 @@ class DBHelper {
       )
     ''');
 
+    // 6. favorits table
     await db.execute('''
       CREATE TABLE favorits (
         user_id INTEGER NOT NULL,
@@ -118,11 +119,32 @@ class DBHelper {
 
   /// Handle database upgrades
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // Handle migrations here when version changes
-    // For now, we'll drop and recreate (not recommended for production)
-    if (oldVersion < newVersion) {
-      // In production, implement proper migrations
-      // For MVP, we can recreate tables
+    if (oldVersion < 2) {
+      // Add rentals table if it doesn't exist
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS rentals (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          customer_id INTEGER NOT NULL,
+          car_id INTEGER NOT NULL,
+          start_date DATE NOT NULL,
+          end_date DATE NOT NULL,
+          total_price REAL NOT NULL,
+          status VARCHAR(20) DEFAULT 'pending',
+          FOREIGN KEY (customer_id) REFERENCES users(id),
+          FOREIGN KEY (car_id) REFERENCES cars(id)
+        )
+      ''');
+
+      // Add favorits table if it doesn't exist
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS favorits (
+          user_id INTEGER NOT NULL,
+          car_id INTEGER NOT NULL,
+          PRIMARY KEY (user_id, car_id),
+          FOREIGN KEY (user_id) REFERENCES users(id),
+          FOREIGN KEY (car_id) REFERENCES cars(id)
+        )
+      ''');
     }
   }
 

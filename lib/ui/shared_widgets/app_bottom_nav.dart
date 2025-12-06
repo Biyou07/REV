@@ -27,7 +27,7 @@ class AppBottomNavBar extends StatelessWidget {
     }
 
     if (ModalRoute.of(context)?.settings.name == target) return;
-    Navigator.of(context).pushReplacementNamed(target);
+    Navigator.of(context).pushNamed(target);
   }
 
   @override

@@ -1,23 +1,31 @@
-import '../../../domain/entities/rental.dart';
+import '../../../data/models/car_model.dart';
 
 class CarDetailsState {
-  final Rental rental;
+  final CarDetails? carDetails;
+  final bool isLoading;
+  final String? error;
   final int currentImageIndex;
   final bool isFavorite;
 
   const CarDetailsState({
-    required this.rental,
-    required this.currentImageIndex,
-    required this.isFavorite,
+    this.carDetails,
+    this.isLoading = false,
+    this.error,
+    this.currentImageIndex = 0,
+    this.isFavorite = false,
   });
 
   CarDetailsState copyWith({
-    Rental? rental,
+    CarDetails? carDetails,
+    bool? isLoading,
+    String? error,
     int? currentImageIndex,
     bool? isFavorite,
   }) {
     return CarDetailsState(
-      rental: rental ?? this.rental,
+      carDetails: carDetails ?? this.carDetails,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
       currentImageIndex: currentImageIndex ?? this.currentImageIndex,
       isFavorite: isFavorite ?? this.isFavorite,
     );
@@ -27,13 +35,18 @@ class CarDetailsState {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is CarDetailsState &&
-        other.rental == rental &&
+        other.carDetails == carDetails &&
+        other.isLoading == isLoading &&
+        other.error == error &&
         other.currentImageIndex == currentImageIndex &&
         other.isFavorite == isFavorite;
   }
 
   @override
   int get hashCode =>
-      rental.hashCode ^ currentImageIndex.hashCode ^ isFavorite.hashCode;
+      carDetails.hashCode ^
+      isLoading.hashCode ^
+      error.hashCode ^
+      currentImageIndex.hashCode ^
+      isFavorite.hashCode;
 }
-

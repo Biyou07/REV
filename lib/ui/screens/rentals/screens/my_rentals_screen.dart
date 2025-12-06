@@ -19,7 +19,10 @@ class MyRentalsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: const Text(
           'My rentals',
           style: TextStyle(
@@ -81,7 +84,7 @@ class MyRentalsScreen extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(
-      BuildContext context, RentalCubit cubit, String rentalId) {
+      BuildContext context, RentalCubit cubit, int rentalId) {
     // Check if l10n is null safely
     final l10n = AppLocalizations.of(context);
     
@@ -272,7 +275,7 @@ class _RentalCard extends StatelessWidget {
                         onTap: () {
                           Navigator.of(context).pushNamed(
                             '/car-details',
-                            arguments: rental,
+                            arguments: rental.carId, // Pass car ID instead of rental object
                           );
                         },
                       ),
