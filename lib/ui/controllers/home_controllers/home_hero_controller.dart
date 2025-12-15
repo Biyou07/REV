@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
-import '../../../routes/app_routes.dart'; 
+import '../../../generated/l10n/app_localizations.dart';
+import '../../../routes/app_routes.dart';
 
 class HomeHeroController {
   static Widget buildHeroSection(BuildContext context) {
+    final theme = Theme.of(context);
     return Stack(
       children: [
         // Car Image Background
@@ -12,7 +13,7 @@ class HomeHeroController {
           width: double.infinity,
           decoration: const BoxDecoration(
             image: DecorationImage(
-              image: AssetImage('lib/assets/images/car.png'),
+              image: AssetImage('lib/assets/images/truck.jpg'),
               fit: BoxFit.cover,
             ),
           ),
@@ -28,7 +29,7 @@ class HomeHeroController {
             },
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.navbarBackground,
+                color: theme.colorScheme.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -38,9 +39,9 @@ class HomeHeroController {
                       padding:
                           const EdgeInsets.only(left: 16, top: 14, bottom: 14),
                       child: Text(
-                        'search anywhere',
+                        AppLocalizations.of(context)!.searchAnywhere,
                         style: TextStyle(
-                          color: AppColors.pureWhite.withOpacity(0.7),
+                          color: theme.colorScheme.onSurfaceVariant,
                           fontSize: 14,
                         ),
                       ),
@@ -49,7 +50,7 @@ class HomeHeroController {
                   Container(
                     margin: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: theme.colorScheme.primary,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Material(
@@ -59,10 +60,13 @@ class HomeHeroController {
                           Navigator.of(context).pushNamed(AppRoutes.search);
                         },
                         borderRadius: BorderRadius.circular(8),
-                        child: const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Icon(Icons.search,
-                              color: AppColors.pureWhite, size: 20),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Icon(
+                            Icons.search,
+                            color: theme.colorScheme.onPrimary,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),

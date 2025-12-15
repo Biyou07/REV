@@ -1,0 +1,371 @@
+{
+  "@@locale": "ar",
+  "appTitle": "REV",
+  "@appTitle": {
+    "description": "The application title"
+  },
+  "findYourDrive": "اعثر على سيارتك",
+  "@findYourDrive": {
+    "description": "Welcome screen title"
+  },
+  "signUp": "إنشاء حساب",
+  "@signUp": {
+    "description": "Sign up button text"
+  },
+  "logIn": "تسجيل الدخول",
+  "@logIn": {
+    "description": "Log in button text"
+  },
+  "delete": "حذف",
+  "@delete": {
+    "description": "Delete button text"
+  },
+  "view": "عرض",
+  "@view": {
+    "description": "View button text"
+  },
+  "modify": "تعديل",
+  "@modify": {
+    "description": "Modify button text"
+  },
+  "selectPickupLocation": "اختر موقع الاستلام",
+  "@selectPickupLocation": {
+    "description": "Pickup location selector label"
+  },
+  "selectReturnLocation": "اختر موقع الإرجاع",
+  "@selectReturnLocation": {
+    "description": "Return location selector label"
+  },
+  "rentalConfirmedSuccessfully": "تم تأكيد الحجز بنجاح",
+  "@rentalConfirmedSuccessfully": {
+    "description": "Success message for rental confirmation"
+  },
+  "rentalDetails": "تفاصيل الإيجار",
+  "@rentalDetails": {
+    "description": "Rental details section title"
+  },
+  "pickupDate": "تاريخ الاستلام",
+  "@pickupDate": {
+    "description": "Pickup date label"
+  },
+  "returnDate": "تاريخ الإرجاع",
+  "@returnDate": {
+    "description": "Return date label"
+  },
+  "durationDays": "{count} أيام",
+  "@durationDays": {
+    "description": "Duration in days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationPriceUpdateInfo": "سيتم تحديث السعر بناءً على المدة",
+  "@durationPriceUpdateInfo": {
+    "description": "Info text about price update"
+  },
+  "pickupLocation": "موقع الاستلام",
+  "@pickupLocation": {
+    "description": "Pickup location label"
+  },
+  "returnLocation": "موقع الإرجاع",
+  "@returnLocation": {
+    "description": "Return location label"
+  },
+  "priceSummary": "ملخص السعر",
+  "@priceSummary": {
+    "description": "Price summary section title"
+  },
+  "baseRatePerDay": "السعر الأساسي لليوم الواحد",
+  "@baseRatePerDay": {
+    "description": "Base rate per day label"
+  },
+  "numberOfDays": "عدد الأيام",
+  "@numberOfDays": {
+    "description": "Number of days label"
+  },
+  "subtotal": "المجموع الفرعي",
+  "@subtotal": {
+    "description": "Subtotal label"
+  },
+  "taxesAndFees": "الضرائب والرسوم",
+  "@taxesAndFees": {
+    "description": "Taxes and fees label"
+  },
+  "totalPrice": "السعر الإجمالي",
+  "@totalPrice": {
+    "description": "Total price label"
+  },
+  "willCalculateAutomatically": "سيتم الحساب تلقائياً",
+  "@willCalculateAutomatically": {
+    "description": "Auto calculation info text"
+  },
+  "confirm": "تأكيد",
+  "@confirm": {
+    "description": "Confirm button text"
+  },
+  "datePlaceholder": "اختر التاريخ",
+  "@datePlaceholder": {
+    "description": "Date picker placeholder"
+  },
+  "selectLocation": "اختر الموقع",
+  "@selectLocation": {
+    "description": "Location selector placeholder"
+  },
+  "email": "البريد الإلكتروني",
+  "@email": {
+    "description": "Email field label"
+  },
+  "password": "كلمة المرور",
+  "@password": {
+    "description": "Password field label"
+  },
+  "confirmPassword": "تأكيد كلمة المرور",
+  "@confirmPassword": {
+    "description": "Confirm password field label"
+  },
+  "firstName": "الاسم الأول",
+  "@firstName": {
+    "description": "First name field label"
+  },
+  "signingIn": "جارٍ تسجيل الدخول…",
+  "@signingIn": {
+    "description": "Login in progress text"
+  },
+  "signIn": "تسجيل الدخول",
+  "@signIn": {
+    "description": "Sign in button text"
+  },
+  "emailDriversLicenseHint": "أدخل اسمك الأول كما يظهر في رخصة القيادة",
+  "@emailDriversLicenseHint": {
+    "description": "Hint for email/first name field"
+  },
+  "lastNameDriversLicenseHint": "أدخل اسم العائلة كما يظهر في رخصة القيادة",
+  "@lastNameDriversLicenseHint": {
+    "description": "Hint for last name field"
+  },
+  "profile": "الملف الشخصي",
+  "@profile": {
+    "description": "Profile screen title"
+  },
+  "noUserDataAvailable": "لا توجد بيانات مستخدم متاحة",
+  "@noUserDataAvailable": {
+    "description": "Message when user data is not available"
+  },
+  "cancel": "إلغاء",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+  "save": "حفظ",
+  "@save": {
+    "description": "Save button text"
+  },
+  "name": "الاسم",
+  "@name": {
+    "description": "Name field label"
+  },
+  "emailAddress": "عنوان البريد الإلكتروني",
+  "@emailAddress": {
+    "description": "Email address label"
+  },
+  "statistics": "الإحصائيات",
+  "@statistics": {
+    "description": "Statistics section title"
+  },
+  "total": "المجموع",
+  "@total": {
+    "description": "Total label"
+  },
+  "rentals": "الإيجارات",
+  "@rentals": {
+    "description": "Rentals label"
+  },
+  "active": "نشط",
+  "@active": {
+    "description": "Active status label"
+  },
+  "ongoing": "جارٍ",
+  "@ongoing": {
+    "description": "Ongoing status label"
+  },
+  "cancelled": "ملغى",
+  "@cancelled": {
+    "description": "Cancelled status label"
+  },
+  "late": "متأخر",
+  "@late": {
+    "description": "Late status label"
+  },
+  "overdue": "متأخر",
+  "@overdue": {
+    "description": "Overdue status label"
+  },
+  "theme": "المظهر",
+  "@theme": {
+    "description": "Theme section title"
+  },
+  "light": "فاتح",
+  "@light": {
+    "description": "Light theme option"
+  },
+  "lightBackground": "خلفية فاتحة",
+  "@lightBackground": {
+    "description": "Light theme description"
+  },
+  "dark": "داكن",
+  "@dark": {
+    "description": "Dark theme option"
+  },
+  "darkBackground": "خلفية داكنة",
+  "@darkBackground": {
+    "description": "Dark theme description"
+  },
+  "system": "النظام",
+  "@system": {
+    "description": "System theme option"
+  },
+  "followSystemSetting": "اتبع إعدادات النظام",
+  "@followSystemSetting": {
+    "description": "System theme description"
+  },
+  "language": "اللغة",
+  "@language": {
+    "description": "Language section title"
+  },
+  "changePassword": "تغيير كلمة المرور",
+  "@changePassword": {
+    "description": "Change password section title"
+  },
+  "currentPassword": "كلمة المرور الحالية",
+  "@currentPassword": {
+    "description": "Current password field label"
+  },
+  "newPassword": "كلمة المرور الجديدة",
+  "@newPassword": {
+    "description": "New password field label"
+  },
+  "passwordChangedSuccessfully": "تم تغيير كلمة المرور بنجاح",
+  "@passwordChangedSuccessfully": {
+    "description": "Success message for password change"
+  },
+  "logOut": "تسجيل الخروج",
+  "@logOut": {
+    "description": "Log out button text"
+  },
+  "areYouSureLogout": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "@areYouSureLogout": {
+    "description": "Logout confirmation message"
+  },
+  "filters": "الفلاتر",
+  "@filters": {
+    "description": "Filters section title"
+  },
+  "brand": "العلامة التجارية",
+  "@brand": {
+    "description": "Brand filter label"
+  },
+  "model": "الطراز",
+  "@model": {
+    "description": "Model filter label"
+  },
+  "yearRange": "نطاق السنة",
+  "@yearRange": {
+    "description": "Year range filter label"
+  },
+  "fuelType": "نوع الوقود",
+  "@fuelType": {
+    "description": "Fuel type filter label"
+  },
+  "seatsRange": "عدد المقاعد",
+  "@seatsRange": {
+    "description": "Seats range filter label"
+  },
+  "seats": "مقاعد",
+  "@seats": {
+    "description": "Seats unit label"
+  },
+  "pricePerDay": "السعر لليوم (دج)",
+  "@pricePerDay": {
+    "description": "Price per day filter label"
+  },
+  "da": "دج",
+  "@da": {
+    "description": "Currency unit (Algerian Dinar)"
+  },
+  "category": "الفئة",
+  "@category": {
+    "description": "Category filter label"
+  },
+  "clearAllFilters": "مسح جميع الفلاتر",
+  "@clearAllFilters": {
+    "description": "Clear all filters button text"
+  },
+  "home": "الرئيسية",
+  "favorite": "المفضلة",
+  "myRentals": "تأجيراتي",
+  "noUserData": "لا توجد بيانات مستخدم متاحة",
+  "total": "الإجمالي",
+  "rentals": "عمليات التأجير",
+  "active": "نشط",
+  "ongoing": "قيد التقدم",
+  "cancelled": "ملغاة",
+  "late": "متأخر",
+  "name": "الاسم",
+  "emailAddress": "البريد الإلكتروني",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "passwordChangedSuccess": "تم تغيير كلمة المرور بنجاح",
+  "pleaseConfirmPassword": "يرجى تأكيد كلمة المرور الخاصة بك",
+  "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+  "english": "الإنجليزية",
+  "french": "الفرنسية",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "themeSystem": "النظام",
+  "failedToLoadCars": "فشل تحميل السيارات",
+  "retry": "إعادة المحاولة",
+  "noCarsFound": "لم يتم العثور على سيارات",
+  "searchCarsHint": "ابحث عن سيارات...",
+  "filterBrand": "العلامة التجارية",
+  "filterModel": "الطراز",
+  "filterFuelType": "نوع الوقود",
+  "filterCategory": "الفئة",
+  "noCarsAvailable": "لا توجد سيارات متاحة",
+  "noCarData": "لا توجد بيانات سيارة متاحة",
+  "taxesFeesIncluded": "الضرائب والرسوم متضمنة",
+  "rentalProvider": "مزود التأجير",
+  "reviews": "المراجعات",
+  "noDescription": "لا يوجد وصف متاح",
+  "noRentalsYet": "لا توجد تأجيرات بعد",
+  "rentalDeletedSuccess": "تم حذف التأجير بنجاح",
+  "deleteRental": "حذف التأجير؟",
+  "areYouSureDeleteRental": "هل أنت متأكد من رغبتك في حذف هذا التأجير؟ لا يمكن التراجع عن هذا الإجراء.",
+  "rentalDeletedSuccessfully": "تم حذف التأجير بنجاح",
+  "modifyRentalComingSoon": "ميزة تعديل التأجير قادمة قريبًا",
+  "myFavorites": "المفضلة",
+  "noFavoritesYet": "لا توجد مفضلة بعد",
+  "addCarsToFavorites": "أضف السيارات إلى المفضلة من تفاصيل السيارة",
+  "createAccount": "إنشاء حساب",
+  "searchAnywhere": "ابحث في أي مكان",
+  "searchCars": "البحث عن السيارات",
+  "dzd": "دج",
+  "forText": "لمدة",
+  "day": "يوم",
+  "days": "أيام",
+  "select": "اختر",
+  "continueButton": "متابعة",
+  "change": "تغيير",
+  "changing": "جاري التغيير...",
+  "logOutTitle": "تسجيل الخروج",
+  "logOutConfirmation": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "imageNotAvailable": "الصورة غير متاحة",
+  "addedToFavorites": "تمت الإضافة إلى المفضلة",
+  "removedFromFavorites": "تمت الإزالة من المفضلة",
+  "description": "الوصف",
+  "transmission": "ناقل الحركة",
+  "seats": "المقاعد",
+  "fuelTypeAttr": "نوع الوقود",
+  "doors": "الأبواب",
+  "notAvailable": "غ/م"
+}

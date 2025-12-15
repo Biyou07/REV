@@ -4,6 +4,9 @@ import 'package:rev/data/repos/user_repository.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/login_cubit.dart';
 import '../../../Bloc/auth_state/login_state.dart';
+import '../../../Bloc/prefrences_state/theme_cubit.dart';
+import '../../../Bloc/prefrences_state/locale_cubit.dart';
+import '../../../generated/l10n/app_localizations.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -40,7 +43,8 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: theme.colorScheme.onSurface,
-        title: Text('Log in', style: TextStyle(color: theme.colorScheme.onSurface)),
+        title: Text(AppLocalizations.of(context)!.logIn,
+            style: TextStyle(color: theme.colorScheme.onSurface)),
         centerTitle: false,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -54,6 +58,10 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
         listener: (context, state) {
           if (state.ok) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
+              // Load user preferences after successful login
+              context.read<ThemeCubit>().loadThemePreference();
+              context.read<LocaleCubit>().loadLocalePreference();
+
               Navigator.of(context).pushReplacementNamed('/home');
               context.read<LoginCubit>().resetSubmission();
             });
@@ -62,15 +70,15 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
         child: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
-              child: Theme(
+            child: Theme(
               data: Theme.of(context).copyWith(
                 inputDecorationTheme: Theme.of(context)
                     .inputDecorationTheme
                     .copyWith(
                       labelStyle: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface.withOpacity(0.85)),
-                      hintStyle: theme.textTheme.bodyMedium
-                          ?.copyWith(color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                      hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurface.withOpacity(0.7)),
                       helperStyle: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurface.withOpacity(0.6),
                           fontSize: 11),
@@ -79,7 +87,8 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(
-                            color: theme.colorScheme.onSurface.withOpacity(0.14)),
+                            color:
+                                theme.colorScheme.onSurface.withOpacity(0.14)),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -113,9 +122,9 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           textInputAction: TextInputAction.next,
                           onChanged: cubit.updateEmail,
                           decoration: InputDecoration(
-                            labelText: 'Email',
-                            prefixIcon: const Icon(Icons.email_outlined,
-                                color: null),
+                            labelText: AppLocalizations.of(context)!.email,
+                            prefixIcon:
+                                const Icon(Icons.email_outlined, color: null),
                             errorBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide: const BorderSide(
@@ -150,9 +159,10 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           onChanged: cubit.updatePassword,
                           onFieldSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: AppLocalizations.of(context)!.password,
                             prefixIcon: Icon(Icons.lock_outline,
-                                color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                                color: theme.colorScheme.onSurface
+                                    .withOpacity(0.7)),
                             suffixIcon: IconButton(
                               onPressed: () =>
                                   setState(() => _obscure = !_obscure),
@@ -196,23 +206,26 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                         ),
                         SizedBox(height: spacing * 1.5),
                         CustomButton(
-                          label: state.isSubmitting ? 'Signing in…' : 'Sign in',
+                          label: state.isSubmitting
+                              ? AppLocalizations.of(context)!.signingIn
+                              : AppLocalizations.of(context)!.signIn,
                           onPressed: state.isSubmitting ? null : _submit,
                           isPrimary: true,
                         ),
                         SizedBox(height: spacing),
                         Builder(
                           builder: (context) {
-                              final innerTheme = Theme.of(context);
-                              return CustomButton(
-                                label: 'Create an account',
-                                onPressed: () =>
-                                    Navigator.of(context).pushNamed('/signup'),
-                                isPrimary: false,
-                                backgroundColor:
-                                    innerTheme.colorScheme.surfaceVariant,
-                                foregroundColor: innerTheme.colorScheme.onSurface,
-                              );
+                            final innerTheme = Theme.of(context);
+                            return CustomButton(
+                              label:
+                                  AppLocalizations.of(context)!.createAccount,
+                              onPressed: () =>
+                                  Navigator.of(context).pushNamed('/signup'),
+                              isPrimary: false,
+                              backgroundColor:
+                                  innerTheme.colorScheme.surfaceVariant,
+                              foregroundColor: innerTheme.colorScheme.onSurface,
+                            );
                           },
                         ),
                       ],

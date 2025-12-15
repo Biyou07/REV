@@ -1,23 +1,48 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../../data/models/car_model.dart';
 import 'home_navigation_controller.dart';
 
 class HomeCarCardController {
-  static Widget buildCarCard(
-      BuildContext context, CarPreview car) {
+  static String _formatPrice(
+      BuildContext context, double price, int numOfDays) {
+    final localizations = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final priceStr = price.toStringAsFixed(0);
+    final currency = localizations.dzd;
+    final forText = localizations.forText;
+    final dayLabel = numOfDays == 1 ? localizations.day : localizations.days;
+
+    if (numOfDays == 1) {
+      // For singular: "for a day" / "pour un jour" / "ليوم واحد"
+      if (locale == 'ar') {
+        return '$priceStr $currency $forText $dayLabel';
+      } else if (locale == 'fr') {
+        return '$priceStr $currency $forText un $dayLabel';
+      } else {
+        return '$priceStr $currency $forText a $dayLabel';
+      }
+    } else {
+      // For plural: keep number position as before
+      return locale == 'ar'
+          ? '$priceStr $currency $forText $numOfDays $dayLabel'
+          : '$priceStr $currency $forText $numOfDays $dayLabel';
+    }
+  }
+
+  static Widget buildCarCard(BuildContext context, CarPreview car) {
+    final theme = Theme.of(context);
     return InkWell(
-      onTap: () =>
-          HomeNavigationController.navigateToCarDetails(context, car),
+      onTap: () => HomeNavigationController.navigateToCarDetails(context, car),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         width: 220,
         margin: const EdgeInsets.only(right: 16),
         decoration: BoxDecoration(
-          color: AppColors.pureBlack,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.navbarBackground.withOpacity(0.3),
+            color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
             width: 1,
           ),
         ),
@@ -31,24 +56,48 @@ class HomeCarCardController {
               child: car.mainImage != null
                   ? Image.network(
                       car.mainImage!,
-                height: 140,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  height: 140,
-                  color: AppColors.navbarBackground,
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.image_not_supported,
-                      color: Colors.white54),
-                ),
+                      height: 140,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          height: 140,
+                          color: theme.colorScheme.surfaceVariant,
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              value: loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded /
+                                      loadingProgress.expectedTotalBytes!
+                                  : null,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        height: 140,
+                        color: theme.colorScheme.surfaceVariant,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.image_not_supported,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.54),
+                        ),
+                      ),
+                      cacheWidth: 440,
+                      cacheHeight: 280,
                     )
                   : Container(
                       height: 140,
-                      color: AppColors.navbarBackground,
+                      color: theme.colorScheme.surfaceVariant,
                       alignment: Alignment.center,
-                      child: const Icon(Icons.image_not_supported,
-                          color: Colors.white54),
-              ),
+                      child: Icon(
+                        Icons.image_not_supported,
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.54),
+                      ),
+                    ),
             ),
             // Car Details
             Padding(
@@ -58,17 +107,17 @@ class HomeCarCardController {
                 children: [
                   Text(
                     '${car.brand} ${car.model} ${car.year}',
-                    style: const TextStyle(
-                      color: AppColors.pureWhite,
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${car.price.toStringAsFixed(0)} DA for ${car.numOfDays} ${car.numOfDays == 1 ? "day" : "days"}',
+                    _formatPrice(context, car.price, car.numOfDays),
                     style: TextStyle(
-                      color: AppColors.pureWhite.withOpacity(0.7),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                       fontSize: 12,
                     ),
                   ),
@@ -77,8 +126,8 @@ class HomeCarCardController {
                     children: [
                       Text(
                         car.avgRating.toStringAsFixed(1),
-                        style: const TextStyle(
-                          color: AppColors.pureWhite,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -86,7 +135,7 @@ class HomeCarCardController {
                       const SizedBox(width: 4),
                       Icon(
                         Icons.star,
-                        color: AppColors.primary,
+                        color: theme.colorScheme.primary,
                         size: 16,
                       ),
                       if (car.numReviews > 0) ...[
@@ -94,7 +143,8 @@ class HomeCarCardController {
                         Text(
                           '(${car.numReviews})',
                           style: TextStyle(
-                            color: AppColors.pureWhite.withOpacity(0.6),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.6),
                             fontSize: 12,
                           ),
                         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 
@@ -24,9 +25,12 @@ class PriceSection extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Taxes and fees included',
+              AppLocalizations.of(context)!.taxesFeesIncluded,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.6),
                 fontSize: 14,
               ),
             ),

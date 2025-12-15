@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../Bloc/favorites_state/favorites_cubit.dart';
 import '../../../../Bloc/favorites_state/favorites_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
@@ -8,6 +8,24 @@ import '../../../../routes/app_routes.dart';
 
 class MyFavouritesScreen extends StatelessWidget {
   const MyFavouritesScreen({super.key});
+
+  String _formatPrice(BuildContext context, double price, int numOfDays) {
+    final localizations = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final priceStr = price.toStringAsFixed(0);
+    final currency = localizations.dzd;
+    final dayLabel = numOfDays == 1 ? localizations.day : localizations.days;
+
+    if (numOfDays == 1) {
+      // For singular: "/ day" / "/ jour" / "/ يوم"
+      return '$priceStr $currency / $dayLabel';
+    } else {
+      // For plural: keep number position as before
+      return locale == 'ar'
+          ? '$priceStr $currency / $numOfDays $dayLabel'
+          : '$priceStr $currency / $numOfDays $dayLabel';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +47,7 @@ class MyFavouritesScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'My Favorites',
+          AppLocalizations.of(context)!.myFavorites,
           style: TextStyle(
             color: theme.colorScheme.onSurface,
             fontSize: 24 * scale,
@@ -65,8 +83,9 @@ class MyFavouritesScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: () => context.read<FavoritesCubit>().loadFavorites(),
-                    child: Text('Retry'),
+                    onPressed: () =>
+                        context.read<FavoritesCubit>().loadFavorites(),
+                    child: Text(AppLocalizations.of(context)!.retry),
                   ),
                 ],
               ),
@@ -83,21 +102,24 @@ class MyFavouritesScreen extends StatelessWidget {
                       Icon(
                         Icons.favorite_border,
                         size: 80 * scale,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.24),
                       ),
                       SizedBox(height: 16 * scale),
                       Text(
-                        'No favorites yet',
+                        AppLocalizations.of(context)!.noFavoritesYet,
                         style: TextStyle(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6),
                           fontSize: 18 * scale,
                         ),
                       ),
                       SizedBox(height: 8 * scale),
                       Text(
-                        'Add cars to favorites from car details',
+                        AppLocalizations.of(context)!.addCarsToFavorites,
                         style: TextStyle(
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.4),
                           fontSize: 14 * scale,
                         ),
                       ),
@@ -105,7 +127,8 @@ class MyFavouritesScreen extends StatelessWidget {
                   ),
                 )
               : RefreshIndicator(
-                  onRefresh: () => context.read<FavoritesCubit>().loadFavorites(),
+                  onRefresh: () =>
+                      context.read<FavoritesCubit>().loadFavorites(),
                   child: ListView.builder(
                     padding: EdgeInsets.all(20 * scale),
                     itemCount: favorites.length,
@@ -144,7 +167,8 @@ class MyFavouritesScreen extends StatelessWidget {
                                         color: theme.colorScheme.surfaceVariant,
                                         child: Icon(
                                           Icons.directions_car,
-                                          color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.3),
                                         ),
                                       );
                                     },
@@ -154,7 +178,8 @@ class MyFavouritesScreen extends StatelessWidget {
                                 // Car Info
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         '${car.brand} ${car.model}',
@@ -166,7 +191,8 @@ class MyFavouritesScreen extends StatelessWidget {
                                       ),
                                       SizedBox(height: 4 * scale),
                                       Text(
-                                        '${car.price.toStringAsFixed(0)} DA / ${car.numOfDays} days',
+                                        _formatPrice(
+                                            context, car.price, car.numOfDays),
                                         style: TextStyle(
                                           color: theme.colorScheme.primary,
                                           fontSize: 14 * scale,
@@ -185,7 +211,8 @@ class MyFavouritesScreen extends StatelessWidget {
                                           Text(
                                             car.avgRating.toStringAsFixed(1),
                                             style: TextStyle(
-                                              color: theme.colorScheme.onSurface,
+                                              color:
+                                                  theme.colorScheme.onSurface,
                                               fontSize: 12 * scale,
                                             ),
                                           ),
@@ -202,11 +229,15 @@ class MyFavouritesScreen extends StatelessWidget {
                                     size: 24 * scale,
                                   ),
                                   onPressed: () {
-                                    context.read<FavoritesCubit>().toggleFavorite(car.id);
+                                    context
+                                        .read<FavoritesCubit>()
+                                        .toggleFavorite(car.id);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text('${car.brand} ${car.model} removed from favorites'),
-                                        backgroundColor: const Color(0xFFFF3B30),
+                                        content: Text(
+                                            '${car.brand} ${car.model} removed from favorites'),
+                                        backgroundColor:
+                                            const Color(0xFFFF3B30),
                                         duration: const Duration(seconds: 2),
                                       ),
                                     );

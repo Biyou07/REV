@@ -183,37 +183,4 @@ class ProfileCubit extends Cubit<ProfileState> {
       currentPasswordError: null,
     ));
   }
-
-  Future<void> updateTheme(String theme) async {
-    final userId = SessionService.getCurrentUserId();
-    if (userId == null) return;
-
-    try {
-      await _userRepository.updateThemeAndLanguage(
-        userId: userId,
-        theme: theme,
-      );
-      // Reload user to get updated theme
-      _loadUser();
-    } catch (e) {
-      emit(state.copyWith(error: e.toString()));
-    }
-  }
-
-  Future<void> updateLanguage(String language) async {
-    final userId = SessionService.getCurrentUserId();
-    if (userId == null) return;
-
-    try {
-      await _userRepository.updateThemeAndLanguage(
-        userId: userId,
-        language: language,
-      );
-      // Reload user to get updated language
-      _loadUser();
-    } catch (e) {
-      emit(state.copyWith(error: e.toString()));
-    }
-  }
 }
-

@@ -4,6 +4,7 @@ import '../../../../Bloc/profile_state/profile_cubit.dart';
 import '../../../../Bloc/profile_state/profile_state.dart';
 import '../../../shared_widgets/custom_button.dart';
 import '../../../shared_widgets/custom_text_field.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class ChangePasswordSection extends StatefulWidget {
   final bool isChangingPassword;
@@ -42,8 +43,9 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
         // Only show success snackbar when password is actually changed successfully
         if (_passwordChangedSuccessfully && !state.isChangingPassword) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Password changed successfully'),
+            SnackBar(
+              content: Text(
+                  AppLocalizations.of(context)!.passwordChangedSuccessfully),
               backgroundColor: Color(0xFF2ECC71),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
@@ -98,7 +100,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        'Change Password',
+                        AppLocalizations.of(context)!.changePassword,
                         style: TextStyle(
                           color: theme.colorScheme.onSurface,
                           fontSize: 20,
@@ -144,9 +146,11 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                         },
                         style: TextStyle(color: theme.colorScheme.onSurface),
                         decoration: InputDecoration(
-                          labelText: 'Current Password',
+                          labelText:
+                              AppLocalizations.of(context)!.currentPassword,
                           prefixIcon: Icon(Icons.lock_outline,
-                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7)),
                           errorText: state.currentPasswordError,
                           errorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -198,9 +202,11 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                         },
                         style: TextStyle(color: theme.colorScheme.onSurface),
                         decoration: InputDecoration(
-                          labelText: 'New Password',
+                          labelText:
+                              AppLocalizations.of(context)!.confirmPassword,
                           prefixIcon: Icon(Icons.lock,
-                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7)),
                           errorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: const BorderSide(
@@ -242,7 +248,8 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                         },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please confirm your password';
+                            return AppLocalizations.of(context)!
+                                .pleaseConfirmPassword;
                           }
                           if (value != _newPasswordController.text) {
                             return 'Passwords do not match';
@@ -251,9 +258,11 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                         },
                         style: TextStyle(color: theme.colorScheme.onSurface),
                         decoration: InputDecoration(
-                          labelText: 'Confirm New Password',
+                          labelText:
+                              AppLocalizations.of(context)!.confirmNewPassword,
                           prefixIcon: Icon(Icons.lock_clock,
-                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7)),
                           errorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: const BorderSide(
@@ -287,7 +296,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                         children: [
                           Expanded(
                             child: CustomButton(
-                              label: 'Cancel',
+                              label: AppLocalizations.of(context)!.cancel,
                               onPressed: state.isLoading
                                   ? null
                                   : () {
@@ -304,7 +313,9 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: CustomButton(
-                              label: state.isLoading ? 'Changing...' : 'Change',
+                              label: state.isLoading
+                                  ? AppLocalizations.of(context)!.changing
+                                  : AppLocalizations.of(context)!.change,
                               onPressed: state.isLoading
                                   ? null
                                   : () async {
@@ -313,18 +324,21 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                                             .read<ProfileCubit>()
                                             .changePassword(
                                               currentPassword:
-                                                  _currentPasswordController.text,
+                                                  _currentPasswordController
+                                                      .text,
                                               newPassword:
                                                   _newPasswordController.text,
                                               confirmPassword:
-                                                  _confirmPasswordController.text,
+                                                  _confirmPasswordController
+                                                      .text,
                                             );
                                         if (success) {
                                           _passwordChangedSuccessfully = true;
                                           _formKey.currentState!.reset();
                                         } else {
                                           // Trigger form validation to show error
-                                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                                          WidgetsBinding.instance
+                                              .addPostFrameCallback((_) {
                                             _formKey.currentState?.validate();
                                           });
                                         }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../generated/l10n/app_localizations.dart';
 import '../../routes/app_routes.dart';
 import 'nav_item.dart';
 
@@ -35,7 +36,8 @@ class AppBottomNavBar extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: theme.bottomNavigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceVariant,
+        color: theme.bottomNavigationBarTheme.backgroundColor ??
+            theme.colorScheme.surfaceVariant,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
@@ -52,25 +54,25 @@ class AppBottomNavBar extends StatelessWidget {
             children: [
               NavItem(
                 icon: Icons.home,
-                label: 'home',
+                label: AppLocalizations.of(context)!.home,
                 isSelected: currentIndex == 0,
                 onTap: () => _navigate(context, 0),
               ),
               NavItem(
                 icon: Icons.favorite,
-                label: 'favorite',
+                label: AppLocalizations.of(context)!.favorite,
                 isSelected: currentIndex == 1,
                 onTap: () => _navigate(context, 1),
               ),
               NavItem(
                 icon: Icons.directions_car,
-                label: 'my rentals',
+                label: AppLocalizations.of(context)!.myRentals,
                 isSelected: currentIndex == 2,
                 onTap: () => _navigate(context, 2),
               ),
               NavItem(
                 icon: Icons.person,
-                label: 'profile',
+                label: AppLocalizations.of(context)!.profile,
                 isSelected: currentIndex == 3,
                 onTap: () => _navigate(context, 3),
               ),

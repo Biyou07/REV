@@ -6,7 +6,6 @@ import '../../../../Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../data/services/session_service.dart';
 
-
 class CheckoutScreen extends StatefulWidget {
   final String? carTitle;
   final String? imageAsset;
@@ -75,6 +74,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _selectPickupDate(BuildContext context) async {
+    final theme = Theme.of(context);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _pickupDate ?? DateTime.now(),
@@ -82,15 +82,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF7A3BE6),
-              onPrimary: Colors.white,
-              surface: Color(0xFF121216),
-              onSurface: Colors.white,
-            ),
-            dialogBackgroundColor: const Color(0xFF121216),
-          ),
+          data: theme.brightness == Brightness.dark
+              ? ThemeData.dark().copyWith(
+                  colorScheme: ColorScheme.dark(
+                    primary: theme.colorScheme.primary,
+                    onPrimary: theme.colorScheme.onPrimary,
+                    surface: theme.colorScheme.surface,
+                    onSurface: theme.colorScheme.onSurface,
+                  ),
+                  dialogBackgroundColor: theme.colorScheme.surface,
+                )
+              : ThemeData.light().copyWith(
+                  colorScheme: ColorScheme.light(
+                    primary: theme.colorScheme.primary,
+                    onPrimary: theme.colorScheme.onPrimary,
+                    surface: theme.colorScheme.surface,
+                    onSurface: theme.colorScheme.onSurface,
+                  ),
+                  dialogBackgroundColor: theme.colorScheme.surface,
+                ),
           child: child!,
         );
       },
@@ -108,9 +118,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _selectReturnDate(BuildContext context) async {
-    final DateTime firstDate = _pickupDate?.add(const Duration(days: 1)) ?? 
+    final theme = Theme.of(context);
+    final DateTime firstDate = _pickupDate?.add(const Duration(days: 1)) ??
         DateTime.now().add(const Duration(days: 1));
-    
+
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _returnDate ?? firstDate,
@@ -118,15 +129,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF7A3BE6),
-              onPrimary: Colors.white,
-              surface: Color(0xFF121216),
-              onSurface: Colors.white,
-            ),
-            dialogBackgroundColor: const Color(0xFF121216),
-          ),
+          data: theme.brightness == Brightness.dark
+              ? ThemeData.dark().copyWith(
+                  colorScheme: ColorScheme.dark(
+                    primary: theme.colorScheme.primary,
+                    onPrimary: theme.colorScheme.onPrimary,
+                    surface: theme.colorScheme.surface,
+                    onSurface: theme.colorScheme.onSurface,
+                  ),
+                  dialogBackgroundColor: theme.colorScheme.surface,
+                )
+              : ThemeData.light().copyWith(
+                  colorScheme: ColorScheme.light(
+                    primary: theme.colorScheme.primary,
+                    onPrimary: theme.colorScheme.onPrimary,
+                    surface: theme.colorScheme.surface,
+                    onSurface: theme.colorScheme.onSurface,
+                  ),
+                  dialogBackgroundColor: theme.colorScheme.surface,
+                ),
           child: child!,
         );
       },
@@ -140,14 +161,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _showLocationPicker({required bool isPickup}) async {
+    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final String? selected = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF121216),
+      backgroundColor: theme.colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
+      builder: (modalContext) {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 20),
           child: Column(
@@ -157,17 +179,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 20),
               Text(
-                isPickup 
+                isPickup
                     ? l10n.selectPickupLocation
                     : l10n.selectReturnLocation,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -182,23 +204,29 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     final isSelected = isPickup
                         ? _pickupLocation == location
                         : _returnLocation == location;
-                    
+
                     return ListTile(
                       leading: Icon(
                         Icons.place,
-                        color: isSelected ? const Color(0xFF7A3BE6) : Colors.white54,
+                        color: isSelected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface
+                                .withValues(alpha: 0.6),
                       ),
                       title: Text(
                         location,
                         style: TextStyle(
-                          color: isSelected ? const Color(0xFF7A3BE6) : Colors.white,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurface,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check, color: Color(0xFF7A3BE6))
+                          ? Icon(Icons.check, color: theme.colorScheme.primary)
                           : null,
-                      onTap: () => Navigator.pop(context, location),
+                      onTap: () => Navigator.pop(modalContext, location),
                     );
                   },
                 ),
@@ -271,22 +299,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     final double buttonHeight = (56 * scale).clamp(44.0, 60.0);
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0D),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 20 * scale),
+          icon: Icon(Icons.arrow_back_ios,
+              color: theme.colorScheme.onSurface, size: 20 * scale),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           l10n.rentalDetails,
           style: TextStyle(
-            color: Colors.white,
+            color: theme.colorScheme.onSurface,
             fontSize: 20 * scale,
             fontWeight: FontWeight.w600,
           ),
@@ -327,7 +357,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Text(
                 l10n.durationDays(_numberOfDays),
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   fontSize: 16 * scale,
                   fontWeight: FontWeight.w500,
                 ),
@@ -338,10 +368,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Container(
                 padding: EdgeInsets.all(12 * scale),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF121216),
+                  color: theme.colorScheme.surfaceVariant,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Colors.white12,
+                    color: theme.colorScheme.outline.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -349,7 +379,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Icon(
                       Icons.info_outline,
-                      color: Colors.white54,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       size: 20 * scale,
                     ),
                     SizedBox(width: 12 * scale),
@@ -357,7 +387,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       child: Text(
                         l10n.durationPriceUpdateInfo,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.7),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.7),
                           fontSize: 13 * scale,
                         ),
                       ),
@@ -391,10 +422,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Container(
                 padding: EdgeInsets.all(20 * scale),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF121216),
+                  color: theme.colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white12,
+                    color: theme.colorScheme.outline.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -404,7 +435,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Text(
                       l10n.priceSummary,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: theme.colorScheme.onSurface,
                         fontSize: 18 * scale,
                         fontWeight: FontWeight.bold,
                       ),
@@ -437,7 +468,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 16 * scale),
-                      child: const Divider(color: Colors.white12, height: 1),
+                      child: Divider(
+                          color:
+                              theme.colorScheme.outline.withValues(alpha: 0.3),
+                          height: 1),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -445,7 +479,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Text(
                           l10n.totalPrice,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: theme.colorScheme.onSurface,
                             fontSize: 16 * scale,
                             fontWeight: FontWeight.bold,
                           ),
@@ -460,8 +494,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   : l10n.willCalculateAutomatically,
                               style: TextStyle(
                                 color: _numberOfDays > 0
-                                    ? const Color(0xFF7A3BE6)
-                                    : Colors.white54,
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.5),
                                 fontSize: 16 * scale,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -480,12 +515,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 width: double.infinity,
                 height: buttonHeight,
                 child: ElevatedButton(
-                  onPressed: _isFormValid && !_isProcessing
-                      ? _confirmRental
-                      : null,
+                  onPressed:
+                      _isFormValid && !_isProcessing ? _confirmRental : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7A3BE6),
-                    disabledBackgroundColor: const Color(0xFF7A3BE6).withOpacity(0.3),
+                    backgroundColor: theme.colorScheme.primary,
+                    disabledBackgroundColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12 * scale),
                     ),
@@ -499,7 +534,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           width: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
                       : FittedBox(
@@ -529,6 +565,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required VoidCallback onTap,
     required AppLocalizations l10n,
   }) {
+    final theme = Theme.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     return Column(
@@ -537,7 +574,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white70,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 14 * scale,
             fontWeight: FontWeight.w500,
           ),
@@ -547,12 +584,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           onTap: onTap,
           borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 14 * scale),
+            padding: EdgeInsets.symmetric(
+                horizontal: 12 * scale, vertical: 14 * scale),
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: const Color(0xFF7A3BE6),
+                color: theme.colorScheme.primary,
                 width: 1.5,
               ),
             ),
@@ -564,13 +602,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ? DateFormat('MM/dd/yyyy').format(date)
                       : l10n.datePlaceholder,
                   style: TextStyle(
-                    color: date != null ? Colors.white : Colors.white38,
+                    color: date != null
+                        ? theme.colorScheme.onSurface
+                        : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                     fontSize: 14 * scale,
                   ),
                 ),
                 Icon(
                   Icons.calendar_today,
-                  color: const Color(0xFF7A3BE6),
+                  color: theme.colorScheme.primary,
                   size: 18 * scale,
                 ),
               ],
@@ -588,6 +628,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required IconData icon,
     required AppLocalizations l10n,
   }) {
+    final theme = Theme.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     return Column(
@@ -596,7 +637,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white70,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 14 * scale,
             fontWeight: FontWeight.w500,
           ),
@@ -606,12 +647,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           onTap: onTap,
           borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 14 * scale),
+            padding: EdgeInsets.symmetric(
+                horizontal: 12 * scale, vertical: 14 * scale),
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: const Color(0xFF7A3BE6),
+                color: theme.colorScheme.primary,
                 width: 1.5,
               ),
             ),
@@ -622,14 +664,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: Text(
                     value ?? l10n.selectLocation,
                     style: TextStyle(
-                      color: value != null ? Colors.white : Colors.white38,
+                      color: value != null
+                          ? theme.colorScheme.onSurface
+                          : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                       fontSize: 14 * scale,
                     ),
                   ),
                 ),
                 Icon(
                   icon == Icons.arrow_downward ? Icons.arrow_drop_down : icon,
-                  color: const Color(0xFF7A3BE6),
+                  color: theme.colorScheme.primary,
                   size: 20 * scale,
                 ),
               ],
@@ -641,6 +685,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _buildPriceRow(String label, String value) {
+    final theme = Theme.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     return Row(
@@ -649,14 +694,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white70,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 15 * scale,
           ),
         ),
         Text(
           value,
           style: TextStyle(
-            color: Colors.white,
+            color: theme.colorScheme.onSurface,
             fontSize: 15 * scale,
             fontWeight: FontWeight.w600,
           ),

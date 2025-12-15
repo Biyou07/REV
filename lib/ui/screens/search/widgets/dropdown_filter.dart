@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class DropdownFilter extends StatelessWidget {
   final String label;
@@ -17,13 +17,14 @@ class DropdownFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           style: TextStyle(
-            color: AppColors.pureWhite.withOpacity(0.8),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -31,10 +32,10 @@ class DropdownFilter extends StatelessWidget {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.pureBlack,
+            color: theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: Colors.white.withOpacity(0.1),
+              color: theme.colorScheme.outline.withValues(alpha: 0.3),
             ),
           ),
           child: DropdownButtonFormField<String>(
@@ -46,22 +47,22 @@ class DropdownFilter extends StatelessWidget {
                 vertical: 12,
               ),
             ),
-            dropdownColor: AppColors.navbarBackground,
-            style: const TextStyle(
-              color: AppColors.pureWhite,
+            dropdownColor: theme.colorScheme.surface,
+            style: TextStyle(
+              color: theme.colorScheme.onSurface,
               fontSize: 14,
             ),
             icon: Icon(
               Icons.keyboard_arrow_down,
-              color: AppColors.pureWhite.withOpacity(0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             items: [
               DropdownMenuItem<String>(
                 value: null,
                 child: Text(
-                  'Select $label',
+                  '${AppLocalizations.of(context)!.select} $label',
                   style: TextStyle(
-                    color: AppColors.pureWhite.withOpacity(0.5),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -77,4 +78,3 @@ class DropdownFilter extends StatelessWidget {
     );
   }
 }
-

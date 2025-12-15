@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class ProviderInfoCard extends StatelessWidget {
   final String agencyName;
@@ -39,7 +40,7 @@ class ProviderInfoCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Rental Provider',
+                  AppLocalizations.of(context)!.rentalProvider,
                   style: TextStyle(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     fontSize: 14,
@@ -70,7 +71,7 @@ class ProviderInfoCard extends StatelessWidget {
               ),
               if (reviewsCount != null)
                 Text(
-                  '$reviewsCount reviews',
+                  '$reviewsCount ${AppLocalizations.of(context)!.reviews}',
                   style: TextStyle(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     fontSize: 12,

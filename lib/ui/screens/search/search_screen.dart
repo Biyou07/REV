@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../Bloc/home_state/home_data_state.dart';
 import '../../../Bloc/search_cubit/search_cubit.dart';
 import '../../../Bloc/search_cubit/search_state.dart';
-import '../../../core/constants/constants.dart';
 import '../../../data/datasources/local/database_service.dart';
 import '../../controllers/home_controllers/home_car_card_controller.dart';
 import 'widgets/search_input.dart';
@@ -56,177 +56,189 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
         BlocProvider(create: (context) => SearchCubit()),
       ],
-      child: Scaffold(
-        backgroundColor: AppColors.pureBlack,
-        appBar: AppBar(
-          elevation: 0,
-          backgroundColor: AppColors.pureBlack,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back,
-              color: AppColors.pureWhite,
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          return Scaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            appBar: AppBar(
+              elevation: 0,
+              backgroundColor: Colors.transparent,
+              leading: IconButton(
+                icon: Icon(
+                  Icons.arrow_back,
+                  color: theme.colorScheme.onSurface,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: Text(
+                AppLocalizations.of(context)!.searchCars,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              actions: [
+                BlocBuilder<SearchCubit, SearchState>(
+                  builder: (context, searchState) {
+                    return IconButton(
+                      icon: Icon(
+                        searchState.showFilters
+                            ? Icons.filter_list
+                            : Icons.filter_list_outlined,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                      onPressed: () {
+                        context.read<SearchCubit>().toggleFilters();
+                      },
+                    );
+                  },
+                ),
+              ],
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Container(
+                  height: 1,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+                ),
+              ),
             ),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          title: Text(
-            'Search Cars',
-            style: TextStyle(
-              color: AppColors.pureWhite,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          actions: [
-            BlocBuilder<SearchCubit, SearchState>(
-              builder: (context, searchState) {
-                return IconButton(
-                  icon: Icon(
-                    searchState.showFilters
-                        ? Icons.filter_list
-                        : Icons.filter_list_outlined,
-                    color: AppColors.pureWhite,
-                  ),
-                  onPressed: () {
-                    context.read<SearchCubit>().toggleFilters();
+            body: BlocBuilder<HomeDataCubit, HomeDataState>(
+              builder: (context, homeState) {
+                if (homeState.isLoading) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: theme.colorScheme.primary,
+                    ),
+                  );
+                }
+
+                if (homeState.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: theme.colorScheme.error,
+                          size: 64,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          AppLocalizations.of(context)!.failedToLoadCars,
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.8),
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () =>
+                              context.read<HomeDataCubit>().loadAllCategories(),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary,
+                          ),
+                          child: Text(AppLocalizations.of(context)!.retry),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return BlocBuilder<SearchCubit, SearchState>(
+                  builder: (context, searchState) {
+                    final searchCubit = context.read<SearchCubit>();
+                    final filteredCars = searchCubit.getFilteredCars(homeState);
+
+                    return Column(
+                      children: [
+                        // Search Input Field
+                        BlocBuilder<SearchCubit, SearchState>(
+                          builder: (context, state) {
+                            _syncControllerWithState(state);
+                            return SearchInput(
+                              controller: _searchController,
+                              focusNode: _searchFocusNode,
+                              onChanged: (value) {
+                                searchCubit.updateSearchQuery(value);
+                              },
+                            );
+                          },
+                        ),
+
+                        // Filters Section (collapsible)
+                        if (searchState.showFilters)
+                          Flexible(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight:
+                                    MediaQuery.of(context).size.height * 0.5,
+                              ),
+                              child: const FiltersSection(),
+                            ),
+                          ),
+
+                        // Results Section
+                        Expanded(
+                          child: filteredCars.isEmpty
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.search_off,
+                                        size: 80,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.24),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        AppLocalizations.of(context)!
+                                            .noCarsFound,
+                                        style: TextStyle(
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.6),
+                                          fontSize: 18,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Try adjusting your search or filters',
+                                        style: TextStyle(
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.4),
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : ListView.builder(
+                                  padding: const EdgeInsets.all(16),
+                                  itemCount: filteredCars.length,
+                                  itemBuilder: (context, index) {
+                                    final car = filteredCars[index];
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 16),
+                                      child: HomeCarCardController.buildCarCard(
+                                        context,
+                                        car,
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    );
                   },
                 );
               },
             ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: Colors.white.withOpacity(0.12),
-            ),
-          ),
-        ),
-        body: BlocBuilder<HomeDataCubit, HomeDataState>(
-          builder: (context, homeState) {
-            if (homeState.isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primary,
-                ),
-              );
-            }
-
-            if (homeState.hasError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color: Colors.red,
-                      size: 64,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Failed to load cars',
-                      style: TextStyle(
-                        color: AppColors.pureWhite.withOpacity(0.8),
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => context.read<HomeDataCubit>().loadAllCategories(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                      ),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            return BlocBuilder<SearchCubit, SearchState>(
-              builder: (context, searchState) {
-                final searchCubit = context.read<SearchCubit>();
-                final filteredCars = searchCubit.getFilteredCars(homeState);
-                final homeCubit = context.read<HomeDataCubit>();
-
-                return Column(
-                  children: [
-                    // Search Input Field
-                    BlocBuilder<SearchCubit, SearchState>(
-                      builder: (context, state) {
-                        _syncControllerWithState(state);
-                        return SearchInput(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          onChanged: (value) {
-                            searchCubit.updateSearchQuery(value);
-                          },
-                        );
-                      },
-                    ),
-
-                    // Filters Section (collapsible)
-                    if (searchState.showFilters)
-                      Flexible(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: MediaQuery.of(context).size.height * 0.5,
-                          ),
-                          child: const FiltersSection(),
-                        ),
-                      ),
-
-                    // Results Section
-                    Expanded(
-                      child: filteredCars.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search_off,
-                                    size: 80,
-                                    color: AppColors.pureWhite.withOpacity(0.3),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'No cars found',
-                                    style: TextStyle(
-                                      color: AppColors.pureWhite.withOpacity(0.6),
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Try adjusting your search or filters',
-                                    style: TextStyle(
-                                      color: AppColors.pureWhite.withOpacity(0.4),
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: filteredCars.length,
-                              itemBuilder: (context, index) {
-                                final car = filteredCars[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: HomeCarCardController.buildCarCard(
-                                    context,
-                                    car,
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
-        ),
+          );
+        },
       ),
     );
   }

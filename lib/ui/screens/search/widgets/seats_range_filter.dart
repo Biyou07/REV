@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class SeatsRangeFilter extends StatelessWidget {
   final RangeValues values;
@@ -13,13 +13,14 @@ class SeatsRangeFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Seats Range',
+          AppLocalizations.of(context)!.seatsRange,
           style: TextStyle(
-            color: AppColors.pureWhite.withOpacity(0.8),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -30,11 +31,11 @@ class SeatsRangeFilter extends StatelessWidget {
           min: 2,
           max: 9,
           divisions: 7,
-          activeColor: AppColors.primary,
-          inactiveColor: AppColors.primary.withOpacity(0.3),
+          activeColor: theme.colorScheme.primary,
+          inactiveColor: theme.colorScheme.primary.withValues(alpha: 0.3),
           labels: RangeLabels(
-            '${values.start.toInt()} seats',
-            '${values.end.toInt()} seats',
+            '${values.start.toInt()} ${AppLocalizations.of(context)!.seats}',
+            '${values.end.toInt()} ${AppLocalizations.of(context)!.seats}',
           ),
           onChanged: onChanged,
         ),
@@ -42,16 +43,16 @@ class SeatsRangeFilter extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${values.start.toInt()} seats',
+              '${values.start.toInt()} ${AppLocalizations.of(context)!.seats}',
               style: TextStyle(
-                color: AppColors.pureWhite.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 12,
               ),
             ),
             Text(
-              '${values.end.toInt()} seats',
+              '${values.end.toInt()} ${AppLocalizations.of(context)!.seats}',
               style: TextStyle(
-                color: AppColors.pureWhite.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 12,
               ),
             ),
@@ -61,4 +62,3 @@ class SeatsRangeFilter extends StatelessWidget {
     );
   }
 }
-

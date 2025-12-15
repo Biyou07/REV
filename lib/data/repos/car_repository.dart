@@ -52,7 +52,7 @@ class CarRepository {
       LEFT JOIN car_images ci
         ON c.id = ci.car_id AND ci.is_main = 1
       WHERE c.category = ?
-      ORDER BY c.created_at DESC;
+      ORDER BY c.id ASC;
     ''', [category]);
 
     return result.map((row) {
@@ -63,8 +63,7 @@ class CarRepository {
 
       if (pricingJson != null) {
         try {
-          final pricingData =
-              jsonDecode(pricingJson) as Map<String, dynamic>;
+          final pricingData = jsonDecode(pricingJson) as Map<String, dynamic>;
 
           numOfDays = (pricingData['numOfDays'] as num?)?.toInt() ?? 1;
           price = (pricingData['price'] as num?)?.toDouble() ?? 0.0;
@@ -84,7 +83,6 @@ class CarRepository {
     }).toList();
   }
 
-
   /// Get car by ID
   Future<CarPreview?> getCarById(int id) async {
     final db = await _database;
@@ -101,7 +99,7 @@ class CarRepository {
   /// Get detailed car information by ID with agency and image data
   Future<CarDetails?> getCarDetailsById(int id) async {
     final db = await _database;
-    
+
     final result = await db.rawQuery('''
       SELECT c.*, a.name AS agency_name, ci.image_url AS main_image
       FROM cars c
@@ -113,5 +111,4 @@ class CarRepository {
     if (result.isEmpty) return null;
     return CarDetails.fromMap(result.first);
   }
- 
 }

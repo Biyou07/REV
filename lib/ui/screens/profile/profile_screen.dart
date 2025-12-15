@@ -4,7 +4,6 @@ import 'package:rev/Bloc/profile_state/profile_cubit.dart';
 import 'package:rev/Bloc/profile_state/profile_state.dart';
 import 'package:rev/Bloc/prefrences_state/theme_cubit.dart';
 import 'package:rev/Bloc/prefrences_state/theme_state.dart';
-import 'package:rev/data/repos/user_repository.dart';
 import 'package:rev/Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/Bloc/rental_state/rental_state.dart';
 import 'package:rev/Bloc/prefrences_state/locale_cubit.dart';
@@ -17,6 +16,7 @@ import 'widgets/statistics_section.dart';
 import 'widgets/change_password_section.dart';
 import 'widgets/theme_section.dart';
 import 'widgets/language_section.dart';
+import '../../../generated/l10n/app_localizations.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -45,7 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Profile',
+          AppLocalizations.of(context)!.profile,
           style: TextStyle(
             color: theme.colorScheme.onSurface,
             fontSize: 24,
@@ -54,56 +54,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         centerTitle: true,
       ),
-      body: BlocListener<ProfileCubit, ProfileState>(
-        listener: (context, state) {
-          // Sync theme and language from user data to ThemeCubit and LocaleCubit
-          if (state.user != null && !state.isLoading) {
-            final user = state.user!;
-            
-            // Sync theme
-            if (user.theme != null) {
-              AppThemeMode? themeMode;
-              if (user.theme == 'Light') {
-                themeMode = AppThemeMode.light;
-              } else if (user.theme == 'Dark') {
-                themeMode = AppThemeMode.dark;
-              } else if (user.theme == 'System') {
-                themeMode = AppThemeMode.system;
-              }
-              if (themeMode != null && context.read<ThemeCubit>().state.themeMode != themeMode) {
-                context.read<ThemeCubit>().setThemeMode(themeMode);
-              }
-            }
-            
-            // Sync language
-            if (user.language != null) {
-              final locale = Locale(user.language!);
-              if (context.read<LocaleCubit>().state.locale.languageCode != user.language) {
-                context.read<LocaleCubit>().setLocale(locale);
-              }
-            }
+      body: BlocBuilder<ProfileCubit, ProfileState>(
+        builder: (context, profileState) {
+          final user = profileState.user;
+
+          if (profileState.isLoading && user == null) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.primary,
+              ),
+            );
           }
-        },
-        child: BlocBuilder<ProfileCubit, ProfileState>(
-          builder: (context, profileState) {
-            final user = profileState.user;
 
-            if (profileState.isLoading && user == null) {
-              return Center(
-                child: CircularProgressIndicator(
-                  color: theme.colorScheme.primary,
-                ),
-              );
-            }
-
-            if (user == null) {
-              return Center(
-                child: Text(
-                  'No user data available',
-                  style: TextStyle(color: theme.colorScheme.onSurface),
-                ),
-              );
-            }
+          if (user == null) {
+            return Center(
+              child: Text(
+                AppLocalizations.of(context)!.noUserDataAvailable,
+                style: TextStyle(color: theme.colorScheme.onSurface),
+              ),
+            );
+          }
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -117,7 +87,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   user: user,
                   isEditing: profileState.isEditing,
                   onEdit: () => context.read<ProfileCubit>().startEditing(),
-                  onSave: (name) => context.read<ProfileCubit>().updateName(name),
+                  onSave: (name) =>
+                      context.read<ProfileCubit>().updateName(name),
                   onCancel: () => context.read<ProfileCubit>().cancelEditing(),
                 ),
                 const SizedBox(height: 20),
@@ -147,17 +118,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     return ThemeSection(
                       currentTheme: themeState.themeMode,
                       onThemeChanged: (mode) {
+                        // ThemeCubit now handles both UI update and database save
                         context.read<ThemeCubit>().setThemeMode(mode);
-                        // Save to database
-                        final userId = profileState.user?.id;
-                        if (userId != null) {
-                          final themeString = mode == AppThemeMode.light
-                              ? 'Light'
-                              : mode == AppThemeMode.dark
-                                  ? 'Dark'
-                                  : 'System';
-                          context.read<ProfileCubit>().updateTheme(themeString);
-                        }
                       },
                     );
                   },
@@ -170,12 +132,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     return LanguageSection(
                       currentLocale: localeState.locale,
                       onLanguageChanged: (locale) {
+                        // LocaleCubit now handles both UI update and database save
                         context.read<LocaleCubit>().setLocale(locale);
-                        // Save to database
-                        final userId = profileState.user?.id;
-                        if (userId != null) {
-                          context.read<ProfileCubit>().updateLanguage(locale.languageCode);
-                        }
                       },
                     );
                   },
@@ -186,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 32),
                   child: CustomButton(
-                    label: 'Log Out',
+                    label: AppLocalizations.of(context)!.logOut,
                     onPressed: () => _showLogoutDialog(context),
                     backgroundColor: theme.colorScheme.error,
                     foregroundColor: theme.colorScheme.onError,
@@ -195,8 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           );
-          },
-        ),
+        },
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
     );
@@ -212,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           borderRadius: BorderRadius.circular(20),
         ),
         title: Text(
-          'Log Out',
+          AppLocalizations.of(context)!.logOutTitle,
           style: TextStyle(
             color: theme.colorScheme.onSurface,
             fontSize: 22,
@@ -220,7 +177,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         content: Text(
-          'Are you sure you want to log out?',
+          AppLocalizations.of(context)!.logOutConfirmation,
           style: TextStyle(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             fontSize: 16,
@@ -230,7 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(
-              'Cancel',
+              AppLocalizations.of(context)!.cancel,
               style: TextStyle(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 16,
@@ -246,9 +203,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 (route) => false,
               );
             },
-            child: const Text(
-              'Log Out',
-              style: TextStyle(
+            child: Text(
+              AppLocalizations.of(context)!.logOut,
+              style: const TextStyle(
                 color: Color(0xFFE74C3C),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

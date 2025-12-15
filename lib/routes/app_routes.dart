@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../ui/screens/welcome/splash_screen.dart';
 import '../ui/screens/welcome/welcome_screen.dart';
 import '../ui/screens/auth/login_screen.dart';
@@ -9,6 +10,9 @@ import '../ui/screens/rentals/screens/my_favourites.dart';
 import '../ui/screens/rentals/screens/my_rentals_screen.dart';
 import '../ui/screens/profile/profile_screen.dart';
 import '../ui/screens/search/search_screen.dart';
+import '../Bloc/prefrences_state/theme_cubit.dart';
+import '../Bloc/prefrences_state/locale_cubit.dart';
+import '../data/services/session_service.dart';
 
 /// Centralized route configuration class for scalable routing
 class AppRoutes {
@@ -109,8 +113,21 @@ class SplashScreenWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SplashScreen(
-      onFinished: () {
-        Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
+      onFinished: () async {
+        // Check if user is logged in
+        final userId = SessionService.getCurrentUserId();
+
+        if (userId != null) {
+          // User is logged in, load their preferences
+          await context.read<ThemeCubit>().loadThemePreference();
+          await context.read<LocaleCubit>().loadLocalePreference();
+
+          // Navigate to home
+          Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+        } else {
+          // User not logged in, go to welcome screen with defaults (dark + english)
+          Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
+        }
       },
       transitionDelay: const Duration(seconds: 2),
     );

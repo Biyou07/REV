@@ -67,8 +67,6 @@ test_driver/
 *.freezed.dart
 *.config.dart
 *.mocks.dart
-lib/generated/
-.fvm/
 
 # Database files
 *.db

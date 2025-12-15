@@ -4,7 +4,9 @@ import 'package:rev/data/repos/user_repository.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/sign_up_cubit.dart';
 import '../../../Bloc/auth_state/sign_up_state.dart';
-import '../../../data/repos/user_repository.dart';
+import '../../../Bloc/prefrences_state/theme_cubit.dart';
+import '../../../Bloc/prefrences_state/locale_cubit.dart';
+import '../../../generated/l10n/app_localizations.dart';
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
@@ -39,6 +41,10 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
       listener: (context, state) {
         if (state.ok) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
+            // Load user preferences after successful signup
+            context.read<ThemeCubit>().loadThemePreference();
+            context.read<LocaleCubit>().loadLocalePreference();
+
             Navigator.of(context).pushReplacementNamed('/home');
             context.read<SignUpCubit>().resetSubmission();
           });
@@ -59,7 +65,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
             elevation: 0,
             backgroundColor: Colors.transparent,
             foregroundColor: theme.colorScheme.onSurface,
-            title: Text('Sign Up', style: TextStyle(color: theme.colorScheme.onSurface)),
+            title: Text(AppLocalizations.of(context)!.signUp,
+                style: TextStyle(color: theme.colorScheme.onSurface)),
             centerTitle: false,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
@@ -79,9 +86,11 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       .inputDecorationTheme
                       .copyWith(
                         labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withOpacity(0.85)),
+                            color:
+                                theme.colorScheme.onSurface.withOpacity(0.85)),
                         hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                            color:
+                                theme.colorScheme.onSurface.withOpacity(0.7)),
                         helperStyle: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurface.withOpacity(0.6),
                             fontSize: 11),
@@ -91,7 +100,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide(
-                            color: theme.colorScheme.onSurface.withOpacity(0.18),
+                            color:
+                                theme.colorScheme.onSurface.withOpacity(0.18),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -116,15 +126,16 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       BlocBuilder<SignUpCubit, SignUpState>(
                         builder: (context, state) {
                           return TextFormField(
-                            style: TextStyle(color: theme.colorScheme.onSurface),
+                            style:
+                                TextStyle(color: theme.colorScheme.onSurface),
                             keyboardType: TextInputType.emailAddress,
                             validator: cubit.validateEmail,
                             textInputAction: TextInputAction.next,
                             onChanged: cubit.updateEmail,
                             decoration: InputDecoration(
-                              labelText: 'Email',
-                              helperText:
-                                  "Enter your first name as it appears in your driver's licence",
+                              labelText: AppLocalizations.of(context)!.email,
+                              helperText: AppLocalizations.of(context)!
+                                  .emailDriversLicenseHint,
                               prefixIcon: const Icon(Icons.email_outlined),
                               errorText: state.emailError,
                             ),
@@ -137,10 +148,10 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         validator: cubit.validateFirstName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateFirstName,
-                        decoration: const InputDecoration(
-                          labelText: 'First name',
-                          helperText:
-                              "Enter your last name as it appears in your driver's licence",
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)!.firstName,
+                          helperText: AppLocalizations.of(context)!
+                              .lastNameDriversLicenseHint,
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
@@ -155,9 +166,10 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           cubit.updateConfirmPassword(value);
                         },
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: AppLocalizations.of(context)!.password,
                           prefixIcon: Icon(Icons.lock_outline,
-                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7)),
                           suffixIcon: IconButton(
                             onPressed: () =>
                                 setState(() => _obscure = !_obscure),
@@ -179,9 +191,11 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         onChanged: cubit.updateConfirmPassword,
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: 'Confirm password',
+                          labelText:
+                              AppLocalizations.of(context)!.confirmPassword,
                           prefixIcon: Icon(Icons.lock_outline,
-                              color: theme.colorScheme.onSurface.withOpacity(0.7)),
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7)),
                           suffixIcon: IconButton(
                             onPressed: () => setState(
                               () => _obscureConfirm = !_obscureConfirm,

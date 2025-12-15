@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/user_repository.dart';
+import '../../data/services/session_service.dart';
 import 'sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
@@ -64,8 +65,8 @@ class SignUpCubit extends Cubit<SignUpState> {
   }
 
   /// ----------------------------
-/// Submit (Sign Up)
-/// ----------------------------
+  /// Submit (Sign Up)
+  /// ----------------------------
   Future<void> submit() async {
     final form = formKey.currentState;
     if (form == null) {
@@ -101,6 +102,9 @@ class SignUpCubit extends Cubit<SignUpState> {
       );
 
       print('User created with ID: $id');
+
+      // Save the session
+      SessionService.setCurrentUserId(id);
 
       emit(state.copyWith({
         'isSubmitting': false,

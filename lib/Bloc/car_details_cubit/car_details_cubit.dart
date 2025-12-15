@@ -16,10 +16,10 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
   /// Load car details from database by ID
   Future<void> loadCarDetails(int carId) async {
     emit(state.copyWith(isLoading: true, error: null));
-    
+
     try {
       final carDetails = await carRepository.getCarDetailsById(carId);
-      
+
       if (carDetails == null) {
         emit(state.copyWith(
           isLoading: false,
@@ -44,10 +44,10 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
   /// Toggle favorite status for this car
   void toggleFavorite() {
     if (state.carDetails == null) return;
-    
+
     final carId = state.carDetails!.id;
     rentalCubit.toggleFavorite(carId);
-    
+
     emit(state.copyWith(
       isFavorite: rentalCubit.isFavorite(carId),
     ));
@@ -62,12 +62,12 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
   Map<String, String> getCarSpecs() {
     final car = state.carDetails;
     if (car == null) return {};
-    
+
     return {
       'Transmission': car.transmission ?? 'N/A',
       'Fuel Type': car.fuelType ?? 'N/A',
-      'Seats': car.seats != null ? '${car.seats} seats' : 'N/A',
-      'Doors': car.doors != null ? '${car.doors} doors' : 'N/A',
+      'Seats': car.seats != null ? '${car.seats}' : 'N/A',
+      'Doors': car.doors != null ? '${car.doors}' : 'N/A',
       'Color': car.color ?? 'N/A',
     };
   }

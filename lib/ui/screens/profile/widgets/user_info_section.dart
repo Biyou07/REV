@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../data/models/user_model.dart';
 import '../../../shared_widgets/custom_button.dart';
 import '../../../shared_widgets/custom_text_field.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class UserInfoSection extends StatefulWidget {
   final UserModel user;
@@ -78,7 +79,7 @@ class _UserInfoSectionState extends State<UserInfoSection> {
           if (widget.isEditing)
             CustomTextField(
               controller: _nameController,
-              label: 'Name',
+              label: AppLocalizations.of(context)!.name,
               prefixIcon: Icons.person,
             )
           else
@@ -121,13 +122,13 @@ class _UserInfoSectionState extends State<UserInfoSection> {
             ),
             _InfoRow(
               icon: Icons.person_outline,
-              label: 'First Name',
+              label: AppLocalizations.of(context)!.firstName,
               value: widget.user.firstName,
             ),
             const SizedBox(height: 20),
             _InfoRow(
               icon: Icons.email_outlined,
-              label: 'Email Address',
+              label: AppLocalizations.of(context)!.emailAddress,
               value: widget.user.email,
             ),
           ],
@@ -138,7 +139,7 @@ class _UserInfoSectionState extends State<UserInfoSection> {
               children: [
                 Expanded(
                   child: CustomButton(
-                    label: 'Cancel',
+                    label: AppLocalizations.of(context)!.cancel,
                     onPressed: () {
                       _nameController.text = widget.user.firstName;
                       widget.onCancel();
@@ -150,7 +151,7 @@ class _UserInfoSectionState extends State<UserInfoSection> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: CustomButton(
-                    label: 'Save',
+                    label: AppLocalizations.of(context)!.save,
                     onPressed: () {
                       if (_nameController.text.trim().isNotEmpty) {
                         widget.onSave(_nameController.text.trim());

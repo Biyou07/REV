@@ -38,7 +38,7 @@ class FavoritesRepository {
   /// Returns CarPreview objects by joining with cars table
   Future<List<CarPreview>> getFavorites(int userId) async {
     final db = await _database;
-    
+
     final result = await db.rawQuery('''
       SELECT c.*, a.name AS agency_name, ci.image_url AS main_image
       FROM favorits f
@@ -46,7 +46,7 @@ class FavoritesRepository {
       LEFT JOIN agencies a ON c.agency_id = a.id
       LEFT JOIN car_images ci ON c.id = ci.car_id AND ci.is_main = 1
       WHERE f.user_id = ?
-      ORDER BY c.created_at DESC
+      ORDER BY c.id DESC
     ''', [userId]);
 
     return result.map((row) {

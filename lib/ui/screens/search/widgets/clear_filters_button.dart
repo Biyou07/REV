@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class ClearFiltersButton extends StatelessWidget {
   final VoidCallback onPressed;
@@ -11,11 +11,12 @@ class ClearFiltersButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         side: BorderSide(
-          color: AppColors.primary,
+          color: theme.colorScheme.primary,
           width: 1.5,
         ),
         shape: RoundedRectangleBorder(
@@ -24,9 +25,9 @@ class ClearFiltersButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
       ),
       child: Text(
-        'Clear All Filters',
+        AppLocalizations.of(context)!.clearAllFilters,
         style: TextStyle(
-          color: AppColors.primary,
+          color: theme.colorScheme.primary,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
@@ -34,4 +35,3 @@ class ClearFiltersButton extends StatelessWidget {
     );
   }
 }
-

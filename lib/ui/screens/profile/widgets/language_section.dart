@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class LanguageSection extends StatelessWidget {
   final Locale currentLocale;
@@ -71,7 +72,7 @@ class LanguageSection extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Language',
+                AppLocalizations.of(context)!.language,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
                   fontSize: 20,
@@ -83,7 +84,7 @@ class LanguageSection extends StatelessWidget {
           const SizedBox(height: 20),
           LanguageOption(
             label: _getLanguageName('en'),
-            nativeLabel: 'English',
+            nativeLabel: AppLocalizations.of(context)!.english,
             icon: _getLanguageIcon('en'),
             languageCode: 'en',
             isSelected: currentLocale.languageCode == 'en',
@@ -101,7 +102,7 @@ class LanguageSection extends StatelessWidget {
           const SizedBox(height: 12),
           LanguageOption(
             label: _getLanguageName('fr'),
-            nativeLabel: 'Français',
+            nativeLabel: AppLocalizations.of(context)!.french,
             icon: _getLanguageIcon('fr'),
             languageCode: 'fr',
             isSelected: currentLocale.languageCode == 'fr',
@@ -147,9 +148,7 @@ class LanguageOption extends StatelessWidget {
               : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected
-                ? primaryColor
-                : onSurface.withValues(alpha: 0.1),
+            color: isSelected ? primaryColor : onSurface.withValues(alpha: 0.1),
             width: isSelected ? 2 : 1,
           ),
         ),

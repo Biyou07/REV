@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../Bloc/car_details_cubit/car_details_cubit.dart'; 
+import '../../../../generated/l10n/app_localizations.dart';
+import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 
 class CarSpecsGrid extends StatelessWidget {
@@ -12,7 +13,7 @@ class CarSpecsGrid extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<CarDetailsCubit>();
         final specs = cubit.getCarSpecs();
-        
+
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -22,23 +23,27 @@ class CarSpecsGrid extends StatelessWidget {
           child: Column(
             children: [
               _buildSpecRow(
+                context,
                 Icons.settings,
-                'Transmission',
-                specs['Transmission'] ?? 'N/A',
+                AppLocalizations.of(context)!.transmission,
+                specs['Transmission'] ??
+                    AppLocalizations.of(context)!.notAvailable,
                 Icons.event_seat,
-                'Seats',
-                specs['Seats'] ?? 'N/A',
+                AppLocalizations.of(context)!.seats,
+                specs['Seats'] ?? AppLocalizations.of(context)!.notAvailable,
               ),
               const SizedBox(height: 16),
               Container(height: 1, color: const Color(0xFF7A3BE6)),
               const SizedBox(height: 16),
               _buildSpecRow(
+                context,
                 Icons.local_gas_station,
-                'Fuel Type',
-                specs['Fuel Type'] ?? 'N/A',
+                AppLocalizations.of(context)!.fuelTypeAttr,
+                specs['Fuel Type'] ??
+                    AppLocalizations.of(context)!.notAvailable,
                 Icons.door_front_door,
-                'Doors',
-                specs['Doors'] ?? 'N/A',
+                AppLocalizations.of(context)!.doors,
+                specs['Doors'] ?? AppLocalizations.of(context)!.notAvailable,
               ),
             ],
           ),
@@ -48,11 +53,12 @@ class CarSpecsGrid extends StatelessWidget {
   }
 
   Widget _buildSpecRow(
+    BuildContext context,
     IconData icon1,
-    String label1,
+    String? label1,
     String value1,
     IconData icon2,
-    String label2,
+    String? label2,
     String value2,
   ) {
     return Row(
@@ -64,26 +70,29 @@ class CarSpecsGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildSpecItem(IconData icon, String label, String value) {
+  Widget _buildSpecItem(IconData icon, String? label, String value) {
     return Builder(
       builder: (context) {
         final theme = Theme.of(context);
         return Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, color: theme.colorScheme.onSurface, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                    fontSize: 12,
+            if (label != null)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: theme.colorScheme.onSurface, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              )
+            else
+              Icon(icon, color: theme.colorScheme.onSurface, size: 20),
             const SizedBox(height: 8),
             Text(
               value,

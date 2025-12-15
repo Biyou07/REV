@@ -24,22 +24,23 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => RentalCubit()), // Legacy - now persists to DB
+        BlocProvider(
+            create: (_) => RentalCubit()), // Legacy - now persists to DB
         BlocProvider(
           create: (_) {
-            final userId = SessionService.getCurrentUserId();
+            final userId = SessionService.getCurrentUserId() ?? 0;
             return FavoritesCubit(
               favoritesRepository: FavoritesRepository(),
-              userId: userId!,
+              userId: userId,
             )..loadFavorites();
           },
         ),
         BlocProvider(
           create: (_) {
-            final userId = SessionService.getCurrentUserId();
+            final userId = SessionService.getCurrentUserId() ?? 0;
             return RentalsCubit(
               rentalsRepository: RentalsRepository(),
-              userId: userId!,
+              userId: userId,
             )..loadRentals();
           },
         ),

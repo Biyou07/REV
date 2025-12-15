@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rev/Bloc/prefrences_state/theme_state.dart'; // Adjust path if needed
+import '../../../../generated/l10n/app_localizations.dart';
 
 class ThemeSection extends StatelessWidget {
   final AppThemeMode currentTheme;
@@ -49,7 +50,7 @@ class ThemeSection extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Theme',
+                AppLocalizations.of(context)!.theme,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
                   fontSize: 20,
@@ -60,25 +61,25 @@ class ThemeSection extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           ThemeOption(
-            label: 'Light',
+            label: AppLocalizations.of(context)!.light,
             icon: Icons.light_mode,
-            description: 'Light background',
+            description: AppLocalizations.of(context)!.lightBackground,
             isSelected: currentTheme == AppThemeMode.light,
             onTap: () => onThemeChanged(AppThemeMode.light),
           ),
           const SizedBox(height: 12),
           ThemeOption(
-            label: 'Dark',
+            label: AppLocalizations.of(context)!.dark,
             icon: Icons.dark_mode,
-            description: 'Dark background',
+            description: AppLocalizations.of(context)!.darkBackground,
             isSelected: currentTheme == AppThemeMode.dark,
             onTap: () => onThemeChanged(AppThemeMode.dark),
           ),
           const SizedBox(height: 12),
           ThemeOption(
-            label: 'System',
+            label: AppLocalizations.of(context)!.system,
             icon: Icons.brightness_auto,
-            description: 'Follow system setting',
+            description: AppLocalizations.of(context)!.followSystemSetting,
             isSelected: currentTheme == AppThemeMode.system,
             onTap: () => onThemeChanged(AppThemeMode.system),
           ),
@@ -119,14 +120,13 @@ class ThemeOption extends StatelessWidget {
             : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isSelected
-              ? primaryColor
-              : onSurface.withValues(alpha: 0.1),
+          color: isSelected ? primaryColor : onSurface.withValues(alpha: 0.1),
           width: isSelected ? 2 : 1,
         ),
       ),
       child: Material(
-        color: Colors.transparent, // Important: keep transparent to see Container color
+        color: Colors
+            .transparent, // Important: keep transparent to see Container color
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -159,7 +159,8 @@ class ThemeOption extends StatelessWidget {
                         style: TextStyle(
                           color: onSurface,
                           fontSize: 16,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.normal,
                         ),
                       ),
                       const SizedBox(height: 2),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../domain/entities/rental.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class StatisticsSection extends StatelessWidget {
   final List<Rental> rentals;
@@ -61,7 +62,7 @@ class StatisticsSection extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Statistics',
+                AppLocalizations.of(context)!.statistics,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
                   fontSize: 20,
@@ -75,21 +76,21 @@ class StatisticsSection extends StatelessWidget {
             children: [
               Expanded(
                 child: StatCard(
-                  label: 'Total',
+                  label: AppLocalizations.of(context)!.total,
                   value: _getTotalRentals().toString(),
                   icon: Icons.directions_car,
                   color: const Color(0xFF7A3BE6),
-                  subtitle: 'Rentals',
+                  subtitle: AppLocalizations.of(context)!.rentals,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: StatCard(
-                  label: 'Active',
+                  label: AppLocalizations.of(context)!.active,
                   value: _getActiveRentals().toString(),
                   icon: Icons.check_circle,
                   color: const Color(0xFF2ECC71),
-                  subtitle: 'Ongoing',
+                  subtitle: AppLocalizations.of(context)!.ongoing,
                 ),
               ),
             ],
@@ -99,21 +100,21 @@ class StatisticsSection extends StatelessWidget {
             children: [
               Expanded(
                 child: StatCard(
-                  label: 'Cancelled',
+                  label: AppLocalizations.of(context)!.cancelled,
                   value: _getCancelledRentals().toString(),
                   icon: Icons.cancel,
                   color: const Color(0xFFE74C3C),
-                  subtitle: 'Rentals',
+                  subtitle: AppLocalizations.of(context)!.rentals,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: StatCard(
-                  label: 'Late',
+                  label: AppLocalizations.of(context)!.late,
                   value: _getLateRentals().toString(),
                   icon: Icons.warning_amber_rounded,
                   color: const Color(0xFFFFA500),
-                  subtitle: 'Overdue',
+                  subtitle: AppLocalizations.of(context)!.overdue,
                 ),
               ),
             ],

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'theme_state.dart';
+import '../../data/services/preferences_service.dart';
 
 class ThemeCubit extends Cubit<ThemeState> {
-  ThemeCubit() : super(_createInitialState()) {
-    _loadThemePreference();
-  }
+  final PreferencesService _preferencesService = PreferencesService();
+
+  ThemeCubit() : super(_createInitialState());
 
   static ThemeState _createInitialState() {
     return ThemeState(
@@ -152,21 +153,50 @@ class ThemeCubit extends Cubit<ThemeState> {
     );
   }
 
-  void _loadThemePreference() {
-    // In a real app, load from SharedPreferences
-    // For now, default to dark theme
-    emit(state.copyWith(themeMode: AppThemeMode.dark));
+  /// Load theme preference from database (called after login)
+  Future<void> loadThemePreference() async {
+    try {
+      final prefs = await _preferencesService.loadPreferences();
+      if (prefs != null && prefs.containsKey('theme')) {
+        final theme = prefs['theme'];
+        if (theme == 'Light') {
+          emit(state.copyWith(themeMode: AppThemeMode.light));
+        } else if (theme == 'System') {
+          emit(state.copyWith(themeMode: AppThemeMode.system));
+        } else {
+          emit(state.copyWith(themeMode: AppThemeMode.dark));
+        }
+      }
+    } catch (e) {
+      // Keep default theme if loading fails
+    }
   }
 
-  void setThemeMode(AppThemeMode mode) {
+  /// Set theme mode and save to database
+  Future<void> setThemeMode(AppThemeMode mode) async {
     emit(state.copyWith(themeMode: mode));
-    // In a real app, save to SharedPreferences
+
+    // Save to database
+    String themeString;
+    switch (mode) {
+      case AppThemeMode.light:
+        themeString = 'Light';
+        break;
+      case AppThemeMode.dark:
+        themeString = 'Dark';
+        break;
+      case AppThemeMode.system:
+        themeString = 'System';
+        break;
+    }
+    await _preferencesService.saveTheme(themeString);
   }
 
-  void toggleTheme() {
+  /// Toggle between light and dark theme
+  Future<void> toggleTheme() async {
     final newMode = state.themeMode == AppThemeMode.dark
         ? AppThemeMode.light
         : AppThemeMode.dark;
-    setThemeMode(newMode);
+    await setThemeMode(newMode);
   }
 }

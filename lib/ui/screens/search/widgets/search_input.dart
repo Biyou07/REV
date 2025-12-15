@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class SearchInput extends StatefulWidget {
   final TextEditingController controller;
@@ -36,32 +36,33 @@ class _SearchInputState extends State<SearchInput> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.navbarBackground,
+        color: theme.colorScheme.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
         controller: widget.controller,
         focusNode: widget.focusNode,
-        style: const TextStyle(color: AppColors.pureWhite),
+        style: TextStyle(color: theme.colorScheme.onSurface),
         decoration: InputDecoration(
-          hintText: 'Search cars...',
+          hintText: AppLocalizations.of(context)!.searchCarsHint,
           hintStyle: TextStyle(
-            color: AppColors.pureWhite.withOpacity(0.5),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
             fontSize: 14,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search,
-            color: AppColors.pureWhite,
+            color: theme.colorScheme.onSurface,
             size: 20,
           ),
           suffixIcon: widget.controller.text.isNotEmpty
               ? IconButton(
                   icon: Icon(
                     Icons.clear,
-                    color: AppColors.pureWhite.withOpacity(0.7),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     size: 20,
                   ),
                   onPressed: () {
@@ -84,4 +85,3 @@ class _SearchInputState extends State<SearchInput> {
     );
   }
 }
-

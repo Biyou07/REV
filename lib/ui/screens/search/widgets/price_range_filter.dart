@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/constants.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class PriceRangeFilter extends StatelessWidget {
   final RangeValues values;
@@ -13,13 +13,14 @@ class PriceRangeFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Price per Day (DA)',
+          AppLocalizations.of(context)!.pricePerDay,
           style: TextStyle(
-            color: AppColors.pureWhite.withOpacity(0.8),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -30,11 +31,11 @@ class PriceRangeFilter extends StatelessWidget {
           min: 0,
           max: 1000,
           divisions: 50,
-          activeColor: AppColors.primary,
-          inactiveColor: AppColors.primary.withOpacity(0.3),
+          activeColor: theme.colorScheme.primary,
+          inactiveColor: theme.colorScheme.primary.withValues(alpha: 0.3),
           labels: RangeLabels(
-            '${values.start.toInt()} DA',
-            '${values.end.toInt()} DA',
+            '${values.start.toInt()} ${AppLocalizations.of(context)!.dzd}',
+            '${values.end.toInt()} ${AppLocalizations.of(context)!.dzd}',
           ),
           onChanged: onChanged,
         ),
@@ -42,16 +43,16 @@ class PriceRangeFilter extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${values.start.toInt()} DA',
+              '${values.start.toInt()} ${AppLocalizations.of(context)!.dzd}',
               style: TextStyle(
-                color: AppColors.pureWhite.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.87),
                 fontSize: 12,
               ),
             ),
             Text(
-              '${values.end.toInt()} DA',
+              '${values.end.toInt()} ${AppLocalizations.of(context)!.dzd}',
               style: TextStyle(
-                color: AppColors.pureWhite.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.87),
                 fontSize: 12,
               ),
             ),
@@ -61,4 +62,3 @@ class PriceRangeFilter extends StatelessWidget {
     );
   }
 }
-

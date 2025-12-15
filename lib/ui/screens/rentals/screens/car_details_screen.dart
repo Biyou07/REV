@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
@@ -44,7 +45,8 @@ class CarDetailsScreen extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
-                  icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+                  icon: Icon(Icons.arrow_back_ios,
+                      color: theme.colorScheme.onSurface),
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
@@ -64,7 +66,8 @@ class CarDetailsScreen extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
-                  icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+                  icon: Icon(Icons.arrow_back_ios,
+                      color: theme.colorScheme.onSurface),
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
@@ -94,7 +97,7 @@ class CarDetailsScreen extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: theme.colorScheme.primary,
                       ),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context)!.retry),
                     ),
                   ],
                 ),
@@ -109,7 +112,7 @@ class CarDetailsScreen extends StatelessWidget {
               backgroundColor: theme.scaffoldBackgroundColor,
               body: Center(
                 child: Text(
-                  'No car data available',
+                  AppLocalizations.of(context)!.noCarData,
                   style: TextStyle(color: theme.colorScheme.onSurface),
                 ),
               ),
@@ -122,13 +125,15 @@ class CarDetailsScreen extends StatelessWidget {
               backgroundColor: Colors.transparent,
               elevation: 0,
               leading: IconButton(
-                icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+                icon: Icon(Icons.arrow_back_ios,
+                    color: theme.colorScheme.onSurface),
                 onPressed: () => Navigator.pop(context),
               ),
               actions: [
                 BlocBuilder<FavoritesCubit, FavoritesState>(
                   builder: (context, favState) {
-                    final isFav = context.read<FavoritesCubit>().isFavorite(carId);
+                    final isFav =
+                        context.read<FavoritesCubit>().isFavorite(carId);
                     return IconButton(
                       icon: Icon(
                         isFav ? Icons.favorite : Icons.favorite_border,
@@ -138,8 +143,12 @@ class CarDetailsScreen extends StatelessWidget {
                         context.read<FavoritesCubit>().toggleFavorite(carId);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(isFav ? 'Removed from favorites' : 'Added to favorites'),
-                            duration: Duration(seconds: 1),
+                            content: Text(isFav
+                                ? AppLocalizations.of(context)!
+                                    .removedFromFavorites
+                                : AppLocalizations.of(context)!
+                                    .addedToFavorites),
+                            duration: const Duration(seconds: 1),
                           ),
                         );
                       },
@@ -169,13 +178,15 @@ class CarDetailsScreen extends StatelessWidget {
                               Icon(
                                 Icons.directions_car,
                                 size: 80,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.24),
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                'Image not available',
+                                AppLocalizations.of(context)!.imageNotAvailable,
                                 style: TextStyle(
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.6),
                                 ),
                               ),
                             ],
@@ -277,7 +288,7 @@ class CarDetailsScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Continue',
+              AppLocalizations.of(context)!.continueButton,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontSize: 18,
