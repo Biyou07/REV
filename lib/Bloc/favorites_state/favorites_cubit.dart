@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/favorites_repository.dart';
+import '../../data/services/firebase_messaging_service.dart';
 import 'favorites_state.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
@@ -14,11 +15,11 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   /// Load all favorites for the current user
   Future<void> loadFavorites() async {
     emit(state.copyWith(isLoading: true, error: null));
-    
+
     try {
       final favorites = await favoritesRepository.getFavorites(userId);
       final favoriteIds = favorites.map((car) => car.id).toSet();
-      
+
       emit(state.copyWith(
         favorites: favorites,
         favoriteCarIds: favoriteIds,
@@ -35,14 +36,14 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   /// Toggle favorite status for a car
   Future<void> toggleFavorite(int carId) async {
     final isFavorite = state.favoriteCarIds.contains(carId);
-    
+
     try {
       if (isFavorite) {
         await favoritesRepository.removeFavorite(userId, carId);
       } else {
         await favoritesRepository.addFavorite(userId, carId);
       }
-      
+
       // Reload favorites to update UI
       await loadFavorites();
     } catch (e) {
@@ -60,10 +61,13 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   /// Add a car to favorites
   Future<void> addFavorite(int carId) async {
     if (state.favoriteCarIds.contains(carId)) return;
-    
+
     try {
       await favoritesRepository.addFavorite(userId, carId);
       await loadFavorites();
+
+      // Notify backend to send notification after 10 seconds
+      await FirebaseMessagingService.notifyCarFavorited(userId, carId);
     } catch (e) {
       emit(state.copyWith(error: 'Failed to add favorite: $e'));
     }
@@ -72,7 +76,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   /// Remove a car from favorites
   Future<void> removeFavorite(int carId) async {
     if (!state.favoriteCarIds.contains(carId)) return;
-    
+
     try {
       await favoritesRepository.removeFavorite(userId, carId);
       await loadFavorites();
