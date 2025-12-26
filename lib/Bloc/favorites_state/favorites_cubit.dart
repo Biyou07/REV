@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/favorites_repository.dart';
-import '../../data/services/firebase_messaging_service.dart';
 import 'favorites_state.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
@@ -65,9 +64,6 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     try {
       await favoritesRepository.addFavorite(userId, carId);
       await loadFavorites();
-
-      // Notify backend to send notification after 10 seconds
-      await FirebaseMessagingService.notifyCarFavorited(userId, carId);
     } catch (e) {
       emit(state.copyWith(error: 'Failed to add favorite: $e'));
     }
