@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import '../ui/screens/welcome/welcom_screen.dart';
+import '../ui/screens/welcome/splash_screen.dart';
+
+/// Centralized route configuration class for agency app
+class AppRoutes {
+  // Route names
+  static const String splash = '/';
+  static const String welcome = '/welcome';
+  static const String login = '/login';
+  static const String signup = '/signup';
+
+  /// Route generator function that handles all navigation
+  static Route<dynamic> generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case splash:
+        return MaterialPageRoute(
+          builder: (_) => const SplashScreenWrapper(),
+          settings: settings,
+        );
+
+      case welcome:
+        return MaterialPageRoute(
+          builder: (_) => const WelcomeScreenWrapper(),
+          settings: settings,
+        );
+
+      // case login:
+      //   return MaterialPageRoute(
+      //     builder: (_) => const LoginScreen(),
+      //     settings: settings,
+      //   );
+
+      // case signup:
+      //   return MaterialPageRoute(
+      //     builder: (_) => const SignUpScreen(),
+      //     settings: settings,
+      //   );
+
+      default:
+        return MaterialPageRoute(builder: (_) => const SplashScreenWrapper());
+    }
+  }
+}
+
+/// Wrapper for SplashScreen that handles navigation after 2 seconds
+class SplashScreenWrapper extends StatelessWidget {
+  const SplashScreenWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SplashScreen(
+      onFinished: () {
+        // Navigate to welcome screen after splash
+        Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
+      },
+      transitionDelay: const Duration(seconds: 2),
+    );
+  }
+}
+
+/// Wrapper for WelcomeScreen that handles navigation callbacks
+class WelcomeScreenWrapper extends StatelessWidget {
+  const WelcomeScreenWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return WelcomeScreen(
+      onSignUp: () {
+        Navigator.of(context).pushNamed(AppRoutes.signup);
+      },
+      onLogin: () {
+        Navigator.of(context).pushNamed(AppRoutes.login);
+      },
+    );
+  }
+}
