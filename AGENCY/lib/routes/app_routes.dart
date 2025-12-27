@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../ui/screens/welcome/welcom_screen.dart';
 import '../ui/screens/welcome/splash_screen.dart';
 import '../ui/screens/auth/signup_screen.dart';
+import '../ui/screens/auth/login_screen.dart ';
 
 /// Centralized route configuration class for agency app
 class AppRoutes {
@@ -11,7 +12,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String signup = '/signup';
 
-  /// Route generator function that handles all navigation
+  /// Route generator function that handlRes all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
@@ -26,11 +27,11 @@ class AppRoutes {
           settings: settings,
         );
 
-      // case login:
-      //   return MaterialPageRoute(
-      //     builder: (_) => const LoginScreen(),
-      //     settings: settings,
-      //   );
+      case login:
+        return MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+          settings: settings,
+        );
 
       case signup:
         return MaterialPageRoute(
