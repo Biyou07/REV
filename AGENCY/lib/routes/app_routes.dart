@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../ui/screens/welcome/welcom_screen.dart';
 import '../ui/screens/welcome/splash_screen.dart';
+import '../ui/screens/auth/signup_screen.dart';
 
 /// Centralized route configuration class for agency app
 class AppRoutes {
@@ -31,11 +32,11 @@ class AppRoutes {
       //     settings: settings,
       //   );
 
-      // case signup:
-      //   return MaterialPageRoute(
-      //     builder: (_) => const SignUpScreen(),
-      //     settings: settings,
-      //   );
+      case signup:
+        return MaterialPageRoute(
+          builder: (_) => const SignUpScreen(),
+          settings: settings,
+        );
 
       default:
         return MaterialPageRoute(builder: (_) => const SplashScreenWrapper());
