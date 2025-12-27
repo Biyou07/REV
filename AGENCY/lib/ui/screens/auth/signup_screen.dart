@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../controllers/signup_controller.dart';
+import '../../../core/constants.dart';
 import '../../../shared_widgets/custom_button.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -45,24 +46,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final double horiz = (size.width * 0.08).clamp(16, 28);
     final double spacing = (size.height * 0.02).clamp(12, 20);
 
-    final theme = Theme.of(context);
-
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: theme.colorScheme.onSurface,
-        title: Text(
+        foregroundColor: AppColors.textPrimary,
+        title: const Text(
           'Sign Up',
-          style: TextStyle(color: theme.colorScheme.onSurface),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
         centerTitle: false,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
             height: 1,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+            color: AppColors.textPrimary.withValues(alpha: 0.12),
           ),
         ),
       ),
@@ -71,39 +70,59 @@ class _SignUpScreenState extends State<SignUpScreen> {
           padding: EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
           child: Theme(
             data: Theme.of(context).copyWith(
-              inputDecorationTheme: Theme.of(context).inputDecorationTheme
-                  .copyWith(
-                    labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.85),
-                    ),
-                    hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.7),
-                    ),
-                    helperStyle: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.6),
-                      fontSize: 11,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: theme.colorScheme.onSurface.withOpacity(0.18),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: theme.colorScheme.primary,
-                        width: 1.6,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                labelStyle: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 14,
+                ),
+                hintStyle: TextStyle(
+                  color: AppColors.textPrimary.withOpacity(0.7),
+                  fontSize: 14,
+                ),
+                helperStyle: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color: AppColors.textPrimary.withValues(alpha: 0.2),
                   ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color: AppColors.textPrimary.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 2,
+                  ),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: AppColors.error,
+                    width: 1.6,
+                  ),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: AppColors.error,
+                    width: 1.6,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+              ),
             ),
             child: ListenableBuilder(
               listenable: _controller,
@@ -115,7 +134,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     children: [
                       SizedBox(height: spacing * 2),
                       TextFormField(
-                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        style: const TextStyle(color: AppColors.textPrimary),
                         keyboardType: TextInputType.emailAddress,
                         validator: _controller.validateEmail,
                         textInputAction: TextInputAction.next,
@@ -123,13 +142,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         decoration: InputDecoration(
                           labelText: 'Email',
                           helperText: 'Use your business email address',
-                          prefixIcon: const Icon(Icons.email_outlined),
+                          prefixIcon: const Icon(
+                            Icons.email_outlined,
+                            color: AppColors.textPrimary,
+                          ),
                           errorText: _controller.emailError,
                         ),
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
-                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        style: const TextStyle(color: AppColors.textPrimary),
                         validator: _controller.validateAgencyName,
                         textInputAction: TextInputAction.next,
                         onChanged: _controller.updateAgencyName,
@@ -139,13 +161,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           helperText: 'This name will be visible to customers.',
                           prefixIcon: Icon(
                             Icons.business_outlined,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: AppColors.textPrimary.withOpacity(0.7),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
-                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        style: const TextStyle(color: AppColors.textPrimary),
                         obscureText: _obscurePassword,
                         validator: _controller.validatePassword,
                         textInputAction: TextInputAction.next,
@@ -156,7 +178,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           labelText: 'Password',
                           prefixIcon: Icon(
                             Icons.lock_outline,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: AppColors.textPrimary.withOpacity(0.7),
                           ),
                           suffixIcon: IconButton(
                             onPressed: () => setState(
@@ -166,16 +188,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               _obscurePassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
+                              color: AppColors.textPrimary,
                             ),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       TextFormField(
-                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        style: const TextStyle(color: AppColors.textPrimary),
                         obscureText: _obscureConfirm,
                         validator: _controller.validateConfirmPassword,
                         textInputAction: TextInputAction.done,
@@ -185,7 +205,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           labelText: 'Confirm Password',
                           prefixIcon: Icon(
                             Icons.lock_outline,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: AppColors.textPrimary.withOpacity(0.7),
                           ),
                           suffixIcon: IconButton(
                             onPressed: () => setState(
@@ -195,10 +215,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               _obscureConfirm
                                   ? Icons.visibility_off
                                   : Icons.visibility,
+                              color: AppColors.textPrimary,
                             ),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
