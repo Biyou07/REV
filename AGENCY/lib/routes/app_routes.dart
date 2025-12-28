@@ -3,6 +3,7 @@ import '../ui/screens/welcome/welcom_screen.dart';
 import '../ui/screens/welcome/splash_screen.dart';
 import '../ui/screens/auth/signup_screen.dart';
 import '../ui/screens/auth/login_screen.dart ';
+import '../ui/screens/cars_managment/car_managment_screen.dart';
 
 /// Centralized route configuration class for agency app
 class AppRoutes {
@@ -11,8 +12,9 @@ class AppRoutes {
   static const String welcome = '/welcome';
   static const String login = '/login';
   static const String signup = '/signup';
+  static const String home = '/home';
 
-  /// Route generator function that handlRes all navigation
+  /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
@@ -38,6 +40,9 @@ class AppRoutes {
           builder: (_) => const SignUpScreen(),
           settings: settings,
         );
+
+      case home:
+        return MaterialPageRoute(builder: (_) => const CarManagementScreen());
 
       default:
         return MaterialPageRoute(builder: (_) => const SplashScreenWrapper());
