@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants.dart';
-import '../../../shared_widgets/custom_button.dart';
-import '../../../shared_widgets/custom_text_field.dart';
 
 class CarManagementScreen extends StatefulWidget {
   const CarManagementScreen({super.key});
@@ -75,6 +73,12 @@ class _CarManagementScreenState extends State<CarManagementScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
         title: const Text(
           'Car Management',
           style: TextStyle(

@@ -60,7 +60,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
 
         final theme = Theme.of(context);
         return Scaffold(
-          backgroundColor: Colors.black12,
+          backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
             elevation: 0,
             backgroundColor: Colors.transparent,
