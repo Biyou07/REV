@@ -76,7 +76,7 @@ class LoginController extends ChangeNotifier {
       await Future.delayed(const Duration(seconds: 1));
 
       // Mock validation - replace with real logic
-      if (emailTrimmed == 'test@agency.com' && passwordTrimmed == 'password') {
+      if (emailTrimmed == 'nasro@agency.com' && passwordTrimmed == 'nasro') {
         // Success - save session here when implemented
         // SessionService.setCurrentUserId(user.id);
         // SessionService.setCurrentUserEmail(user.email);
