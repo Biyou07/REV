@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
 import '../../../core/constants.dart';
+import '../../../shared_widgets/app_bottom_nav.dart';
 
 class CarManagementScreen extends StatefulWidget {
   const CarManagementScreen({super.key});
@@ -21,6 +22,8 @@ class _CarManagementScreenState extends State<CarManagementScreen>
 
   List<Map<String, dynamic>> _cars = [];
   bool _isLoading = true;
+
+  int _currentBottomNavIndex = 0; // Add this variable to track bottom nav index
 
   @override
   void initState() {
@@ -108,6 +111,9 @@ class _CarManagementScreenState extends State<CarManagementScreen>
         body: const Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: _currentBottomNavIndex,
+        ), // Add bottom nav
       );
     }
 
@@ -126,7 +132,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
               flexibleSpace: SafeArea(
                 child: Column(
                   children: [
-                    // Top Bar with Title, Search Icon, and Cart
+                    // Top Bar with Title, Search Icon,add new car
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -152,45 +158,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                             onPressed: _toggleSearch,
                             tooltip: 'Search',
                           ),
-                          // Cart Icon Button
-                          Stack(
-                            children: [
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.shopping_cart_outlined,
-                                  color: AppColors.primary,
-                                ),
-                                onPressed: () {
-                                  // Navigate to cart screen
-                                },
-                                tooltip: 'Cart',
-                              ),
-                              Positioned(
-                                right: 8,
-                                top: 8,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.error,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  constraints: const BoxConstraints(
-                                    minWidth: 16,
-                                    minHeight: 16,
-                                  ),
-                                  child: const Text(
-                                    '3',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          const SizedBox(width: 8),
                           // Add New Car Icon Button
                           IconButton(
                             icon: const Icon(
@@ -334,6 +302,9 @@ class _CarManagementScreenState extends State<CarManagementScreen>
           ),
         ],
       ),
+      bottomNavigationBar: AppBottomNavBar(
+        currentIndex: _currentBottomNavIndex,
+      ), // Add bottom nav here
     );
   }
 
@@ -608,7 +579,11 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                       icon: Icons.visibility_outlined,
                       label: 'View',
                       onTap: () {
-                        // Navigate to car details screen
+                        Navigator.pushNamed(
+                          context,
+                          '/car-view',
+                          arguments: car,
+                        );
                       },
                     ),
                   ),
@@ -617,8 +592,23 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                     child: _buildActionButton(
                       icon: Icons.edit_outlined,
                       label: 'Edit',
-                      onTap: () {
-                        _showEditDialog(car);
+                      onTap: () async {
+                        final result = await Navigator.pushNamed(
+                          context,
+                          '/car-edit',
+                          arguments: car,
+                        );
+                        if (result != null) {
+                          setState(() {
+                            // Update the car in the list
+                            final index = _cars.indexWhere(
+                              (c) => c['id'] == car['id'],
+                            );
+                            if (index != -1) {
+                              _cars[index] = result as Map<String, dynamic>;
+                            }
+                          });
+                        }
                       },
                     ),
                   ),
@@ -785,37 +775,6 @@ class _CarManagementScreenState extends State<CarManagementScreen>
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showEditDialog(Map<String, dynamic> car) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Edit Car',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        content: Text(
-          'Edit details for ${car['name']}',
-          style: const TextStyle(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              // Navigate to edit screen
-            },
-            child: const Text('Edit'),
           ),
         ],
       ),

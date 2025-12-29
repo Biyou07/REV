@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../ui/screens/welcome/welcom_screen.dart';
 import '../ui/screens/welcome/splash_screen.dart';
 import '../ui/screens/auth/signup_screen.dart';
-import '../ui/screens/auth/login_screen.dart ';
+import '../ui/screens/auth/login_screen.dart';
 import '../ui/screens/cars_managment/car_managment_screen.dart';
+import '../ui/screens/cars_managment/car_view_screen.dart';
+import '../ui/screens/cars_managment/car_edit_screen.dart';
 
 /// Centralized route configuration class for agency app
 class AppRoutes {
@@ -13,6 +15,8 @@ class AppRoutes {
   static const String login = '/login';
   static const String signup = '/signup';
   static const String home = '/home';
+  static const String carView = '/car-view';
+  static const String carEdit = '/car-edit';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -42,10 +46,30 @@ class AppRoutes {
         );
 
       case home:
-        return MaterialPageRoute(builder: (_) => const CarManagementScreen());
+        return MaterialPageRoute(
+          builder: (_) => const CarManagementScreen(),
+          settings: settings,
+        );
+
+      case carView:
+        final car = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => CarViewScreen(car: car),
+          settings: settings,
+        );
+
+      case carEdit:
+        final car = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => CarEditScreen(car: car),
+          settings: settings,
+        );
 
       default:
-        return MaterialPageRoute(builder: (_) => const SplashScreenWrapper());
+        return MaterialPageRoute(
+          builder: (_) => const SplashScreenWrapper(),
+          settings: settings,
+        );
     }
   }
 }
