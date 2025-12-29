@@ -8,10 +8,14 @@ class CarManagementScreen extends StatefulWidget {
   State<CarManagementScreen> createState() => _CarManagementScreenState();
 }
 
-class _CarManagementScreenState extends State<CarManagementScreen> {
+class _CarManagementScreenState extends State<CarManagementScreen>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   String _selectedType = 'All';
   String _selectedStatus = 'All';
+  bool _isSearchExpanded = false;
+  late AnimationController _animationController;
+  late Animation<double> _expandAnimation;
 
   // Mock data - replace with actual data from your backend
   final List<Map<String, dynamic>> _cars = [
@@ -45,6 +49,16 @@ class _CarManagementScreenState extends State<CarManagementScreen> {
       'licensePlate': 'DEF-9012',
       'year': 2023,
     },
+    {
+      'id': '4',
+      'name': 'Audi Q7',
+      'type': 'SUV',
+      'status': 'Reserved',
+      'pricePerDay': 200,
+      'imageUrl': 'https://via.placeholder.com/300x200',
+      'licensePlate': 'GHI-3456',
+      'year': 2024,
+    },
   ];
 
   List<Map<String, dynamic>> get _filteredCars {
@@ -61,122 +75,235 @@ class _CarManagementScreenState extends State<CarManagementScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _expandAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
+    _animationController.dispose();
     super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _isSearchExpanded = !_isSearchExpanded;
+      if (_isSearchExpanded) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+        _searchController.clear();
+        _selectedType = 'All';
+        _selectedStatus = 'All';
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () {
-            Navigator.pop(context);
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(_isSearchExpanded ? 180 : 70),
+        child: AnimatedBuilder(
+          animation: _expandAnimation,
+          builder: (context, child) {
+            return AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 2,
+              shadowColor: Colors.black26,
+              toolbarHeight: 70 + (110 * _expandAnimation.value),
+              flexibleSpace: SafeArea(
+                child: Column(
+                  children: [
+                    // Top Bar with Title, Search Icon, and Cart
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          const Text(
+                            'Car Management',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          // Search Icon Button
+                          IconButton(
+                            icon: Icon(
+                              _isSearchExpanded ? Icons.close : Icons.search,
+                              color: AppColors.primary,
+                            ),
+                            onPressed: _toggleSearch,
+                            tooltip: 'Search',
+                          ),
+                          // Cart Icon Button
+                          Stack(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.shopping_cart_outlined,
+                                  color: AppColors.primary,
+                                ),
+                                onPressed: () {
+                                  // Navigate to cart screen
+                                },
+                                tooltip: 'Cart',
+                              ),
+                              Positioned(
+                                right: 8,
+                                top: 8,
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.error,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 16,
+                                    minHeight: 16,
+                                  ),
+                                  child: const Text(
+                                    '3',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Add New Car Icon Button
+                          IconButton(
+                            icon: const Icon(
+                              Icons.add_circle_outline,
+                              color: AppColors.primary,
+                            ),
+                            onPressed: () {
+                              // Navigate to add car screen
+                            },
+                            tooltip: 'Add New Car',
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Expandable Search and Filter Section
+                    if (_expandAnimation.value > 0)
+                      Opacity(
+                        opacity: _expandAnimation.value,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Column(
+                            children: [
+                              // Search Bar
+                              TextField(
+                                controller: _searchController,
+                                onChanged: (_) => setState(() {}),
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'Search by car name...',
+                                  hintStyle: TextStyle(
+                                    color: AppColors.textSecondary.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                  ),
+                                  prefixIcon: const Icon(
+                                    Icons.search,
+                                    color: AppColors.primary,
+                                  ),
+                                  suffixIcon: _searchController.text.isNotEmpty
+                                      ? IconButton(
+                                          icon: const Icon(
+                                            Icons.clear,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() {});
+                                          },
+                                        )
+                                      : null,
+                                  filled: true,
+                                  fillColor: AppColors.surfaceVariant,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              // Filters Row
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildFilterChip(
+                                      label: 'Type',
+                                      value: _selectedType,
+                                      options: [
+                                        'All',
+                                        'Sedan',
+                                        'SUV',
+                                        'Truck',
+                                        'Van',
+                                      ],
+                                      onChanged: (value) =>
+                                          setState(() => _selectedType = value),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildFilterChip(
+                                      label: 'Status',
+                                      value: _selectedStatus,
+                                      options: [
+                                        'All',
+                                        'Available',
+                                        'Rented',
+                                        'Maintenance',
+                                        'Reserved',
+                                      ],
+                                      onChanged: (value) => setState(
+                                        () => _selectedStatus = value,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
           },
         ),
-        title: const Text(
-          'Car Management',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.add_circle_outline,
-              color: AppColors.primary,
-            ),
-            onPressed: () {
-              // Navigate to add car screen
-            },
-            tooltip: 'Add New Car',
-          ),
-        ],
       ),
       body: Column(
         children: [
-          // Search and Filter Section
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: AppColors.surface,
-            child: Column(
-              children: [
-                // Search Bar
-                TextField(
-                  controller: _searchController,
-                  onChanged: (_) => setState(() {}),
-                  style: const TextStyle(color: AppColors.textPrimary),
-                  decoration: InputDecoration(
-                    hintText: 'Search by car name...',
-                    hintStyle: TextStyle(
-                      color: AppColors.textSecondary.withValues(alpha: 0.7),
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: AppColors.primary,
-                    ),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(
-                              Icons.clear,
-                              color: AppColors.textSecondary,
-                            ),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {});
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: AppColors.surfaceVariant,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Filters Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildFilterChip(
-                        label: 'Type',
-                        value: _selectedType,
-                        options: ['All', 'Sedan', 'SUV', 'Truck', 'Van'],
-                        onChanged: (value) =>
-                            setState(() => _selectedType = value),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildFilterChip(
-                        label: 'Status',
-                        value: _selectedStatus,
-                        options: [
-                          'All',
-                          'Available',
-                          'Rented',
-                          'Maintenance',
-                          'Reserved',
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _selectedStatus = value),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
           // Results Count
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -268,159 +395,212 @@ class _CarManagementScreenState extends State<CarManagementScreen> {
   Widget _buildCarCard(Map<String, dynamic> car) {
     final statusColor = _getStatusColor(car['status']);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.textSecondary.withValues(alpha: 0.1),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Car Image
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            child: Stack(
-              children: [
-                Container(
-                  height: 180,
-                  width: double.infinity,
-                  color: AppColors.surfaceVariant,
-                  child: Icon(
-                    Icons.directions_car,
-                    size: 80,
-                    color: AppColors.textSecondary.withValues(alpha: 0.3),
-                  ),
-                ),
-                // Status Badge
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      car['status'],
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return GestureDetector(
+      onLongPress: () => _showStatusChangeDialog(car),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.textSecondary.withValues(alpha: 0.1),
           ),
-          // Car Details
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              // Two Column Layout: Image | Car Info
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Left Column: Car Image
+                  Expanded(
+                    flex: 2,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
                         children: [
-                          Text(
-                            car['name'],
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                          Container(
+                            height: 140,
+                            width: double.infinity,
+                            color: AppColors.surfaceVariant,
+                            child: Icon(
+                              Icons.directions_car,
+                              size: 60,
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.3,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${car['type']} • ${car['year']}',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 14,
+                          // Status Badge
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withValues(alpha: 0.9),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                car['status'],
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Text(
-                      '\$${car['pricePerDay']}/day',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Right Column: Car Details (Vertical Layout)
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Car Name
+                        Text(
+                          car['name'],
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        // Type and Year
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.category_outlined,
+                              size: 14,
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              car['type'],
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Icon(
+                              Icons.calendar_today,
+                              size: 14,
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${car['year']}',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        // License Plate
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.credit_card,
+                              size: 14,
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              car['licensePlate'],
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // Price
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '\$${car['pricePerDay']}/day',
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.credit_card,
-                      size: 16,
-                      color: AppColors.textSecondary.withValues(alpha: 0.7),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // Action Buttons Row
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildActionButton(
+                      icon: Icons.visibility_outlined,
+                      label: 'View',
+                      onTap: () {
+                        // Navigate to car details screen
+                      },
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      car['licensePlate'],
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildActionButton(
+                      icon: Icons.edit_outlined,
+                      label: 'Edit',
+                      onTap: () {
+                        _showEditDialog(car);
+                      },
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // Action Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionButton(
-                        icon: Icons.visibility_outlined,
-                        label: 'View',
-                        onTap: () {
-                          // Navigate to car details screen
-                        },
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildActionButton(
+                      icon: Icons.delete_outline,
+                      label: 'Delete',
+                      isDestructive: true,
+                      onTap: () {
+                        _showDeleteDialog(car);
+                      },
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildActionButton(
-                        icon: Icons.edit_outlined,
-                        label: 'Edit',
-                        onTap: () {
-                          _showEditDialog(car);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildActionButton(
-                        icon: Icons.delete_outline,
-                        label: 'Delete',
-                        isDestructive: true,
-                        onTap: () {
-                          _showDeleteDialog(car);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -508,6 +688,72 @@ class _CarManagementScreenState extends State<CarManagementScreen> {
     }
   }
 
+  void _showStatusChangeDialog(Map<String, dynamic> car) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Change Status',
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Change status for ${car['name']}',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            ...['Available', 'Rented', 'Maintenance', 'Reserved'].map((status) {
+              final isCurrentStatus = car['status'] == status;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  isCurrentStatus
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: _getStatusColor(status),
+                ),
+                title: Text(
+                  status,
+                  style: TextStyle(
+                    color: isCurrentStatus
+                        ? AppColors.primary
+                        : AppColors.textPrimary,
+                    fontWeight: isCurrentStatus
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
+                ),
+                onTap: () {
+                  setState(() {
+                    car['status'] = status;
+                  });
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Status changed to $status'),
+                      backgroundColor: _getStatusColor(status),
+                    ),
+                  );
+                },
+              );
+            }).toList(),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showEditDialog(Map<String, dynamic> car) {
     showDialog(
       context: context,
@@ -561,7 +807,9 @@ class _CarManagementScreenState extends State<CarManagementScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              // Perform delete action
+              setState(() {
+                _cars.removeWhere((c) => c['id'] == car['id']);
+              });
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('${car['name']} deleted'),

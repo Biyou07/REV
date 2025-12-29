@@ -32,7 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final success = await _controller.submit();
     if (success && mounted) {
       // TODO: Navigate to home screen when implemented
-      // Navigator.of(context).pushReplacementNamed('/home');
+      Navigator.of(context).pushReplacementNamed('/home');
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Login successful!')));
