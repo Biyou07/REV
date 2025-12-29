@@ -1,0 +1,189 @@
+[
+    {
+      "id": 101,
+      "name": "Toyota Camry",
+      "year": 2023,
+      "type": "Sedan",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/toyota,camry/all?random=1",
+      "images": [],
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 65,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "A reliable and comfortable sedan, perfect for city driving and long trips."
+    },
+    {
+      "id": 102,
+      "name": "Honda CR-V",
+      "year": 2022,
+      "type": "SUV",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/honda,crv/all?random=2",
+      "images": [],
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Hybrid",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 75,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "Spacious and fuel-efficient SUV, ideal for families and eco-conscious travelers."
+    },
+    {
+      "id": 103,
+      "name": "Tesla Model 3",
+      "year": 2024,
+      "type": "Sedan",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/tesla,model3/all?random=3",
+      "images": [],
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Electric",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 120,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "Experience the future of driving with this cutting-edge electric vehicle."
+    },
+    {
+      "id": 104,
+      "name": "Ford Mustang",
+      "year": 2023,
+      "type": "Sports",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/ford,mustang/all?random=4",
+      "images": [],
+      "specs": {
+        "seats": 4,
+        "doors": 2,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 150,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "Iconic sports car with powerful performance and head-turning style."
+    },
+    {
+      "id": 105,
+      "name": "Volkswagen Golf",
+      "year": 2022,
+      "type": "Hatchback",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/volkswagen,golf/all?random=5",
+      "images": [],
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Diesel",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 55,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "A practical and efficient hatchback, perfect for navigating city streets."
+    },
+
+    {
+      "id": 106,
+      "name": "Chevrolet Suburban",
+      "year": 2022,
+      "type": "SUV",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/chevrolet,suburban/all?random=8",
+      "images": [],
+      "specs": {
+        "seats": 8,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 130,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "The ultimate family SUV with massive space for passengers and cargo."
+    },
+
+    {
+      "id": 107,
+      "name": "Audi A4",
+      "year": 2024,
+      "type": "Sedan",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/audi,a4/all?random=9",
+      "images": [],
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 110,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "Elegant and sporty sedan with a premium interior and smooth ride."
+    },
+
+    {
+      "id": 108,
+      "name": "Kia Sportage",
+      "year": 2023,
+      "type": "SUV",
+      "status": "Available",
+      "imageUrl": "https://loremflickr.com/640/480/kia,sportage/all?random=10",
+      "images": [],
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Hybrid",
+        "airConditioning": true,
+        "gps": true
+      },
+      "pricing": {
+        "pricePerDay": 70,
+        "currency": "USD",
+        "discountPercent": 0
+      },
+      "description": "Stylish and modern compact SUV packed with features and efficiency."
+    }
+  ]

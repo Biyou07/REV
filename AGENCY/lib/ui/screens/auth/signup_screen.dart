@@ -222,7 +222,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       SizedBox(height: spacing * 1.5),
                       Center(
                         child: Image.asset(
-                          'lib/assets/images/volvo_logo.png',
+                          'assets/images/volvo_logo.png',
                           width: (size.width * 0.28).clamp(90, 120),
                           fit: BoxFit.contain,
                         ),

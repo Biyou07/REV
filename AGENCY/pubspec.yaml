@@ -89,5 +89,6 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
   assets:
-    - lib/assets/images/
-    - lib/assets/images/welcome_pic.png
+    - assets/images/
+    - assets/images/welcome_pic.png
+    - assets/data/

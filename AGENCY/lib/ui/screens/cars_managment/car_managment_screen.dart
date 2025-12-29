@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:convert';
 import '../../../core/constants.dart';
 
 class CarManagementScreen extends StatefulWidget {
@@ -17,62 +19,8 @@ class _CarManagementScreenState extends State<CarManagementScreen>
   late AnimationController _animationController;
   late Animation<double> _expandAnimation;
 
-  // Mock data - replace with actual data from your backend
-  final List<Map<String, dynamic>> _cars = [
-    {
-      'id': '1',
-      'name': 'Tesla Model 3',
-      'type': 'Sedan',
-      'status': 'Available',
-      'pricePerDay': 120,
-      'imageUrl': 'https://via.placeholder.com/300x200',
-      'licensePlate': 'ABC-1234',
-      'year': 2023,
-    },
-    {
-      'id': '2',
-      'name': 'BMW X5',
-      'type': 'SUV',
-      'status': 'Rented',
-      'pricePerDay': 180,
-      'imageUrl': 'https://via.placeholder.com/300x200',
-      'licensePlate': 'XYZ-5678',
-      'year': 2022,
-    },
-    {
-      'id': '3',
-      'name': 'Mercedes C-Class',
-      'type': 'Sedan',
-      'status': 'Maintenance',
-      'pricePerDay': 150,
-      'imageUrl': 'https://via.placeholder.com/300x200',
-      'licensePlate': 'DEF-9012',
-      'year': 2023,
-    },
-    {
-      'id': '4',
-      'name': 'Audi Q7',
-      'type': 'SUV',
-      'status': 'Reserved',
-      'pricePerDay': 200,
-      'imageUrl': 'https://via.placeholder.com/300x200',
-      'licensePlate': 'GHI-3456',
-      'year': 2024,
-    },
-  ];
-
-  List<Map<String, dynamic>> get _filteredCars {
-    return _cars.where((car) {
-      final matchesSearch = car['name'].toString().toLowerCase().contains(
-        _searchController.text.toLowerCase(),
-      );
-      final matchesType =
-          _selectedType == 'All' || car['type'] == _selectedType;
-      final matchesStatus =
-          _selectedStatus == 'All' || car['status'] == _selectedStatus;
-      return matchesSearch && matchesType && matchesStatus;
-    }).toList();
-  }
+  List<Map<String, dynamic>> _cars = [];
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -85,6 +33,38 @@ class _CarManagementScreenState extends State<CarManagementScreen>
       parent: _animationController,
       curve: Curves.easeInOut,
     );
+    _loadCarsData();
+  }
+
+  Future<void> _loadCarsData() async {
+    try {
+      final String response = await rootBundle.loadString(
+        'assets/data/cars_data.json',
+      );
+      final List<dynamic> data = json.decode(response);
+      setState(() {
+        _cars = data.map((car) => car as Map<String, dynamic>).toList();
+        _isLoading = false;
+      });
+    } catch (e) {
+      print('Error loading cars data: $e');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  List<Map<String, dynamic>> get _filteredCars {
+    return _cars.where((car) {
+      final matchesSearch = car['name'].toString().toLowerCase().contains(
+        _searchController.text.toLowerCase(),
+      );
+      final matchesType =
+          _selectedType == 'All' || car['type'] == _selectedType;
+      final matchesStatus =
+          _selectedStatus == 'All' || car['status'] == _selectedStatus;
+      return matchesSearch && matchesType && matchesStatus;
+    }).toList();
   }
 
   @override
@@ -110,6 +90,27 @@ class _CarManagementScreenState extends State<CarManagementScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 2,
+          title: const Text(
+            'Car Management',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PreferredSize(
@@ -394,6 +395,8 @@ class _CarManagementScreenState extends State<CarManagementScreen>
 
   Widget _buildCarCard(Map<String, dynamic> car) {
     final statusColor = _getStatusColor(car['status']);
+    final pricing = car['pricing'] as Map<String, dynamic>;
+    final pricePerDay = pricing['pricePerDay'];
 
     return GestureDetector(
       onLongPress: () => _showStatusChangeDialog(car),
@@ -425,13 +428,47 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                             height: 140,
                             width: double.infinity,
                             color: AppColors.surfaceVariant,
-                            child: Icon(
-                              Icons.directions_car,
-                              size: 60,
-                              color: AppColors.textSecondary.withValues(
-                                alpha: 0.3,
-                              ),
-                            ),
+                            child:
+                                car['imageUrl'] != null &&
+                                    car['imageUrl'].toString().isNotEmpty
+                                ? Image.network(
+                                    car['imageUrl'],
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Icon(
+                                        Icons.directions_car,
+                                        size: 60,
+                                        color: AppColors.textSecondary
+                                            .withValues(alpha: 0.3),
+                                      );
+                                    },
+                                    loadingBuilder:
+                                        (context, child, loadingProgress) {
+                                          if (loadingProgress == null)
+                                            return child;
+                                          return Center(
+                                            child: CircularProgressIndicator(
+                                              color: AppColors.primary,
+                                              value:
+                                                  loadingProgress
+                                                          .expectedTotalBytes !=
+                                                      null
+                                                  ? loadingProgress
+                                                            .cumulativeBytesLoaded /
+                                                        loadingProgress
+                                                            .expectedTotalBytes!
+                                                  : null,
+                                            ),
+                                          );
+                                        },
+                                  )
+                                : Icon(
+                                    Icons.directions_car,
+                                    size: 60,
+                                    color: AppColors.textSecondary.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                  ),
                           ),
                           // Status Badge
                           Positioned(
@@ -517,11 +554,11 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                           ],
                         ),
                         const SizedBox(height: 8),
-                        // License Plate
+                        // ID (instead of license plate from JSON)
                         Row(
                           children: [
                             Icon(
-                              Icons.credit_card,
+                              Icons.tag,
                               size: 14,
                               color: AppColors.textSecondary.withValues(
                                 alpha: 0.7,
@@ -529,7 +566,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              car['licensePlate'],
+                              'ID: ${car['id']}',
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
@@ -549,7 +586,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            '\$${car['pricePerDay']}/day',
+                            '\$$pricePerDay/day',
                             style: const TextStyle(
                               color: AppColors.primary,
                               fontSize: 15,
