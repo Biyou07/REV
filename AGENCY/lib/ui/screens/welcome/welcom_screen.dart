@@ -16,7 +16,7 @@ class WelcomeScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('lib/assets/images/welcome_pic.png'),
+            image: AssetImage('assets/images/welcome_pic.png'),
             fit: BoxFit.cover,
           ),
         ),
@@ -37,7 +37,7 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 60),
                 Center(
                   child: Image.asset(
-                    'lib/assets/images/volvo_logo.png',
+                    'assets/images/volvo_logo.png',
                     width: 120,
                     fit: BoxFit.contain,
                   ),
