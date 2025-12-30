@@ -7,6 +7,9 @@ import '../ui/screens/cars_managment/car_managment_screen.dart';
 import '../ui/screens/cars_managment/car_view_screen.dart';
 import '../ui/screens/cars_managment/car_edit_screen.dart';
 import '../ui/screens/cars_managment/car_add_screen.dart';
+import '../ui/screens/requests/rental_requests.dart';
+import '../ui/screens/requests/request_view_screen.dart';
+import '../entities/rental_request.dart';
 
 /// Centralized route configuration class for agency app
 class AppRoutes {
@@ -19,6 +22,8 @@ class AppRoutes {
   static const String carView = '/car-view';
   static const String carEdit = '/car-edit';
   static const String carAdd = '/car-add';
+  static const String requests = '/requests';
+  static const String requestView = '/request-view';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -70,6 +75,19 @@ class AppRoutes {
       case carAdd:
         return MaterialPageRoute(
           builder: (_) => const CarAddScreen(),
+          settings: settings,
+        );
+
+      case requests:
+        return MaterialPageRoute(
+          builder: (_) => const RequestsScreen(),
+          settings: settings,
+        );
+
+      case requestView:
+        final request = settings.arguments as RentalRequest;
+        return MaterialPageRoute(
+          builder: (_) => RequestViewScreen(request: request),
           settings: settings,
         );
 
