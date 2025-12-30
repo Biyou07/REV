@@ -98,14 +98,28 @@ class _CarManagementScreenState extends State<CarManagementScreen>
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          elevation: 2,
+          automaticallyImplyLeading: false,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: AppColors.textPrimary,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context),
+          ),
           title: const Text(
             'Car Management',
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 20,
               fontWeight: FontWeight.bold,
+            ),
+          ),
+          centerTitle: false,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.textPrimary.withValues(alpha: 0.12),
             ),
           ),
         ),
@@ -126,159 +140,167 @@ class _CarManagementScreenState extends State<CarManagementScreen>
           animation: _expandAnimation,
           builder: (context, child) {
             return AppBar(
-              backgroundColor: AppColors.surface,
-              elevation: 2,
-              shadowColor: Colors.black26,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              shadowColor: Colors.transparent,
+              foregroundColor: AppColors.textPrimary,
+              automaticallyImplyLeading:
+                  false, // Add this line to remove back button
               toolbarHeight: 70 + (110 * _expandAnimation.value),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Container(
+                  height: 1,
+                  color: AppColors.textPrimary.withValues(alpha: 0.12),
+                ),
+              ),
               flexibleSpace: SafeArea(
-                child: Column(
-                  children: [
-                    // Top Bar with Title, Search Icon,add new car
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          const Text(
-                            'Car Management',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                child: Container(
+                  color: AppColors.surface,
+                  child: Column(
+                    children: [
+                      // Top Bar with Title, Search Icon, Add New Car
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            const Text(
+                              'Car Management',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          // Search Icon Button
-                          IconButton(
-                            icon: Icon(
-                              _isSearchExpanded ? Icons.close : Icons.search,
-                              color: AppColors.primary,
+                            const Spacer(),
+                            IconButton(
+                              icon: Icon(
+                                _isSearchExpanded ? Icons.close : Icons.search,
+                                color: AppColors.primary,
+                              ),
+                              onPressed: _toggleSearch,
+                              tooltip: 'Search',
                             ),
-                            onPressed: _toggleSearch,
-                            tooltip: 'Search',
-                          ),
-                          const SizedBox(width: 8),
-                          // Add New Car Icon Button
-                          IconButton(
-                            icon: const Icon(
-                              Icons.add_circle_outline,
-                              color: AppColors.primary,
-                            ),
-                            onPressed: () async {
-                              // Navigate to add car screen
-                              final newCar = await Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.carAdd);
+                            const SizedBox(width: 8),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.add_circle_outline,
+                                color: AppColors.primary,
+                              ),
+                              onPressed: () async {
+                                final newCar = await Navigator.of(
+                                  context,
+                                ).pushNamed(AppRoutes.carAdd);
 
-                              // If a new car was added, you can handle it here
-                              if (newCar != null &&
-                                  newCar is Map<String, dynamic>) {
-                                // Add the new car to your cars list
-                                // For example:
-                                setState(() {
-                                  _cars.add(newCar);
-                                });
-                              }
-                            },
-                            tooltip: 'Add New Car',
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Expandable Search and Filter Section
-                    if (_expandAnimation.value > 0)
-                      Opacity(
-                        opacity: _expandAnimation.value,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: Column(
-                            children: [
-                              // Search Bar
-                              TextField(
-                                controller: _searchController,
-                                onChanged: (_) => setState(() {}),
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Search by car name...',
-                                  hintStyle: TextStyle(
-                                    color: AppColors.textSecondary.withValues(
-                                      alpha: 0.7,
-                                    ),
-                                  ),
-                                  prefixIcon: const Icon(
-                                    Icons.search,
-                                    color: AppColors.primary,
-                                  ),
-                                  suffixIcon: _searchController.text.isNotEmpty
-                                      ? IconButton(
-                                          icon: const Icon(
-                                            Icons.clear,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                          onPressed: () {
-                                            _searchController.clear();
-                                            setState(() {});
-                                          },
-                                        )
-                                      : null,
-                                  filled: true,
-                                  fillColor: AppColors.surfaceVariant,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              // Filters Row
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildFilterChip(
-                                      label: 'Type',
-                                      value: _selectedType,
-                                      options: [
-                                        'All',
-                                        'Sedan',
-                                        'SUV',
-                                        'Truck',
-                                        'Van',
-                                      ],
-                                      onChanged: (value) =>
-                                          setState(() => _selectedType = value),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: _buildFilterChip(
-                                      label: 'Status',
-                                      value: _selectedStatus,
-                                      options: [
-                                        'All',
-                                        'Available',
-                                        'Rented',
-                                        'Maintenance',
-                                        'Reserved',
-                                      ],
-                                      onChanged: (value) => setState(
-                                        () => _selectedStatus = value,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                if (newCar != null &&
+                                    newCar is Map<String, dynamic>) {
+                                  setState(() {
+                                    _cars.add(newCar);
+                                  });
+                                }
+                              },
+                              tooltip: 'Add New Car',
+                            ),
+                          ],
                         ),
                       ),
-                  ],
+
+                      // Expandable Search and Filter Section
+                      if (_expandAnimation.value > 0)
+                        Opacity(
+                          opacity: _expandAnimation.value,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            child: Column(
+                              children: [
+                                TextField(
+                                  controller: _searchController,
+                                  onChanged: (_) => setState(() {}),
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: 'Search by car name...',
+                                    hintStyle: TextStyle(
+                                      color: AppColors.textSecondary.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                    ),
+                                    prefixIcon: const Icon(
+                                      Icons.search,
+                                      color: AppColors.primary,
+                                    ),
+                                    suffixIcon:
+                                        _searchController.text.isNotEmpty
+                                        ? IconButton(
+                                            icon: const Icon(
+                                              Icons.clear,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                            onPressed: () {
+                                              _searchController.clear();
+                                              setState(() {});
+                                            },
+                                          )
+                                        : null,
+                                    filled: true,
+                                    fillColor: AppColors.surfaceVariant,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildFilterChip(
+                                        label: 'Type',
+                                        value: _selectedType,
+                                        options: [
+                                          'All',
+                                          'Sedan',
+                                          'SUV',
+                                          'Truck',
+                                          'Van',
+                                        ],
+                                        onChanged: (value) => setState(
+                                          () => _selectedType = value,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: _buildFilterChip(
+                                        label: 'Status',
+                                        value: _selectedStatus,
+                                        options: [
+                                          'All',
+                                          'Available',
+                                          'Rented',
+                                          'Maintenance',
+                                          'Reserved',
+                                        ],
+                                        onChanged: (value) => setState(
+                                          () => _selectedStatus = value,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             );

@@ -1,0 +1,323 @@
+[
+  {
+    "requestId": "REQ001",
+    "status": "pending",
+    "createdAt": "2024-12-28T10:30:00Z",
+    "updatedAt": "2024-12-28T10:30:00Z",
+    "user": {
+      "userId": "USER001",
+      "fullName": "Ahmed Benali",
+      "phone": "+213 555 123 456",
+      "email": "ahmed.benali@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=12"
+    },
+    "car": {
+      "id": "1",
+      "name": "Toyota Camry 2023",
+      "year": 2023,
+      "type": "Sedan",
+      "status": "Available",
+      "imageUrl": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=400",
+      "pricing": {
+        "pricePerDay": 45
+      },
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2024-12-30T09:00:00Z",
+      "endDate": "2025-01-03T18:00:00Z",
+      "durationDays": 4,
+      "totalPrice": 180,
+      "pickupLocation": "Algiers Airport",
+      "dropoffLocation": "Algiers Airport"
+    }
+  },
+  {
+    "requestId": "REQ002",
+    "status": "approved",
+    "createdAt": "2024-12-27T14:20:00Z",
+    "updatedAt": "2024-12-27T15:45:00Z",
+    "user": {
+      "userId": "USER002",
+      "fullName": "Fatima Zohra",
+      "phone": "+213 555 987 654",
+      "email": "fatima.zohra@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=45"
+    },
+    "car": {
+      "id": "2",
+      "name": "Honda CR-V 2022",
+      "year": 2022,
+      "type": "SUV",
+      "status": "Rented",
+      "imageUrl": "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=400",
+      "pricing": {
+        "pricePerDay": 65
+      },
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2024-12-28T10:00:00Z",
+      "endDate": "2025-01-05T10:00:00Z",
+      "durationDays": 8,
+      "totalPrice": 520,
+      "pickupLocation": "Oran City Center",
+      "dropoffLocation": "Constantine Downtown"
+    }
+  },
+  {
+    "requestId": "REQ003",
+    "status": "pending",
+    "createdAt": "2024-12-29T08:15:00Z",
+    "updatedAt": "2024-12-29T08:15:00Z",
+    "user": {
+      "userId": "USER003",
+      "fullName": "Karim Mansouri",
+      "phone": "+213 555 246 810",
+      "email": "karim.m@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=33"
+    },
+    "car": {
+      "id": "4",
+      "name": "Mercedes-Benz E-Class 2024",
+      "year": 2024,
+      "type": "Sedan",
+      "status": "Available",
+      "imageUrl": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400",
+      "pricing": {
+        "pricePerDay": 120
+      },
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Hybrid",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2025-01-01T12:00:00Z",
+      "endDate": "2025-01-07T12:00:00Z",
+      "durationDays": 6,
+      "totalPrice": 720,
+      "pickupLocation": "Algiers Hilton Hotel",
+      "dropoffLocation": "Algiers Hilton Hotel"
+    }
+  },
+  {
+    "requestId": "REQ004",
+    "status": "completed",
+    "createdAt": "2024-12-20T11:00:00Z",
+    "updatedAt": "2024-12-27T16:00:00Z",
+    "user": {
+      "userId": "USER004",
+      "fullName": "Sarah Amari",
+      "phone": "+213 555 369 258",
+      "email": "sarah.amari@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=28"
+    },
+    "car": {
+      "id": "5",
+      "name": "BMW X5 2023",
+      "year": 2023,
+      "type": "SUV",
+      "status": "Available",
+      "imageUrl": "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?w=400",
+      "pricing": {
+        "pricePerDay": 95
+      },
+      "specs": {
+        "seats": 7,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Diesel",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2024-12-21T09:00:00Z",
+      "endDate": "2024-12-27T18:00:00Z",
+      "durationDays": 6,
+      "totalPrice": 570,
+      "pickupLocation": "Tlemcen Airport",
+      "dropoffLocation": "Algiers City Center"
+    }
+  },
+  {
+    "requestId": "REQ005",
+    "status": "rejected",
+    "createdAt": "2024-12-26T16:30:00Z",
+    "updatedAt": "2024-12-26T17:00:00Z",
+    "rejectionReason": "Customer verification failed",
+    "user": {
+      "userId": "USER005",
+      "fullName": "Yacine Boudiaf",
+      "phone": "+213 555 741 852",
+      "email": "yacine.b@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=51"
+    },
+    "car": {
+      "id": "3",
+      "name": "Ford F-150 2023",
+      "year": 2023,
+      "type": "Truck",
+      "status": "Available",
+      "imageUrl": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=400",
+      "pricing": {
+        "pricePerDay": 85
+      },
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": false
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2024-12-28T08:00:00Z",
+      "endDate": "2025-01-02T20:00:00Z",
+      "durationDays": 5,
+      "totalPrice": 425,
+      "pickupLocation": "Annaba Port",
+      "dropoffLocation": "Annaba Port"
+    }
+  },
+  {
+    "requestId": "REQ006",
+    "status": "pending",
+    "createdAt": "2024-12-29T13:45:00Z",
+    "updatedAt": "2024-12-29T13:45:00Z",
+    "user": {
+      "userId": "USER006",
+      "fullName": "Nassim Khelifi",
+      "phone": "+213 555 159 753",
+      "email": "nassim.k@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=68"
+    },
+    "car": {
+      "id": "7",
+      "name": "Hyundai Tucson 2023",
+      "year": 2023,
+      "type": "SUV",
+      "status": "Available",
+      "imageUrl": "https://images.unsplash.com/photo-1611651022564-05e19f9c4000?w=400",
+      "pricing": {
+        "pricePerDay": 55
+      },
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2025-01-02T10:00:00Z",
+      "endDate": "2025-01-09T10:00:00Z",
+      "durationDays": 7,
+      "totalPrice": 385,
+      "pickupLocation": "Setif Railway Station",
+      "dropoffLocation": "Algiers Airport"
+    }
+  },
+  {
+    "requestId": "REQ007",
+    "status": "approved",
+    "createdAt": "2024-12-28T09:20:00Z",
+    "updatedAt": "2024-12-28T10:30:00Z",
+    "user": {
+      "userId": "USER007",
+      "fullName": "Lina Meziani",
+      "phone": "+213 555 852 963",
+      "email": "lina.meziani@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=20"
+    },
+    "car": {
+      "id": "8",
+      "name": "Nissan Pathfinder 2022",
+      "year": 2022,
+      "type": "SUV",
+      "status": "Rented",
+      "imageUrl": "https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=400",
+      "pricing": {
+        "pricePerDay": 70
+      },
+      "specs": {
+        "seats": 7,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Gasoline",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2024-12-29T11:00:00Z",
+      "endDate": "2025-01-04T11:00:00Z",
+      "durationDays": 6,
+      "totalPrice": 420,
+      "pickupLocation": "Bejaia Beach Resort",
+      "dropoffLocation": "Bejaia Beach Resort"
+    }
+  },
+  {
+    "requestId": "REQ008",
+    "status": "cancelled",
+    "createdAt": "2024-12-25T15:00:00Z",
+    "updatedAt": "2024-12-26T09:00:00Z",
+    "user": {
+      "userId": "USER008",
+      "fullName": "Riad Hamidi",
+      "phone": "+213 555 321 654",
+      "email": "riad.h@email.com",
+      "profileImageUrl": "https://i.pravatar.cc/150?img=14"
+    },
+    "car": {
+      "id": "6",
+      "name": "Audi A6 2024",
+      "year": 2024,
+      "type": "Sedan",
+      "status": "Available",
+      "imageUrl": "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400",
+      "pricing": {
+        "pricePerDay": 110
+      },
+      "specs": {
+        "seats": 5,
+        "doors": 4,
+        "transmission": "Automatic",
+        "fuelType": "Hybrid",
+        "airConditioning": true,
+        "gps": true
+      }
+    },
+    "rentalInfo": {
+      "startDate": "2024-12-27T14:00:00Z",
+      "endDate": "2024-12-31T14:00:00Z",
+      "durationDays": 4,
+      "totalPrice": 440,
+      "pickupLocation": "Mostaganem Marina",
+      "dropoffLocation": "Oran Airport"
+    }
+  }
+]
