@@ -6,6 +6,7 @@ import '../ui/screens/auth/login_screen.dart';
 import '../ui/screens/cars_managment/car_managment_screen.dart';
 import '../ui/screens/cars_managment/car_view_screen.dart';
 import '../ui/screens/cars_managment/car_edit_screen.dart';
+import '../ui/screens/cars_managment/car_add_screen.dart';
 
 /// Centralized route configuration class for agency app
 class AppRoutes {
@@ -17,6 +18,7 @@ class AppRoutes {
   static const String home = '/home';
   static const String carView = '/car-view';
   static const String carEdit = '/car-edit';
+  static const String carAdd = '/car-add';
 
   /// Route generator function that handles all navigation
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -62,6 +64,12 @@ class AppRoutes {
         final car = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
           builder: (_) => CarEditScreen(car: car),
+          settings: settings,
+        );
+
+      case carAdd:
+        return MaterialPageRoute(
+          builder: (_) => const CarAddScreen(),
           settings: settings,
         );
 

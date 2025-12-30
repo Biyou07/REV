@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'dart:convert';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
+import '../../../routes/app_routes.dart';
 
 class CarManagementScreen extends StatefulWidget {
   const CarManagementScreen({super.key});
@@ -165,8 +166,21 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                               Icons.add_circle_outline,
                               color: AppColors.primary,
                             ),
-                            onPressed: () {
+                            onPressed: () async {
                               // Navigate to add car screen
+                              final newCar = await Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.carAdd);
+
+                              // If a new car was added, you can handle it here
+                              if (newCar != null &&
+                                  newCar is Map<String, dynamic>) {
+                                // Add the new car to your cars list
+                                // For example:
+                                setState(() {
+                                  _cars.add(newCar);
+                                });
+                              }
                             },
                             tooltip: 'Add New Car',
                           ),
