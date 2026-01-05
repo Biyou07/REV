@@ -1,0 +1,371 @@
+{
+  "@@locale": "fr",
+  "appTitle": "REV",
+  "@appTitle": {
+    "description": "The application title"
+  },
+  "findYourDrive": "Trouvez votre voiture",
+  "@findYourDrive": {
+    "description": "Welcome screen title"
+  },
+  "signUp": "S'inscrire",
+  "@signUp": {
+    "description": "Sign up button text"
+  },
+  "logIn": "Se connecter",
+  "@logIn": {
+    "description": "Log in button text"
+  },
+  "delete": "Supprimer",
+  "@delete": {
+    "description": "Delete button text"
+  },
+  "view": "Voir",
+  "@view": {
+    "description": "View button text"
+  },
+  "modify": "Modifier",
+  "@modify": {
+    "description": "Modify button text"
+  },
+  "selectPickupLocation": "Sélectionner le lieu de prise en charge",
+  "@selectPickupLocation": {
+    "description": "Pickup location selector label"
+  },
+  "selectReturnLocation": "Sélectionner le lieu de retour",
+  "@selectReturnLocation": {
+    "description": "Return location selector label"
+  },
+  "rentalConfirmedSuccessfully": "Location confirmée avec succès",
+  "@rentalConfirmedSuccessfully": {
+    "description": "Success message for rental confirmation"
+  },
+  "rentalDetails": "Détails de la location",
+  "@rentalDetails": {
+    "description": "Rental details section title"
+  },
+  "pickupDate": "Date de prise en charge",
+  "@pickupDate": {
+    "description": "Pickup date label"
+  },
+  "returnDate": "Date de retour",
+  "@returnDate": {
+    "description": "Return date label"
+  },
+  "durationDays": "{count} jours",
+  "@durationDays": {
+    "description": "Duration in days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationPriceUpdateInfo": "Le prix sera mis à jour en fonction de la durée",
+  "@durationPriceUpdateInfo": {
+    "description": "Info text about price update"
+  },
+  "pickupLocation": "Lieu de prise en charge",
+  "@pickupLocation": {
+    "description": "Pickup location label"
+  },
+  "returnLocation": "Lieu de retour",
+  "@returnLocation": {
+    "description": "Return location label"
+  },
+  "priceSummary": "Résumé des prix",
+  "@priceSummary": {
+    "description": "Price summary section title"
+  },
+  "baseRatePerDay": "Tarif de base par jour",
+  "@baseRatePerDay": {
+    "description": "Base rate per day label"
+  },
+  "numberOfDays": "Nombre de jours",
+  "@numberOfDays": {
+    "description": "Number of days label"
+  },
+  "subtotal": "Sous-total",
+  "@subtotal": {
+    "description": "Subtotal label"
+  },
+  "taxesAndFees": "Taxes et frais",
+  "@taxesAndFees": {
+    "description": "Taxes and fees label"
+  },
+  "totalPrice": "Prix total",
+  "@totalPrice": {
+    "description": "Total price label"
+  },
+  "willCalculateAutomatically": "Sera calculé automatiquement",
+  "@willCalculateAutomatically": {
+    "description": "Auto calculation info text"
+  },
+  "confirm": "Confirmer",
+  "@confirm": {
+    "description": "Confirm button text"
+  },
+  "datePlaceholder": "Sélectionner une date",
+  "@datePlaceholder": {
+    "description": "Date picker placeholder"
+  },
+  "selectLocation": "Sélectionner un emplacement",
+  "@selectLocation": {
+    "description": "Location selector placeholder"
+  },
+  "email": "Email",
+  "@email": {
+    "description": "Email field label"
+  },
+  "password": "Mot de passe",
+  "@password": {
+    "description": "Password field label"
+  },
+  "confirmPassword": "Confirmer le mot de passe",
+  "@confirmPassword": {
+    "description": "Confirm password field label"
+  },
+  "firstName": "Prénom",
+  "@firstName": {
+    "description": "First name field label"
+  },
+  "signingIn": "Connexion en cours…",
+  "@signingIn": {
+    "description": "Login in progress text"
+  },
+  "signIn": "Se connecter",
+  "@signIn": {
+    "description": "Sign in button text"
+  },
+  "emailDriversLicenseHint": "Entrez votre prénom tel qu'il apparaît sur votre permis de conduire",
+  "@emailDriversLicenseHint": {
+    "description": "Hint for email/first name field"
+  },
+  "lastNameDriversLicenseHint": "Entrez votre nom de famille tel qu'il apparaît sur votre permis de conduire",
+  "@lastNameDriversLicenseHint": {
+    "description": "Hint for last name field"
+  },
+  "profile": "Profil",
+  "@profile": {
+    "description": "Profile screen title"
+  },
+  "noUserDataAvailable": "Aucune donnée utilisateur disponible",
+  "@noUserDataAvailable": {
+    "description": "Message when user data is not available"
+  },
+  "cancel": "Annuler",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+  "save": "Enregistrer",
+  "@save": {
+    "description": "Save button text"
+  },
+  "name": "Nom",
+  "@name": {
+    "description": "Name field label"
+  },
+  "emailAddress": "Adresse e-mail",
+  "@emailAddress": {
+    "description": "Email address label"
+  },
+  "statistics": "Statistiques",
+  "@statistics": {
+    "description": "Statistics section title"
+  },
+  "total": "Total",
+  "@total": {
+    "description": "Total label"
+  },
+  "rentals": "Locations",
+  "@rentals": {
+    "description": "Rentals label"
+  },
+  "active": "Actif",
+  "@active": {
+    "description": "Active status label"
+  },
+  "ongoing": "En cours",
+  "@ongoing": {
+    "description": "Ongoing status label"
+  },
+  "cancelled": "Annulé",
+  "@cancelled": {
+    "description": "Cancelled status label"
+  },
+  "late": "En retard",
+  "@late": {
+    "description": "Late status label"
+  },
+  "overdue": "En retard",
+  "@overdue": {
+    "description": "Overdue status label"
+  },
+  "theme": "Thème",
+  "@theme": {
+    "description": "Theme section title"
+  },
+  "light": "Clair",
+  "@light": {
+    "description": "Light theme option"
+  },
+  "lightBackground": "Fond clair",
+  "@lightBackground": {
+    "description": "Light theme description"
+  },
+  "dark": "Sombre",
+  "@dark": {
+    "description": "Dark theme option"
+  },
+  "darkBackground": "Fond sombre",
+  "@darkBackground": {
+    "description": "Dark theme description"
+  },
+  "system": "Système",
+  "@system": {
+    "description": "System theme option"
+  },
+  "followSystemSetting": "Suivre les paramètres du système",
+  "@followSystemSetting": {
+    "description": "System theme description"
+  },
+  "language": "Langue",
+  "@language": {
+    "description": "Language section title"
+  },
+  "changePassword": "Changer le mot de passe",
+  "@changePassword": {
+    "description": "Change password section title"
+  },
+  "currentPassword": "Mot de passe actuel",
+  "@currentPassword": {
+    "description": "Current password field label"
+  },
+  "newPassword": "Nouveau mot de passe",
+  "@newPassword": {
+    "description": "New password field label"
+  },
+  "passwordChangedSuccessfully": "Mot de passe changé avec succès",
+  "@passwordChangedSuccessfully": {
+    "description": "Success message for password change"
+  },
+  "logOut": "Se déconnecter",
+  "@logOut": {
+    "description": "Log out button text"
+  },
+  "areYouSureLogout": "Êtes-vous sûr de vouloir vous déconnecter?",
+  "@areYouSureLogout": {
+    "description": "Logout confirmation message"
+  },
+  "filters": "Filtres",
+  "@filters": {
+    "description": "Filters section title"
+  },
+  "brand": "Marque",
+  "@brand": {
+    "description": "Brand filter label"
+  },
+  "model": "Modèle",
+  "@model": {
+    "description": "Model filter label"
+  },
+  "yearRange": "Plage d'années",
+  "@yearRange": {
+    "description": "Year range filter label"
+  },
+  "fuelType": "Type de carburant",
+  "@fuelType": {
+    "description": "Fuel type filter label"
+  },
+  "seatsRange": "Nombre de sièges",
+  "@seatsRange": {
+    "description": "Seats range filter label"
+  },
+  "seats": "sièges",
+  "@seats": {
+    "description": "Seats unit label"
+  },
+  "pricePerDay": "Prix par jour (DA)",
+  "@pricePerDay": {
+    "description": "Price per day filter label"
+  },
+  "da": "DA",
+  "@da": {
+    "description": "Currency unit (Algerian Dinar)"
+  },
+  "category": "Catégorie",
+  "@category": {
+    "description": "Category filter label"
+  },
+  "clearAllFilters": "Effacer tous les filtres",
+  "@clearAllFilters": {
+    "description": "Clear all filters button text"
+  },
+  "home": "Accueil",
+  "favorite": "Favoris",
+  "myRentals": "Mes locations",
+  "noUserData": "Aucune donnée utilisateur disponible",
+  "total": "Total",
+  "rentals": "Locations",
+  "active": "Actif",
+  "ongoing": "En cours",
+  "cancelled": "Annulé",
+  "late": "En retard",
+  "name": "Nom",
+  "emailAddress": "Adresse e-mail",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "passwordChangedSuccess": "Mot de passe changé avec succès",
+  "pleaseConfirmPassword": "Veuillez confirmer votre mot de passe",
+  "confirmNewPassword": "Confirmer le nouveau mot de passe",
+  "english": "Anglais",
+  "french": "Français",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "themeSystem": "Système",
+  "failedToLoadCars": "Échec du chargement des voitures",
+  "retry": "Réessayer",
+  "noCarsFound": "Aucune voiture trouvée",
+  "searchCarsHint": "Rechercher des voitures...",
+  "filterBrand": "Marque",
+  "filterModel": "Modèle",
+  "filterFuelType": "Type de carburant",
+  "filterCategory": "Catégorie",
+  "noCarsAvailable": "Aucune voiture disponible",
+  "noCarData": "Aucune donnée de voiture disponible",
+  "taxesFeesIncluded": "Taxes et frais inclus",
+  "rentalProvider": "Fournisseur de location",
+  "reviews": "avis",
+  "noDescription": "Aucune description disponible",
+  "noRentalsYet": "Aucune location pour l'instant",
+  "rentalDeletedSuccess": "Location supprimée avec succès",
+  "deleteRental": "Supprimer la location?",
+  "areYouSureDeleteRental": "Êtes-vous sûr de vouloir supprimer cette location? Cette action ne peut pas être annulée.",
+  "rentalDeletedSuccessfully": "Location supprimée avec succès",
+  "modifyRentalComingSoon": "Fonctionnalité de modification de location bientôt disponible",
+  "myFavorites": "Mes Favoris",
+  "noFavoritesYet": "Aucun favori pour l'instant",
+  "addCarsToFavorites": "Ajoutez des voitures aux favoris depuis les détails de la voiture",
+  "createAccount": "Créer un compte",
+  "searchAnywhere": "rechercher n'importe où",
+  "searchCars": "Rechercher des voitures",
+  "dzd": "DA",
+  "forText": "pour",
+  "day": "jour",
+  "days": "jours",
+  "select": "Sélectionner",
+  "continueButton": "Continuer",
+  "change": "Modifier",
+  "changing": "Modification...",
+  "logOutTitle": "Déconnexion",
+  "logOutConfirmation": "Êtes-vous sûr de vouloir vous déconnecter ?",
+  "imageNotAvailable": "Image non disponible",
+  "addedToFavorites": "Ajouté aux favoris",
+  "removedFromFavorites": "Retiré des favoris",
+  "description": "Description",
+  "transmission": "Transmission",
+  "seats": "Sièges",
+  "fuelTypeAttr": "Type de carburant",
+  "doors": "Portes",
+  "notAvailable": "N/D"
+}

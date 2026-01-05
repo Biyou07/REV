@@ -1,0 +1,542 @@
+[
+    {
+      "car_make": "Toyota",
+      "car_model": "Camry",
+      "car_year": 2023,
+      "max_speed": 220,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "SwiftRentals",
+      "reviews": 4.8,
+      "views": 15234,
+      "description": "A reliable and comfortable sedan, perfect for city driving and long trips.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/toyota,camry/all?random=1",
+      "pricing": [
+        { "days": 1, "price": 65 },
+        { "days": 3, "price": 185 },
+        { "days": 7, "price": 420 }
+      ]
+    },
+    {
+      "car_make": "Honda",
+      "car_model": "CR-V",
+      "car_year": 2022,
+      "max_speed": 200,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "hybrid",
+      "agency_name": "EcoDrive Rentals",
+      "reviews": 4.7,
+      "views": 12890,
+      "description": "Spacious and fuel-efficient SUV, ideal for families and eco-conscious travelers.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/honda,crv/all?random=2",
+      "pricing": [
+        { "days": 1, "price": 75 },
+        { "days": 3, "price": 215 },
+        { "days": 7, "price": 500 }
+      ]
+    },
+    {
+      "car_make": "Tesla",
+      "car_model": "Model 3",
+      "car_year": 2024,
+      "max_speed": 233,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "electric",
+      "agency_name": "FutureWheels",
+      "reviews": 4.9,
+      "views": 25678,
+      "description": "Experience the future of driving with this cutting-edge electric vehicle.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/tesla,model3/all?random=3",
+      "pricing": [
+        { "days": 1, "price": 120 },
+        { "days": 3, "price": 350 },
+        { "days": 7, "price": 800 }
+      ]
+    },
+    {
+      "car_make": "Ford",
+      "car_model": "Mustang",
+      "car_year": 2023,
+      "max_speed": 250,
+      "seating_capacity": 4,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "SpeedyRent",
+      "reviews": 4.6,
+      "views": 18902,
+      "description": "Iconic sports car with powerful performance and head-turning style.",
+      "category_type": "marriages/events",
+      "image_url": "https://loremflickr.com/640/480/ford,mustang/all?random=4",
+      "pricing": [
+        { "days": 1, "price": 150 },
+        { "days": 3, "price": 420 },
+        { "days": 7, "price": 950 }
+      ]
+    },
+    {
+      "car_make": "Volkswagen",
+      "car_model": "Golf",
+      "car_year": 2022,
+      "max_speed": 210,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "diesel",
+      "agency_name": "CityGo",
+      "reviews": 4.5,
+      "views": 9876,
+      "description": "A practical and efficient hatchback, perfect for navigating city streets.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/volkswagen,golf/all?random=5",
+      "pricing": [
+        { "days": 1, "price": 55 },
+        { "days": 3, "price": 150 },
+        { "days": 7, "price": 350 }
+      ]
+    },
+    {
+      "car_make": "Chevrolet",
+      "car_model": "Suburban",
+      "car_year": 2022,
+      "max_speed": 190,
+      "seating_capacity": 8,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "FamilyCruisers",
+      "reviews": 4.7,
+      "views": 14321,
+      "description": "The ultimate family SUV with massive space for passengers and cargo.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/chevrolet,suburban/all?random=8",
+      "pricing": [
+        { "days": 1, "price": 130 },
+        { "days": 3, "price": 375 },
+        { "days": 7, "price": 850 }
+      ]
+    },
+    {
+      "car_make": "Audi",
+      "car_model": "A4",
+      "car_year": 2024,
+      "max_speed": 230,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "Prestige Rentals",
+      "reviews": 4.9,
+      "views": 19876,
+      "description": "Elegant and sporty sedan with a premium interior and smooth ride.",
+      "category_type": "marriages/events",
+      "image_url": "https://loremflickr.com/640/480/audi,a4/all?random=9",
+      "pricing": [
+        { "days": 1, "price": 110 },
+        { "days": 3, "price": 310 },
+        { "days": 7, "price": 720 }
+      ]
+    },
+    {
+      "car_make": "Kia",
+      "car_model": "Sportage",
+      "car_year": 2023,
+      "max_speed": 200,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "hybrid",
+      "agency_name": "SwiftRentals",
+      "reviews": 4.6,
+      "views": 11567,
+      "description": "Stylish and modern compact SUV packed with features and efficiency.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/kia,sportage/all?random=10",
+      "pricing": [
+        { "days": 1, "price": 70 },
+        { "days": 3, "price": 200 },
+        { "days": 7, "price": 460 }
+      ]
+    },
+    {
+      "car_make": "Mercedes-Benz",
+      "car_model": "C-Class",
+      "car_year": 2023,
+      "max_speed": 240,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "LuxuryLine",
+      "reviews": 4.8,
+      "views": 22345,
+      "description": "A benchmark for luxury sedans, offering unparalleled comfort and tech.",
+      "category_type": "marriages/events",
+      "image_url": "https://loremflickr.com/640/480/mercedes,cclass/all?random=11",
+      "pricing": [
+        { "days": 1, "price": 160 },
+        { "days": 3, "price": 450 },
+        { "days": 7, "price": 1000 }
+      ]
+    },
+    {
+      "car_make": "Hyundai",
+      "car_model": "Ioniq 5",
+      "car_year": 2024,
+      "max_speed": 185,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "electric",
+      "agency_name": "FutureWheels",
+      "reviews": 4.7,
+      "views": 17654,
+      "description": "Retro-futuristic electric crossover with ultra-fast charging capabilities.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/hyundai,ioniq5/all?random=12",
+      "pricing": [
+        { "days": 1, "price": 95 },
+        { "days": 3, "price": 270 },
+        { "days": 7, "price": 630 }
+      ]
+    },
+    {
+      "car_make": "Jeep",
+      "car_model": "Wrangler",
+      "car_year": 2022,
+      "max_speed": 180,
+      "seating_capacity": 4,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "AdventureRides",
+      "reviews": 4.5,
+      "views": 20123,
+      "description": "The ultimate off-road vehicle. Ready for any adventure, removable top.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/jeep,wrangler/all?random=13",
+      "pricing": [
+        { "days": 1, "price": 100 },
+        { "days": 3, "price": 285 },
+        { "days": 7, "price": 650 }
+      ]
+    },
+    {
+      "car_make": "Subaru",
+      "car_model": "Outback",
+      "car_year": 2023,
+      "max_speed": 200,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "AllTerrainRentals",
+      "reviews": 4.8,
+      "views": 13456,
+      "description": "Standard all-wheel drive and rugged capabilities make this wagon versatile.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/subaru,outback/all?random=14",
+      "pricing": [
+        { "days": 1, "price": 85 },
+        { "days": 3, "price": 240 },
+        { "days": 7, "price": 560 }
+      ]
+    },
+    {
+      "car_make": "Toyota",
+      "car_model": "Prius",
+      "car_year": 2023,
+      "max_speed": 180,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "hybrid",
+      "agency_name": "EcoDrive Rentals",
+      "reviews": 4.6,
+      "views": 16789,
+      "description": "The original hybrid, now with stunning new design and exceptional fuel economy.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/toyota,prius/all?random=15",
+      "pricing": [
+        { "days": 1, "price": 70 },
+        { "days": 3, "price": 200 },
+        { "days": 7, "price": 470 }
+      ]
+    },
+    {
+      "car_make": "Ford",
+      "car_model": "F-150",
+      "car_year": 2022,
+      "max_speed": 190,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "WorkHorse Rentals",
+      "reviews": 4.7,
+      "views": 18321,
+      "description": "Tough, capable, and smart. America's best-selling truck, perfect for hauling.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/ford,f150/all?random=16",
+      "pricing": [
+        { "days": 1, "price": 115 },
+        { "days": 3, "price": 330 },
+        { "days": 7, "price": 750 }
+      ]
+    },
+    {
+      "car_make": "Mazda",
+      "car_model": "MX-5 Miata",
+      "car_year": 2023,
+      "max_speed": 220,
+      "seating_capacity": 2,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "SpeedyRent",
+      "reviews": 4.9,
+      "views": 14987,
+      "description": "A fun-to-drive, lightweight convertible sports car for the perfect weekend getaway.",
+      "category_type": "marriages/events",
+      "image_url": "https://loremflickr.com/640/480/mazda,miata/all?random=17",
+      "pricing": [
+        { "days": 1, "price": 90 },
+        { "days": 3, "price": 260 },
+        { "days": 7, "price": 600 }
+      ]
+    },
+    {
+      "car_make": "Volvo",
+      "car_model": "XC90",
+      "car_year": 2023,
+      "max_speed": 210,
+      "seating_capacity": 7,
+      "air_conditioned": true,
+      "power_type": "hybrid",
+      "agency_name": "Prestige Rentals",
+      "reviews": 4.8,
+      "views": 16543,
+      "description": "Scandinavian luxury and safety combined in a spacious 7-seat SUV.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/volvo,xc90/all?random=18",
+      "pricing": [
+        { "days": 1, "price": 170 },
+        { "days": 3, "price": 480 },
+        { "days": 7, "price": 1050 }
+      ]
+    },
+    {
+      "car_make": "Porsche",
+      "car_model": "Taycan",
+      "car_year": 2024,
+      "max_speed": 260,
+      "seating_capacity": 4,
+      "air_conditioned": true,
+      "power_type": "electric",
+      "agency_name": "LuxuryLine",
+      "reviews": 4.9,
+      "views": 28901,
+      "description": "Pure electric sports performance. An exhilarating drive with zero emissions.",
+      "category_type": "marriages/events",
+      "image_url": "https://loremflickr.com/640/480/porsche,taycan/all?random=19",
+      "pricing": [
+        { "days": 1, "price": 350 },
+        { "days": 3, "price": 1000 },
+        { "days": 7, "price": 2200 }
+      ]
+    },
+    {
+      "car_make": "Honda",
+      "car_model": "Civic",
+      "car_year": 2024,
+      "max_speed": 215,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "CityGo",
+      "reviews": 4.7,
+      "views": 13245,
+      "description": "A reliable, efficient, and surprisingly fun-to-drive compact sedan.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/honda,civic/all?random=20",
+      "pricing": [
+        { "days": 1, "price": 60 },
+        { "days": 3, "price": 170 },
+        { "days": 7, "price": 400 }
+      ]
+    },
+    {
+      "car_make": "Land Rover",
+      "car_model": "Defender",
+      "car_year": 2023,
+      "max_speed": 190,
+      "seating_capacity": 6,
+      "air_conditioned": true,
+      "power_type": "diesel",
+      "agency_name": "AdventureRides",
+      "reviews": 4.7,
+      "views": 19002,
+      "description": "Iconic design meets rugged capability. Unstoppable off-road, comfortable on-road.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/landrover,defender/all?random=21",
+      "pricing": [
+        { "days": 1, "price": 200 },
+        { "days": 3, "price": 570 },
+        { "days": 7, "price": 1250 }
+      ]
+    },
+    {
+      "car_make": "Kia",
+      "car_model": "Telluride",
+      "car_year": 2023,
+      "max_speed": 200,
+      "seating_capacity": 8,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "FamilyCruisers",
+      "reviews": 4.9,
+      "views": 17890,
+      "description": "Award-winning 3-row SUV with premium features and a comfortable ride.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/kia,telluride/all?random=22",
+      "pricing": [
+        { "days": 1, "price": 125 },
+        { "days": 3, "price": 360 },
+        { "days": 7, "price": 800 }
+      ]
+    },
+    {
+      "car_make": "Ford",
+      "car_model": "Bronco",
+      "car_year": 2023,
+      "max_speed": 180,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "gasoline",
+      "agency_name": "AllTerrainRentals",
+      "reviews": 4.6,
+      "views": 16734,
+      "description": "Built for the wild. This rugged SUV is ready for any trail.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/ford,bronco/all?random=23",
+      "pricing": [
+        { "days": 1, "price": 110 },
+        { "days": 3, "price": 315 },
+        { "days": 7, "price": 700 }
+      ]
+    },
+    {
+      "car_make": "Rivian",
+      "car_model": "R1S",
+      "car_year": 2024,
+      "max_speed": 200,
+      "seating_capacity": 7,
+      "air_conditioned": true,
+      "power_type": "electric",
+      "agency_name": "FutureWheels",
+      "reviews": 4.9,
+      "views": 23456,
+      "description": "The ultimate electric adventure vehicle. 7 seats, 0 emissions, 100% fun.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/rivian,r1s/all?random=24",
+      "pricing": [
+        { "days": 1, "price": 220 },
+        { "days": 3, "price": 630 },
+        { "days": 7, "price": 1400 }
+      ]
+    },
+    {
+      "car_make": "Volkswagen",
+      "car_model": "Transporter",
+      "car_year": 2022,
+      "max_speed": 170,
+      "seating_capacity": 9,
+      "air_conditioned": true,
+      "power_type": "diesel",
+      "agency_name": "WorkHorse Rentals",
+      "reviews": 4.4,
+      "views": 10234,
+      "description": "Spacious and practical van, perfect for large groups or moving cargo.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/vw,transporter/all?random=25",
+      "pricing": [
+        { "days": 1, "price": 95 },
+        { "days": 3, "price": 270 },
+        { "days": 7, "price": 600 }
+      ]
+    },
+    {
+      "car_make": "Toyota",
+      "car_model": "Sienna",
+      "car_year": 2023,
+      "max_speed": 180,
+      "seating_capacity": 8,
+      "air_conditioned": true,
+      "power_type": "hybrid",
+      "agency_name": "FamilyCruisers",
+      "reviews": 4.7,
+      "views": 11209,
+      "description": "A stylish and incredibly efficient hybrid minivan for the whole family.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/toyota,sienna/all?random=26",
+      "pricing": [
+        { "days": 1, "price": 105 },
+        { "days": 3, "price": 300 },
+        { "days": 7, "price": 670 }
+      ]
+    },
+    {
+      "car_make": "Chrysler",
+      "car_model": "Pacifica",
+      "car_year": 2022,
+      "max_speed": 185,
+      "seating_capacity": 7,
+      "air_conditioned": true,
+      "power_type": "hybrid",
+      "agency_name": "SwiftRentals",
+      "reviews": 4.6,
+      "views": 9987,
+      "description": "Comfortable and feature-rich plug-in hybrid minivan with stow-n-go seating.",
+      "category_type": "family",
+      "image_url": "https://loremflickr.com/640/480/chrysler,pacifica/all?random=27",
+      "pricing": [
+        { "days": 1, "price": 100 },
+        { "days": 3, "price": 285 },
+        { "days": 7, "price": 640 }
+      ]
+    },
+    {
+      "car_make": "Chevrolet",
+      "car_model": "Bolt EV",
+      "car_year": 2023,
+      "max_speed": 150,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "electric",
+      "agency_name": "EcoDrive Rentals",
+      "reviews": 4.3,
+      "views": 7654,
+      "description": "An affordable and practical electric hatchback with a solid driving range.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/chevrolet,bolt/all?random=29",
+      "pricing": [
+        { "days": 1, "price": 58 },
+        { "days": 3, "price": 165 },
+        { "days": 7, "price": 370 }
+      ]
+    },
+    {
+      "car_make": "RAM",
+      "car_model": "1500",
+      "car_year": 2022,
+      "max_speed": 190,
+      "seating_capacity": 5,
+      "air_conditioned": true,
+      "power_type": "diesel",
+      "agency_name": "WorkHorse Rentals",
+      "reviews": 4.8,
+      "views": 17543,
+      "description": "A powerful and luxurious diesel truck with impressive towing capacity.",
+      "category_type": "vacation",
+      "image_url": "https://loremflickr.com/640/480/ram,1500/all?random=30",
+      "pricing": [
+        { "days": 1, "price": 120 },
+        { "days": 3, "price": 340 },
+        { "days": 7, "price": 760 }
+      ]
+    }
+  ]

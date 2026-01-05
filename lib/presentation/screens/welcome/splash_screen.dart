@@ -1,7 +1,9 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
+<<<<<<<< HEAD:lib/presentation/screens/welcome/splash_screen.dart
 
+========
+>>>>>>>> origin/dev:CLIENT/lib/ui/screens/welcome/splash_screen.dart
 import '../../../../core/constants/constants.dart';
 
 class SplashScreen extends StatefulWidget {

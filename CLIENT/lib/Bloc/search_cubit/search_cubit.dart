@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../home_state/home_data_state.dart';
+import '../../data/models/car_model.dart';
+import 'search_state.dart';
+
+class SearchCubit extends Cubit<SearchState> {
+  SearchCubit() : super(SearchState.initial());
+
+  void updateSearchQuery(String query) {
+    emit(state.copyWith(searchQuery: query));
+  }
+
+  void updateBrand(String? brand) {
+    emit(state.copyWith(selectedBrand: brand));
+  }
+
+  void updateModel(String? model) {
+    emit(state.copyWith(selectedModel: model));
+  }
+
+  void updateYearRange(RangeValues range) {
+    emit(state.copyWith(yearRange: range));
+  }
+
+  void updateFuelType(String? fuelType) {
+    emit(state.copyWith(selectedFuelType: fuelType));
+  }
+
+  void updateSeatsRange(RangeValues range) {
+    emit(state.copyWith(seatsRange: range));
+  }
+
+  void updatePriceRange(RangeValues range) {
+    emit(state.copyWith(priceRange: range));
+  }
+
+  void updateCategory(String? category) {
+    emit(state.copyWith(selectedCategory: category));
+  }
+
+  void toggleFilters() {
+    emit(state.copyWith(showFilters: !state.showFilters));
+  }
+
+  void clearFilters() {
+    final currentYear = DateTime.now().year;
+    emit(SearchState(
+      searchQuery: '',
+      selectedBrand: null,
+      selectedModel: null,
+      yearRange: RangeValues(1990, currentYear.toDouble()),
+      selectedFuelType: null,
+      seatsRange: const RangeValues(2, 9),
+      priceRange: const RangeValues(0, 1000),
+      selectedCategory: null,
+      showFilters: state.showFilters,
+    ));
+  }
+
+  List<CarPreview> getFilteredCars(HomeDataState homeState) {
+    // Collect all cars from all categories
+    List<CarPreview> cars = [];
+    for (final category in homeState.carsByCategory.keys) {
+      final categoryCars = homeState.getCars(category);
+      cars.addAll(categoryCars);
+    }
+
+    // Search query filter
+    final query = state.searchQuery.toLowerCase().trim();
+    if (query.isNotEmpty) {
+      cars = cars.where((car) {
+        final make = car.brand.toLowerCase();
+        final model = car.model.toLowerCase();
+        final title = '$make $model'.toLowerCase();
+        return title.contains(query);
+      }).toList();
+    }
+
+    // Brand filter
+    if (state.selectedBrand != null) {
+      cars = cars.where((car) {
+        return car.brand.toLowerCase() == state.selectedBrand!.toLowerCase();
+      }).toList();
+    }
+
+    // Model filter
+    if (state.selectedModel != null) {
+      cars = cars.where((car) {
+        return car.model.toLowerCase() == state.selectedModel!.toLowerCase();
+      }).toList();
+    }
+
+    // Year range filter
+    cars = cars.where((car) {
+      return car.year >= state.yearRange.start.toInt() && 
+             car.year <= state.yearRange.end.toInt();
+    }).toList();
+
+    // Fuel type filter - Note: CarPreview doesn't have fuel_type, skipping for now
+    // This would need to be added to CarPreview if needed
+
+    // Seats range filter - Note: CarPreview doesn't have seats, skipping for now
+    // This would need to be added to CarPreview if needed
+
+    // Price range filter
+    cars = cars.where((car) {
+      return car.price >= state.priceRange.start &&
+             car.price <= state.priceRange.end;
+    }).toList();
+
+    // Category filter
+    if (state.selectedCategory != null) {
+      final categoryMap = {
+        'Economy': 'vacation',
+        'Luxury': 'marriages/events',
+        'Sports': 'family',
+        'Family': 'family',
+        'Business': 'marriages/events',
+      };
+      final categoryKey = categoryMap[state.selectedCategory] ?? '';
+      if (categoryKey.isNotEmpty) {
+        cars = cars.where((car) {
+          return car.category.toLowerCase() == categoryKey.toLowerCase();
+        }).toList();
+      }
+    }
+
+    return cars;
+  }
+}
+
