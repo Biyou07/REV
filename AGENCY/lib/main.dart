@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import './routes/app_routes.dart';
-import './BLOC/request/rental_request_cubit.dart';
+import 'routes/app_routes.dart';
+import 'BLOC/request/rental_request_cubit.dart';
 
 void main() {
   runApp(const MyApp());

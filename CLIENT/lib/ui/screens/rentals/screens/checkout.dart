@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-<<<<<<<< HEAD:lib/presentation/screens/rentals/checkout.dart
-import '../../../../domain/entities/rental.dart';
-import '../../../../data/repositories/rental_provider.dart';
-========
 import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rental_state/rental_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../data/services/session_service.dart';
->>>>>>>> origin/dev:CLIENT/lib/ui/screens/rentals/screens/checkout.dart
 
 class CheckoutScreen extends StatefulWidget {
   final String? carTitle;

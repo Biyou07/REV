@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rev/data/repos/user_repository.dart';
+import 'package:rev/data/repos/auth/user_repository_impl.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/sign_up_cubit.dart';
 import '../../../Bloc/auth_state/sign_up_state.dart';
@@ -14,7 +14,8 @@ class SignUpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignUpCubit(UserRepository()),
+      // Inject UserRepositoryImpl which handles backend API calls
+      create: (context) => SignUpCubit(UserRepositoryImpl()),
       child: const _SignUpScreenContent(),
     );
   }
@@ -54,7 +55,12 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
         final cubit = context.read<SignUpCubit>();
 
         Future<void> _submit() async {
-          if (state.isSubmitting) return;
+          print('\ud83d\udd35 BUTTON PRESSED: Create Account');
+          if (state.isSubmitting) {
+            print('\u26a0\ufe0f Already submitting, ignoring');
+            return;
+          }
+          print('\u25b6\ufe0f Calling cubit.submit()');
           await cubit.submit();
         }
 
@@ -123,6 +129,28 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(height: spacing * 2),
+                      TextFormField(
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        validator: cubit.validateFirstName,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateFirstName,
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)!.firstName,
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        validator: cubit.validateLastName,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateLastName,
+                        decoration: InputDecoration(
+                          labelText: 'Last Name',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
                       BlocBuilder<SignUpCubit, SignUpState>(
                         builder: (context, state) {
                           return TextFormField(
@@ -134,8 +162,6 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                             onChanged: cubit.updateEmail,
                             decoration: InputDecoration(
                               labelText: AppLocalizations.of(context)!.email,
-                              helperText: AppLocalizations.of(context)!
-                                  .emailDriversLicenseHint,
                               prefixIcon: const Icon(Icons.email_outlined),
                               errorText: state.emailError,
                             ),
@@ -145,14 +171,26 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing),
                       TextFormField(
                         style: TextStyle(color: theme.colorScheme.onSurface),
-                        validator: cubit.validateFirstName,
+                        keyboardType: TextInputType.phone,
+                        validator: cubit.validatePhone,
                         textInputAction: TextInputAction.next,
-                        onChanged: cubit.updateFirstName,
+                        onChanged: cubit.updatePhone,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context)!.firstName,
-                          helperText: AppLocalizations.of(context)!
-                              .lastNameDriversLicenseHint,
-                          prefixIcon: Icon(Icons.person_outline),
+                          labelText: 'Phone Number',
+                          helperText: 'Optional',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      TextFormField(
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        validator: cubit.validateLicenseNumber,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateLicenseNumber,
+                        decoration: InputDecoration(
+                          labelText: 'License Number',
+                          helperText: 'Optional - Driver\'s license number',
+                          prefixIcon: Icon(Icons.badge_outlined),
                         ),
                       ),
                       SizedBox(height: spacing),
@@ -163,7 +201,6 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: (value) {
                           cubit.updatePassword(value);
-                          cubit.updateConfirmPassword(value);
                         },
                         decoration: InputDecoration(
                           labelText: AppLocalizations.of(context)!.password,

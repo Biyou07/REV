@@ -49,6 +49,9 @@ dependencies:
   path: ^1.8.3
   crypto: ^3.0.3
 
+  # HTTP Client for API calls
+  http: ^1.1.0
+
   # Dependency Injection (optional but recommended)
   get_it: ^7.6.4
 

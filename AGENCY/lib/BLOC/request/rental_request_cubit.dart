@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../entities/rental_request.dart';
-import './rental_request_state.dart';
+import 'rental_request_state.dart';
 
 class RequestsCubit extends Cubit<RequestsState> {
   final List<RentalRequest> _requests = [];
