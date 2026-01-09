@@ -161,8 +161,9 @@ class SignUpCubit extends Cubit<SignUpState> {
 
       print('✅ SUCCESS: User created with ID: $userId');
 
-      // Save the session
-      SessionService.setCurrentUserId(int.parse(userId));
+      // Save the session with UUID
+      SessionService.setCurrentUserId(userId);
+      SessionService.setCurrentUserEmail(state.email.trim());
 
       emit(state.copyWith({
         'isSubmitting': false,

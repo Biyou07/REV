@@ -276,6 +276,51 @@ class UserService {
   async checkEmailExists(email) {
     return await userRepository.emailExists(email);
   }
+
+  // Change password - Update user's password after verifying current password
+  async changePassword({ userId, currentPassword, newPassword }) {
+    // 1. Validate current password
+    if (!currentPassword || currentPassword.trim().length === 0) {
+      const error = new Error("Current password is required");
+      error.status = 400;
+      throw error;
+    }
+
+    // 2. Validate new password (same rules as signup)
+    const passwordError = this.validatePassword(newPassword);
+    if (passwordError) {
+      const error = new Error(passwordError);
+      error.status = 400;
+      throw error;
+    }
+
+    // 3. Get user from database
+    const user = await userRepository.findById(userId);
+    if (!user) {
+      const error = new Error("User not found");
+      error.status = 404;
+      throw error;
+    }
+
+    // 4. Verify current password
+    const isCurrentPasswordValid = await bcrypt.compare(
+      currentPassword.trim(),
+      user.password_hash
+    );
+    if (!isCurrentPasswordValid) {
+      const error = new Error("Current password is incorrect");
+      error.status = 401;
+      throw error;
+    }
+
+    // 5. Hash new password
+    const newPasswordHash = await bcrypt.hash(newPassword.trim(), 10);
+
+    // 6. Update password in database
+    await userRepository.updatePassword(userId, newPasswordHash);
+
+    return true;
+  }
 }
 
 module.exports = new UserService();

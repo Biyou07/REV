@@ -99,6 +99,31 @@ class UsersController {
       next(error);
     }
   }
+
+  // PUT /api/client/users/:id/password
+  // Change user password
+  async changePassword(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { currentPassword, newPassword } = req.body;
+
+      // Call service to handle password change logic
+      await authService.changePassword({
+        userId: id,
+        currentPassword,
+        newPassword,
+      });
+
+      // Send success response
+      res.status(200).json({
+        success: true,
+        message: "Password changed successfully",
+      });
+    } catch (error) {
+      // Pass error to error handling middleware
+      next(error);
+    }
+  }
 }
 
 module.exports = new UsersController();

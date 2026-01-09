@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../../domain/entities/rental.dart';
-import '../../../../Bloc/rental_state/rental_cubit.dart';
+import '../../../../Bloc/rentals_state/rentals_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../data/services/session_service.dart';
 
@@ -258,24 +258,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // Simulate processing delay
     await Future.delayed(const Duration(milliseconds: 800));
 
-    final rental = Rental(
-      id: DateTime.now().millisecondsSinceEpoch,
-      userId: SessionService.getCurrentUserId()!,
-      carId: widget.carId,
-      title: widget.carTitle ?? '',
-      status: RentalStatus.active,
-      imageAsset: widget.imageAsset ?? '',
-      startDate: _pickupDate!,
-      endDate: _returnDate!,
-      pickupLocation: _pickupLocation!,
-      dropoffLocation: _returnLocation!,
-      price: _totalPrice,
-      provider: widget.provider,
-      rating: widget.rating,
-    );
-
     if (mounted) {
-      context.read<RentalCubit>().addRental(rental);
+      context.read<RentalsCubit>().addRental(
+            carId: widget.carId,
+            startDate: _pickupDate!,
+            endDate: _returnDate!,
+            price: _totalPrice,
+            pickupLocation: _pickupLocation,
+            dropoffLocation: _returnLocation,
+          );
 
       setState(() {
         _isProcessing = false;

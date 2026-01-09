@@ -37,4 +37,13 @@ abstract class UserRepository {
     String? phone,
     String? licenseNumber,
   });
+
+  /// Change user password
+  /// Verifies current password and updates to new password
+  /// Returns true on success, throws exception on failure
+  Future<bool> changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  });
 }

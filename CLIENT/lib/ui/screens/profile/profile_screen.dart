@@ -4,8 +4,8 @@ import 'package:rev/Bloc/profile_state/profile_cubit.dart';
 import 'package:rev/Bloc/profile_state/profile_state.dart';
 import 'package:rev/Bloc/prefrences_state/theme_cubit.dart';
 import 'package:rev/Bloc/prefrences_state/theme_state.dart';
-import 'package:rev/Bloc/rental_state/rental_cubit.dart';
-import 'package:rev/Bloc/rental_state/rental_state.dart';
+import 'package:rev/Bloc/rentals_state/rentals_cubit.dart';
+import 'package:rev/Bloc/rentals_state/rentals_state.dart';
 import 'package:rev/Bloc/prefrences_state/locale_cubit.dart';
 import 'package:rev/Bloc/prefrences_state/locale_state.dart';
 import 'package:rev/routes/app_routes.dart';
@@ -94,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 20),
 
                 // --- Statistics ---
-                BlocBuilder<RentalCubit, RentalState>(
+                BlocBuilder<RentalsCubit, RentalsState>(
                   builder: (context, rentalState) {
                     return StatisticsSection(rentals: rentalState.rentals);
                   },

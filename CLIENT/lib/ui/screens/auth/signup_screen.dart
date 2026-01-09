@@ -41,13 +41,17 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
     return BlocConsumer<SignUpCubit, SignUpState>(
       listener: (context, state) {
         if (state.ok) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+          print('✅ Signup successful, navigating to home...');
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
             // Load user preferences after successful signup
-            context.read<ThemeCubit>().loadThemePreference();
-            context.read<LocaleCubit>().loadLocalePreference();
+            await context.read<ThemeCubit>().loadThemePreference();
+            await context.read<LocaleCubit>().loadLocalePreference();
 
-            Navigator.of(context).pushReplacementNamed('/home');
-            context.read<SignUpCubit>().resetSubmission();
+            if (context.mounted) {
+              print('🏠 Navigating to /home');
+              Navigator.of(context).pushReplacementNamed('/home');
+              context.read<SignUpCubit>().resetSubmission();
+            }
           });
         }
       },

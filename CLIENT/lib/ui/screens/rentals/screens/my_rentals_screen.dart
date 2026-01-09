@@ -3,15 +3,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../../domain/entities/rental.dart';
-import '../../../../Bloc/rental_state/rental_cubit.dart';
-import '../../../../Bloc/rental_state/rental_state.dart';
+import '../../../../Bloc/rentals_state/rentals_cubit.dart';
+import '../../../../Bloc/rentals_state/rentals_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 
-class MyRentalsScreen extends StatelessWidget {
+class MyRentalsScreen extends StatefulWidget {
   const MyRentalsScreen({super.key});
 
   @override
+  State<MyRentalsScreen> createState() => _MyRentalsScreenState();
+}
+
+class _MyRentalsScreenState extends State<MyRentalsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    print('\n📱 SCREEN: MyRentalsScreen.initState() - Loading rentals...');
+    // Reload rentals when screen is displayed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<RentalsCubit>().loadRentals();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    print('📱 SCREEN: MyRentalsScreen.build() called');
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -33,9 +49,44 @@ class MyRentalsScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      // FIX START: Use BlocBuilder instead of Consumer
-      body: BlocBuilder<RentalCubit, RentalState>(
+      body: BlocBuilder<RentalsCubit, RentalsState>(
         builder: (context, state) {
+          print(
+              '📱 SCREEN: RentalsCubit state updated - Loading: ${state.isLoading}, Error: ${state.error}, Rentals count: ${state.rentals.length}');
+
+          if (state.isLoading) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.primary,
+              ),
+            );
+          }
+
+          if (state.error != null) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: theme.colorScheme.error,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.error!,
+                    style: TextStyle(color: theme.colorScheme.onSurface),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => context.read<RentalsCubit>().loadRentals(),
+                    child: Text(AppLocalizations.of(context)!.retry),
+                  ),
+                ],
+              ),
+            );
+          }
+
           final rentals = state.rentals;
 
           if (rentals.isEmpty) {
@@ -71,7 +122,7 @@ class MyRentalsScreen extends StatelessWidget {
                 rental: rental,
                 onDelete: () => _showDeleteConfirmation(
                   context,
-                  context.read<RentalCubit>(),
+                  context.read<RentalsCubit>(),
                   rental.id,
                 ),
               );
@@ -85,7 +136,7 @@ class MyRentalsScreen extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(
-      BuildContext context, RentalCubit cubit, int rentalId) {
+      BuildContext context, RentalsCubit cubit, int rentalId) {
     final dialogTheme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 

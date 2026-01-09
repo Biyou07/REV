@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/rentals_repository.dart';
+import '../../data/repos/api/rentals_repository_api.dart';
 import '../../domain/entities/rental.dart';
 import 'rentals_state.dart';
 
 class RentalsCubit extends Cubit<RentalsState> {
-  final RentalsRepository rentalsRepository;
+  final RentalsRepositoryApi rentalsRepository;
   final int userId;
 
   RentalsCubit({
@@ -14,15 +14,24 @@ class RentalsCubit extends Cubit<RentalsState> {
 
   /// Load all rentals for the current user
   Future<void> loadRentals() async {
+    print('\n🎯 CUBIT: RentalsCubit.loadRentals() called');
+    print('👤 Current userId: $userId');
+
     emit(state.copyWith(isLoading: true, error: null));
-    
+
     try {
+      print('📞 Calling rentalsRepository.getRentals($userId)...');
       final rentals = await rentalsRepository.getRentals(userId);
+      print('✅ CUBIT: Received ${rentals.length} rentals from repository');
+
       emit(state.copyWith(
         rentals: rentals,
         isLoading: false,
       ));
     } catch (e) {
+      print('❌ CUBIT ERROR: Failed to load rentals - $e');
+      print('Stack trace: ${StackTrace.current}');
+
       emit(state.copyWith(
         isLoading: false,
         error: 'Failed to load rentals: $e',
@@ -39,6 +48,9 @@ class RentalsCubit extends Cubit<RentalsState> {
     String? pickupLocation,
     String? dropoffLocation,
   }) async {
+    print('\n🎯 CUBIT: RentalsCubit.addRental() called');
+    print('🚗 Car ID: $carId, Price: \$$price');
+
     try {
       await rentalsRepository.addRental(
         userId: userId,
@@ -50,7 +62,7 @@ class RentalsCubit extends Cubit<RentalsState> {
         pickupLocation: pickupLocation,
         dropoffLocation: dropoffLocation,
       );
-      
+
       // Reload rentals to update UI
       await loadRentals();
     } catch (e) {
@@ -64,7 +76,7 @@ class RentalsCubit extends Cubit<RentalsState> {
   Future<void> deleteRental(int rentalId) async {
     try {
       await rentalsRepository.deleteRental(rentalId);
-      
+
       // Reload rentals to update UI
       await loadRentals();
     } catch (e) {
@@ -79,7 +91,7 @@ class RentalsCubit extends Cubit<RentalsState> {
     try {
       final statusString = Rental.statusToString(status);
       await rentalsRepository.updateRentalStatus(rentalId, statusString);
-      
+
       // Reload rentals to update UI
       await loadRentals();
     } catch (e) {

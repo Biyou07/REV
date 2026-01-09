@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/car_repository.dart';
 import '../../data/models/car_model.dart';
-import '../rental_state/rental_cubit.dart';
+import '../favorites_state/favorites_cubit.dart';
 import 'car_details_state.dart';
 
 class CarDetailsCubit extends Cubit<CarDetailsState> {
   final CarRepository carRepository;
-  final RentalCubit rentalCubit;
+  final FavoritesCubit favoritesCubit;
 
   CarDetailsCubit({
     required this.carRepository,
-    required this.rentalCubit,
+    required this.favoritesCubit,
   }) : super(const CarDetailsState());
 
   /// Load car details from database by ID
@@ -31,7 +31,7 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
       emit(state.copyWith(
         carDetails: carDetails,
         isLoading: false,
-        isFavorite: rentalCubit.isFavorite(carId),
+        isFavorite: favoritesCubit.isFavorite(carId),
       ));
     } catch (e) {
       emit(state.copyWith(
@@ -46,10 +46,10 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
     if (state.carDetails == null) return;
 
     final carId = state.carDetails!.id;
-    rentalCubit.toggleFavorite(carId);
+    favoritesCubit.toggleFavorite(carId);
 
     emit(state.copyWith(
-      isFavorite: rentalCubit.isFavorite(carId),
+      isFavorite: favoritesCubit.isFavorite(carId),
     ));
   }
 

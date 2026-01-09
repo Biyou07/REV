@@ -135,6 +135,27 @@ class UserRepository {
       throw error;
     }
   }
+
+  // Update user password
+  // Used for password change functionality
+  async updatePassword(userId, newPasswordHash) {
+    const query = `
+      UPDATE users
+      SET password_hash = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+      RETURNING id
+    `;
+
+    try {
+      const result = await pool.query(query, [newPasswordHash, userId]);
+      if (result.rows.length === 0) {
+        throw new Error("User not found");
+      }
+      return true;
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 module.exports = new UserRepository();

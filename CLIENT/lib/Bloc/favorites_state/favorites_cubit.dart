@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/favorites_repository.dart';
+import '../../data/repos/api/favorites_repository_api.dart';
 import 'favorites_state.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
-  final FavoritesRepository favoritesRepository;
+  final FavoritesRepositoryApi favoritesRepository;
   final int userId;
 
   FavoritesCubit({
@@ -13,11 +13,17 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   /// Load all favorites for the current user
   Future<void> loadFavorites() async {
+    print('\n🎯 CUBIT: FavoritesCubit.loadFavorites() called');
+    print('👤 Current userId: $userId');
+
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
+      print('📞 Calling favoritesRepository.getFavorites($userId)...');
       final favorites = await favoritesRepository.getFavorites(userId);
       final favoriteIds = favorites.map((car) => car.id).toSet();
+
+      print('✅ CUBIT: Received ${favorites.length} favorites from repository');
 
       emit(state.copyWith(
         favorites: favorites,
@@ -25,6 +31,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
         isLoading: false,
       ));
     } catch (e) {
+      print('❌ CUBIT ERROR: Failed to load favorites - $e');
+      print('Stack trace: ${StackTrace.current}');
+
       emit(state.copyWith(
         isLoading: false,
         error: 'Failed to load favorites: $e',

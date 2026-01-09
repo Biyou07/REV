@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'user_repository.dart';
+import '../../services/session_service.dart';
 
 /// User Repository Implementation
 /// Handles all API communication with the backend for user authentication
@@ -66,14 +67,21 @@ class UserRepositoryImpl implements UserRepository {
 
       // Handle different HTTP status codes
       if (response.statusCode == 201 || response.statusCode == 200) {
-        // Success - extract user ID from response
-        if (data['userId'] != null) {
-          return data['userId'].toString();
-        } else if (data['id'] != null) {
-          return data['id'].toString();
-        } else {
+        // Success - extract user ID and token from response
+        final userId = data['userId']?.toString() ?? data['id']?.toString();
+        final token = data['token'];
+
+        if (userId == null) {
           throw Exception('User created but ID not returned');
         }
+
+        // Store token in session for authenticated requests
+        if (token != null) {
+          print('🔑 Storing authentication token');
+          SessionService.setToken(token);
+        }
+
+        return userId;
       } else if (response.statusCode == 409) {
         // Conflict - email already exists
         throw Exception('Email already exists');
@@ -112,28 +120,48 @@ class UserRepositoryImpl implements UserRepository {
   }) async {
     try {
       final url = Uri.parse('$baseUrl/users/login');
+      print('🌐 REPOSITORY: Making login request to: $url');
 
       final body = {
         'email': email,
         'password': password,
       };
 
-      final response = await http.post(
+      print('⏳ Sending POST request...');
+      final response = await http
+          .post(
         url,
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
+      )
+          .timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {
+          print('⏰ Request timed out after 10 seconds');
+          throw Exception('Request timeout - check if backend is running');
+        },
       );
+      print('📨 Response received: Status ${response.statusCode}');
+      print('📨 Response body: ${response.body}');
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
 
       if (response.statusCode == 200) {
-        if (data['userId'] != null) {
-          return data['userId'].toString();
-        } else if (data['id'] != null) {
-          return data['id'].toString();
-        } else {
+        // Success - extract user ID and token
+        final userId = data['userId']?.toString() ?? data['id']?.toString();
+        final token = data['token'];
+
+        if (userId == null) {
           throw Exception('Login successful but user ID not returned');
         }
+
+        // Store token in session for authenticated requests
+        if (token != null) {
+          print('🔑 Storing authentication token');
+          SessionService.setToken(token);
+        }
+
+        return userId;
       } else if (response.statusCode == 401) {
         throw Exception('Invalid email or password');
       } else {
@@ -177,15 +205,37 @@ class UserRepositoryImpl implements UserRepository {
   Future<Map<String, dynamic>?> getUserById(String userId) async {
     try {
       final url = Uri.parse('$baseUrl/users/$userId');
+      print('🌐 REPOSITORY: Fetching user profile from: $url');
 
-      final response = await http.get(url);
+      // Get authentication token from session
+      final token = SessionService.getToken();
+      if (token == null) {
+        print('⚠️ REPOSITORY: No auth token found');
+        return null;
+      }
+
+      print('🔑 REPOSITORY: Sending request with auth token');
+      final response = await http.get(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('📨 REPOSITORY: Response status: ${response.statusCode}');
+      print('📨 REPOSITORY: Response body: ${response.body}');
 
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
+      } else if (response.statusCode == 401) {
+        print('❌ REPOSITORY: Unauthorized - token may be invalid');
+        return null;
       }
 
       return null;
     } catch (e) {
+      print('❌ REPOSITORY: Error fetching user: $e');
       return null;
     }
   }
@@ -204,6 +254,12 @@ class UserRepositoryImpl implements UserRepository {
     try {
       final url = Uri.parse('$baseUrl/users/$userId');
 
+      // Get authentication token
+      final token = SessionService.getToken();
+      if (token == null) {
+        throw Exception('No authentication token found');
+      }
+
       final body = <String, dynamic>{};
       if (firstName != null) body['first_name'] = firstName;
       if (lastName != null) body['last_name'] = lastName;
@@ -212,7 +268,10 @@ class UserRepositoryImpl implements UserRepository {
 
       final response = await http.put(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
         body: jsonEncode(body),
       );
 
@@ -223,6 +282,55 @@ class UserRepositoryImpl implements UserRepository {
       }
     } catch (e) {
       throw Exception('Failed to update user: ${e.toString()}');
+    }
+  }
+
+  /// Change user password via backend API
+  /// PUT /users/:userId/password
+  /// Request body: { currentPassword, newPassword }
+  @override
+  Future<bool> changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final url = Uri.parse('$baseUrl/users/$userId/password');
+
+      // Get authentication token
+      final token = SessionService.getToken();
+      if (token == null) {
+        throw Exception('No authentication token found');
+      }
+
+      final body = {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      };
+
+      final response = await http.put(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        return true;
+      } else if (response.statusCode == 401) {
+        throw Exception('Current password is incorrect');
+      } else {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final message = data['message'] ?? 'Failed to change password';
+        throw Exception(message);
+      }
+    } catch (e) {
+      if (e.toString().contains('Current password is incorrect')) {
+        rethrow;
+      }
+      throw Exception('Failed to change password: ${e.toString()}');
     }
   }
 }

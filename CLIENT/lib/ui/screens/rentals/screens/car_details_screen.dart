@@ -4,8 +4,6 @@ import '../../../../generated/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
-import '../../../../Bloc/rental_state/rental_cubit.dart';
-import '../../../../Bloc/rental_state/rental_state.dart';
 import '../../../../Bloc/favorites_state/favorites_cubit.dart';
 import '../../../../Bloc/favorites_state/favorites_state.dart';
 import '../../../../data/repos/car_repository.dart';
@@ -31,7 +29,7 @@ class CarDetailsScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => CarDetailsCubit(
         carRepository: CarRepository(),
-        rentalCubit: context.read<RentalCubit>(),
+        favoritesCubit: context.read<FavoritesCubit>(),
       )..loadCarDetails(carId),
       child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
         builder: (context, state) {

@@ -6,6 +6,8 @@ require("dotenv").config();
 
 const config = require("./config");
 const usersRoutes = require("./client-app/routes/users");
+const favoritesRoutes = require("./client-app/routes/favorites");
+const rentalsRoutes = require("./client-app/routes/rentals");
 const errorHandler = require("./client-app/middlewares/errorHandler");
 
 // Create Express application
@@ -45,6 +47,8 @@ app.get("/health", (req, res) => {
 
 // Client app routes
 app.use(`${config.api.clientPrefix}/users`, usersRoutes);
+app.use(`${config.api.clientPrefix}/favorites`, favoritesRoutes);
+app.use(`${config.api.clientPrefix}/rentals`, rentalsRoutes);
 
 // 404 handler
 app.use((req, res) => {
