@@ -568,6 +568,58 @@
   "notAvailable": "N/A",
   "@notAvailable": {
     "description": "Not available abbreviation"
+  },
+  "rentalUpdatedSuccessfully": "Rental updated successfully",
+  "@rentalUpdatedSuccessfully": {
+    "description": "Rental updated successfully message"
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "Edit button text"
+  },
+  "rentalPeriod": "Rental Period",
+  "@rentalPeriod": {
+    "description": "Rental period label"
+  },
+  "startDate": "Start Date",
+  "@startDate": {
+    "description": "Start date label"
+  },
+  "endDate": "End Date",
+  "@endDate": {
+    "description": "End date label"
+  },
+  "locations": "Locations",
+  "@locations": {
+    "description": "Locations section label"
+  },
+  "dropoffLocation": "Dropoff Location",
+  "@dropoffLocation": {
+    "description": "Dropoff location label"
+  },
+  "pricing": "Pricing",
+  "@pricing": {
+    "description": "Pricing section label"
+  },
+  "lastName": "Last Name",
+  "@lastName": {
+    "description": "Last name label"
+  },
+  "phone": "Phone",
+  "@phone": {
+    "description": "Phone label"
+  },
+  "license": "License Number",
+  "@license": {
+    "description": "License label"
+  },
+  "editProfile": "Edit Profile",
+  "@editProfile": {
+    "description": "Edit profile button label"
+  },
+  "agency": "Agency",
+  "@agency": {
+    "description": "Agency label"
   }
 }
 

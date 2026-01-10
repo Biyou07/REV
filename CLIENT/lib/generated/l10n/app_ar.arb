@@ -367,5 +367,18 @@
   "seats": "المقاعد",
   "fuelTypeAttr": "نوع الوقود",
   "doors": "الأبواب",
-  "notAvailable": "غ/م"
+  "notAvailable": "غ/م",
+  "rentalUpdatedSuccessfully": "تم تحديث الإيجار بنجاح",
+  "edit": "تحرير",
+  "rentalPeriod": "فترة الإيجار",
+  "startDate": "تاريخ البداية",
+  "endDate": "تاريخ النهاية",
+  "locations": "الأماكن",
+  "dropoffLocation": "موقع الاستلام",
+  "pricing": "التسعير",
+  "lastName": "الكنية",
+  "phone": "هاتف",
+  "license": "رقم الرخصة",
+  "editProfile": "تعديل الملف الشخصي",
+  "agency": "وكالة"
 }

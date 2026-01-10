@@ -45,14 +45,17 @@ class ProfileCubit extends Cubit<ProfileState> {
       print('✅ PROFILE: User data received: ${userData['email']}');
 
       // Convert backend response to UserModel format
-      // Backend has: {first_name, last_name, ...}
-      // UserModel expects: {firstName, ...}
+      // Backend has: {first_name, last_name, phone, license_number, ...}
+      // UserModel expects: {firstName, lastName, phone, licenseNumber, ...}
       final userModel = UserModel(
         id: userData['id']
             ?.hashCode
             .abs(), // Convert UUID to int hash for legacy compatibility
-        firstName: '${userData['first_name']} ${userData['last_name']}',
+        firstName: userData['first_name'] ?? '',
+        lastName: userData['last_name'] ?? '',
         email: userData['email'] ?? '',
+        phone: userData['phone'] as String?,
+        licenseNumber: userData['license_number'] as String?,
         theme: 'Dark', // Default theme, should come from preferences
         language: 'en', // Default language, should come from preferences
         passwordHash: '', // Not needed for display
@@ -104,6 +107,68 @@ class ProfileCubit extends Cubit<ProfileState> {
         isEditing: false,
       ));
     });
+  }
+
+  /// Update user profile with all fields
+  Future<bool> updateProfile({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String licenseNumber,
+  }) async {
+    if (state.user == null) return false;
+
+    emit(state.copyWith(isLoading: true));
+
+    try {
+      final userId = SessionService.getCurrentUserId();
+      if (userId == null) {
+        emit(state.copyWith(
+          isLoading: false,
+          error: 'No user logged in',
+        ));
+        return false;
+      }
+
+      // Call repository to update user
+      final success = await _userRepository.updateUserProfile(
+        userId: userId,
+        firstName: firstName,
+        lastName: lastName,
+        phone: phone,
+        licenseNumber: licenseNumber,
+      );
+
+      if (success) {
+        // Update local state with new data
+        final updatedUser = state.user!.copyWith(
+          firstName: firstName,
+          lastName: lastName,
+          phone: phone,
+          licenseNumber: licenseNumber,
+        );
+
+        emit(state.copyWith(
+          user: updatedUser,
+          isLoading: false,
+          isEditing: false,
+          error: null,
+        ));
+        return true;
+      } else {
+        emit(state.copyWith(
+          isLoading: false,
+          error: 'Failed to update profile',
+        ));
+        return false;
+      }
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      ));
+      return false;
+    }
   }
 
   void startChangingPassword() {

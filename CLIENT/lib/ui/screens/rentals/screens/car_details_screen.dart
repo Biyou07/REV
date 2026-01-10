@@ -7,6 +7,7 @@ import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 import '../../../../Bloc/favorites_state/favorites_cubit.dart';
 import '../../../../Bloc/favorites_state/favorites_state.dart';
 import '../../../../data/repos/api/cars_repository_api.dart';
+import '../../../../data/models/car_model.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import 'checkout.dart';
 import '../widgets/car_specs_grid.dart';
@@ -157,41 +158,11 @@ class CarDetailsScreen extends StatelessWidget {
             ),
             body: CustomScrollView(
               slivers: [
-                // Car Image Hero
+                // Car Images Gallery (Scrollable)
                 SliverToBoxAdapter(
-                  child: Hero(
-                    tag: '$heroTag-$carId',
-                    child: Image.network(
-                      car.mainImage,
-                      height: 300,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 300,
-                          color: theme.colorScheme.surfaceVariant,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.directions_car,
-                                size: 80,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.24),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                AppLocalizations.of(context)!.imageNotAvailable,
-                                style: TextStyle(
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.6),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                  child: _CarImagesGallery(
+                    car: car,
+                    heroTag: heroTag,
                   ),
                 ),
 
@@ -298,6 +269,170 @@ class CarDetailsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Car Images Gallery Widget - Displays scrollable car images
+class _CarImagesGallery extends StatefulWidget {
+  final CarDetails car;
+  final String heroTag;
+
+  const _CarImagesGallery({
+    required this.car,
+    required this.heroTag,
+  });
+
+  @override
+  State<_CarImagesGallery> createState() => _CarImagesGalleryState();
+}
+
+class _CarImagesGalleryState extends State<_CarImagesGallery> {
+  late PageController _pageController;
+  int _currentImageIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final images = widget.car.getAllImages();
+
+    if (images.isEmpty) {
+      return Container(
+        height: 300,
+        color: theme.colorScheme.surfaceVariant,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.directions_car,
+              size: 80,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(context)!.imageNotAvailable,
+              style: TextStyle(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Stack(
+      children: [
+        // Image PageView
+        SizedBox(
+          height: 300,
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) {
+              setState(() {
+                _currentImageIndex = index;
+              });
+            },
+            itemCount: images.length,
+            itemBuilder: (context, index) {
+              return Hero(
+                tag: '${widget.heroTag}-${index}',
+                child: Image.network(
+                  images[index],
+                  height: 300,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 300,
+                      color: theme.colorScheme.surfaceVariant,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.image_not_supported_outlined,
+                            size: 60,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.24),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Image failed to load',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+
+        // Image counter and dots at the bottom
+        if (images.length > 1)
+          Positioned(
+            bottom: 16,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                // Dots indicator
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < images.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        height: 8,
+                        width: _currentImageIndex == i ? 24 : 8,
+                        decoration: BoxDecoration(
+                          color: _currentImageIndex == i
+                              ? theme.colorScheme.primary
+                              : Colors.white.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Image counter
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${_currentImageIndex + 1}/${images.length}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

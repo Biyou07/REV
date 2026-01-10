@@ -38,6 +38,16 @@ abstract class UserRepository {
     String? licenseNumber,
   });
 
+  /// Update user profile and return success/failure
+  /// Returns true on success
+  Future<bool> updateUserProfile({
+    required String userId,
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String licenseNumber,
+  });
+
   /// Change user password
   /// Verifies current password and updates to new password
   /// Returns true on success, throws exception on failure

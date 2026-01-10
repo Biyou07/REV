@@ -406,4 +406,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notAvailable => 'N/D';
+
+  @override
+  String get rentalUpdatedSuccessfully => 'Location mise à jour avec succès';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get rentalPeriod => 'Période de location';
+
+  @override
+  String get startDate => 'Date de début';
+
+  @override
+  String get endDate => 'Date de fin';
+
+  @override
+  String get locations => 'Emplacements';
+
+  @override
+  String get dropoffLocation => 'Lieu de restitution';
+
+  @override
+  String get pricing => 'Tarification';
+
+  @override
+  String get lastName => 'Nom de famille';
+
+  @override
+  String get phone => 'Téléphone';
+
+  @override
+  String get license => 'Numéro de permis';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get agency => 'Agence';
 }

@@ -159,6 +159,61 @@ class RentalsRepositoryApi {
     }
   }
 
+  /// Update rental dates and locations
+  Future<bool> updateRental({
+    required String rentalId,
+    required DateTime startDate,
+    required DateTime endDate,
+    required String pickupLocation,
+    required String dropoffLocation,
+  }) async {
+    print('\n═══════════════════════════════════════');
+    print('🔄 RENTALS: UPDATE RENTAL');
+    print('═══════════════════════════════════════');
+    print('🆔 Rental ID: $rentalId');
+    print('📅 Start: ${startDate.toLocal()}');
+    print('📅 End: ${endDate.toLocal()}');
+    print('📍 Pickup: $pickupLocation');
+    print('📍 Dropoff: $dropoffLocation');
+
+    try {
+      final url = Uri.parse('$baseUrl/api/client/rentals/$rentalId');
+      print('🌐 Request URL: $url');
+
+      final requestBody = {
+        'start_date': startDate.toIso8601String(),
+        'end_date': endDate.toIso8601String(),
+        'pickup_location': pickupLocation,
+        'dropoff_location': dropoffLocation,
+      };
+      print('📦 Request Body: ${jsonEncode(requestBody)}');
+
+      final response = await http.put(
+        url,
+        headers: _authHeaders,
+        body: jsonEncode(requestBody),
+      );
+
+      print('📡 Response Status: ${response.statusCode}');
+      print('📦 Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        print('✅ SUCCESS: Rental updated!');
+        print('═══════════════════════════════════════\n');
+        return true;
+      } else {
+        final error = jsonDecode(response.body);
+        print('❌ ERROR: ${error['message']}');
+        print('═══════════════════════════════════════\n');
+        throw Exception(error['message'] ?? 'Failed to update rental');
+      }
+    } catch (e) {
+      print('❌ EXCEPTION: $e');
+      print('═══════════════════════════════════════\n');
+      return false;
+    }
+  }
+
   Future<void> updateRentalStatus(String rentalId, String status) async {
     print('\n═══════════════════════════════════════');
     print('🔄 RENTALS: UPDATE STATUS');

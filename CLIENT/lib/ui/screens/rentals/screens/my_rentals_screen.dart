@@ -6,6 +6,7 @@ import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rentals_state/rentals_cubit.dart';
 import '../../../../Bloc/rentals_state/rentals_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
+import 'rental_details_screen.dart';
 
 class MyRentalsScreen extends StatefulWidget {
   const MyRentalsScreen({super.key});
@@ -339,9 +340,11 @@ class _RentalCard extends StatelessWidget {
                         textColor: theme.colorScheme.onSurface,
                         isOutlined: true,
                         onTap: () {
-                          Navigator.of(context).pushNamed(
-                            '/car-details',
-                            arguments: rental.carId,
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  RentalDetailsScreen(rental: rental, isViewOnly: true),
+                            ),
                           );
                         },
                       ),
@@ -357,11 +360,10 @@ class _RentalCard extends StatelessWidget {
                           textColor: theme.colorScheme.onPrimary,
                           isOutlined: false,
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(AppLocalizations.of(context)!
-                                    .modifyRentalComingSoon),
-                                duration: const Duration(seconds: 1),
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    RentalDetailsScreen(rental: rental, isViewOnly: false),
                               ),
                             );
                           },

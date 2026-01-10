@@ -10,6 +10,7 @@ class SearchState extends Equatable {
   final RangeValues seatsRange;
   final RangeValues priceRange;
   final String? selectedCategory;
+  final String? selectedAgency;
   final bool showFilters;
 
   const SearchState({
@@ -21,6 +22,7 @@ class SearchState extends Equatable {
     required this.seatsRange,
     required this.priceRange,
     this.selectedCategory,
+    this.selectedAgency,
     this.showFilters = false,
   });
 
@@ -33,6 +35,7 @@ class SearchState extends Equatable {
     RangeValues? seatsRange,
     RangeValues? priceRange,
     String? selectedCategory,
+    String? selectedAgency,
     bool? showFilters,
   }) {
     return SearchState(
@@ -44,6 +47,7 @@ class SearchState extends Equatable {
       seatsRange: seatsRange ?? this.seatsRange,
       priceRange: priceRange ?? this.priceRange,
       selectedCategory: selectedCategory,
+      selectedAgency: selectedAgency,
       showFilters: showFilters ?? this.showFilters,
     );
   }
@@ -59,6 +63,7 @@ class SearchState extends Equatable {
       seatsRange: const RangeValues(2, 9),
       priceRange: const RangeValues(0, 1000),
       selectedCategory: null,
+      selectedAgency: null,
       showFilters: false,
     );
   }
@@ -73,6 +78,7 @@ class SearchState extends Equatable {
         seatsRange,
         priceRange,
         selectedCategory,
+        selectedAgency,
         showFilters,
       ];
 }

@@ -879,6 +879,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'N/A'**
   String get notAvailable;
+
+  /// Rental updated successfully message
+  ///
+  /// In en, this message translates to:
+  /// **'Rental updated successfully'**
+  String get rentalUpdatedSuccessfully;
+
+  /// Edit button text
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// Rental period label
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Period'**
+  String get rentalPeriod;
+
+  /// Start date label
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get startDate;
+
+  /// End date label
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get endDate;
+
+  /// Locations section label
+  ///
+  /// In en, this message translates to:
+  /// **'Locations'**
+  String get locations;
+
+  /// Dropoff location label
+  ///
+  /// In en, this message translates to:
+  /// **'Dropoff Location'**
+  String get dropoffLocation;
+
+  /// Pricing section label
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing'**
+  String get pricing;
+
+  /// Last name label
+  ///
+  /// In en, this message translates to:
+  /// **'Last Name'**
+  String get lastName;
+
+  /// Phone label
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
+  /// License label
+  ///
+  /// In en, this message translates to:
+  /// **'License Number'**
+  String get license;
+
+  /// Edit profile button label
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// Agency label
+  ///
+  /// In en, this message translates to:
+  /// **'Agency'**
+  String get agency;
 }
 
 class _AppLocalizationsDelegate
