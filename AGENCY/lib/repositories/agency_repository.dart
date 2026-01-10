@@ -1,0 +1,52 @@
+import '../entities/agency_profile.dart';
+
+abstract class AgencyRepository {
+  Future<AgencyProfile> getAgencyProfile();
+  Future<void> updateAgencyProfile(AgencyProfile profile);
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+}
+
+class MockAgencyRepository implements AgencyRepository {
+  // Mock data
+  AgencyProfile _currentProfile = AgencyProfile(
+    id: 'agency-123',
+    name: 'Luxury Car Rentals',
+    email: 'info@luxuryrentals.com',
+    phone: '+213 555 123 456',
+    address: '123 Didouche Mourad St, Algiers',
+    averageRating: 4.8,
+    reviewsCount: 156,
+    imageUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400',
+    licenseNumber: 'AG-2024-001',
+  );
+
+  @override
+  Future<AgencyProfile> getAgencyProfile() async {
+    // Simulate network delay
+    await Future.delayed(const Duration(milliseconds: 800));
+    return _currentProfile;
+  }
+
+  @override
+  Future<void> updateAgencyProfile(AgencyProfile profile) async {
+    await Future.delayed(const Duration(milliseconds: 1000));
+    _currentProfile = profile;
+    // In a real app, we would send the update to the backend here
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 1000));
+    // Simulate simple validation
+    if (newPassword.length < 6) {
+      throw Exception('Password must be at least 6 characters');
+    }
+    // Success
+  }
+}
