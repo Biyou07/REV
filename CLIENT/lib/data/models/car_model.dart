@@ -12,6 +12,7 @@ class CarPreview {
   final int numOfDays;
   final double avgRating;
   final int numReviews;
+  final String agencyName;
 
   CarPreview({
     required this.id,
@@ -24,6 +25,7 @@ class CarPreview {
     required this.numOfDays,
     required this.avgRating,
     required this.numReviews,
+    this.agencyName = 'Unknown Agency',
   });
 
   /// Factory constructor to create from a database row
@@ -56,6 +58,7 @@ class CarPreview {
       numOfDays: parsedDays,
       avgRating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
       numReviews: row['reviews_count'] as int,
+      agencyName: row['agency_name'] as String? ?? 'Unknown Agency',
     );
   }
 
@@ -72,6 +75,7 @@ class CarPreview {
       numOfDays: (json['numOfDays'] as num?)?.toInt() ?? 1,
       avgRating: (json['average_rating'] as num?)?.toDouble() ?? 0.0,
       numReviews: (json['reviews_count'] as num?)?.toInt() ?? 0,
+      agencyName: json['agency_name'] as String? ?? 'Unknown Agency',
     );
   }
 }
@@ -81,6 +85,7 @@ class CarDetails {
   final String id;
   final String agencyId;
   final String mainImage;
+  final List<String> images; // Multiple car images
   final String agencyName;
   final String category;
   final String? type;
@@ -109,6 +114,7 @@ class CarDetails {
     required this.id,
     required this.agencyId,
     required this.mainImage,
+    this.images = const [],
     required this.agencyName,
     required this.category,
     this.type,
@@ -129,6 +135,13 @@ class CarDetails {
     this.availableReturnLocations = const [],
   });
 
+  /// Get all images (main image + additional images)
+  List<String> getAllImages() {
+    final allImages = [mainImage];
+    allImages.addAll(images.where((img) => img != mainImage));
+    return allImages;
+  }
+
   /// Factory constructor to create from a database row
   factory CarDetails.fromMap(Map<String, dynamic> row) {
     int numOfDays = 1;
@@ -147,10 +160,23 @@ class CarDetails {
       }
     }
 
+    // Parse images if available
+    List<String> imagesList = [];
+    final imagesJson = row['images'] as String?;
+    if (imagesJson != null) {
+      try {
+        imagesList =
+            List<String>.from(jsonDecode(imagesJson) as List<dynamic>);
+      } catch (_) {
+        imagesList = [];
+      }
+    }
+
     return CarDetails(
       id: row['id'].toString(),
       agencyId: row['agency_id'].toString(),
       mainImage: row['main_image'] as String? ?? '',
+      images: imagesList,
       agencyName: row['agency_name'] as String? ?? 'Unknown Agency',
       category: row['category'] as String,
       type: row['type'] as String?,
@@ -188,10 +214,21 @@ class CarDetails {
           .toList();
     }
 
+    // Parse images if available
+    List<String> imagesList = [];
+    if (json['images'] != null) {
+      try {
+        imagesList = List<String>.from(json['images'] as List<dynamic>);
+      } catch (_) {
+        imagesList = [];
+      }
+    }
+
     return CarDetails(
       id: json['id'] as String,
       agencyId: json['agency_id'] as String,
       mainImage: json['main_image'] as String? ?? '',
+      images: imagesList,
       agencyName: json['agency_name'] as String? ?? 'Unknown Agency',
       category: json['category'] as String,
       type: json['type'] as String?,

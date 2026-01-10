@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../Bloc/search_cubit/search_cubit.dart';
 import '../../../../Bloc/search_cubit/search_state.dart';
+import '../../../../Bloc/home_state/home_data_state.dart';
+import '../../../../Bloc/home_state/home_data_cubit.dart';
 import 'dropdown_filter.dart';
 import 'year_range_filter.dart';
 import 'seats_range_filter.dart';
@@ -114,6 +116,28 @@ class FiltersSection extends StatelessWidget {
                     'Business'
                   ],
                   onChanged: (value) => cubit.updateCategory(value),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Agency Filter
+                BlocBuilder<HomeDataCubit, HomeDataState>(
+                  builder: (context, homeState) {
+                    // Get all unique agencies from available cars
+                    final agencies = homeState.availableAgencies.toList();
+                    agencies.sort();
+
+                    return DropdownFilter(
+                      label: AppLocalizations.of(context)!.agency,
+                      value: state.selectedAgency,
+                      items: [
+                        'all',
+                        ...agencies,
+                      ],
+                      onChanged: (value) =>
+                          cubit.updateAgency(value == 'all' ? null : value),
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 24),

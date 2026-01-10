@@ -42,6 +42,7 @@ class UserRepository {
 
     final user = UserModel(
       firstName: firstName,
+      lastName: 'User',
       email: email,
       passwordHash: hashedPassword,
     );

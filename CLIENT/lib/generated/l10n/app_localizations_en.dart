@@ -402,4 +402,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notAvailable => 'N/A';
+
+  @override
+  String get rentalUpdatedSuccessfully => 'Rental updated successfully';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get rentalPeriod => 'Rental Period';
+
+  @override
+  String get startDate => 'Start Date';
+
+  @override
+  String get endDate => 'End Date';
+
+  @override
+  String get locations => 'Locations';
+
+  @override
+  String get dropoffLocation => 'Dropoff Location';
+
+  @override
+  String get pricing => 'Pricing';
+
+  @override
+  String get lastName => 'Last Name';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get license => 'License Number';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get agency => 'Agency';
 }

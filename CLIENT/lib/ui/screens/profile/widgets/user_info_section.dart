@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../data/models/user_model.dart';
+import '../../../../Bloc/profile_state/profile_cubit.dart';
 import '../../../shared_widgets/custom_button.dart';
 import '../../../shared_widgets/custom_text_field.dart';
 import '../../../../generated/l10n/app_localizations.dart';
@@ -24,18 +26,90 @@ class UserInfoSection extends StatefulWidget {
 }
 
 class _UserInfoSectionState extends State<UserInfoSection> {
-  late TextEditingController _nameController;
+  late TextEditingController _firstNameController;
+  late TextEditingController _lastNameController;
+  late TextEditingController _phoneController;
+  late TextEditingController _licenseController;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.user.firstName);
+    _firstNameController = TextEditingController(text: widget.user.firstName);
+    _lastNameController = TextEditingController(text: widget.user.lastName);
+    _phoneController = TextEditingController(text: widget.user.phone ?? '');
+    _licenseController =
+        TextEditingController(text: widget.user.licenseNumber ?? '');
+  }
+
+  @override
+  void didUpdateWidget(UserInfoSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user != widget.user && !widget.isEditing) {
+      _firstNameController.text = widget.user.firstName;
+      _lastNameController.text = widget.user.lastName;
+      _phoneController.text = widget.user.phone ?? '';
+      _licenseController.text = widget.user.licenseNumber ?? '';
+    }
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _phoneController.dispose();
+    _licenseController.dispose();
     super.dispose();
+  }
+
+  void _saveProfile() {
+    if (_firstNameController.text.trim().isEmpty ||
+        _lastNameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('First and last name are required'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+      return;
+    }
+
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Center(
+        child: CircularProgressIndicator(
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    );
+
+    context.read<ProfileCubit>().updateProfile(
+          firstName: _firstNameController.text.trim(),
+          lastName: _lastNameController.text.trim(),
+          phone: _phoneController.text.trim(),
+          licenseNumber: _licenseController.text.trim(),
+        ).then((success) {
+      Navigator.of(context).pop(); // Close loading dialog
+      
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Profile updated successfully'),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update profile'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    });
   }
 
   @override
@@ -75,18 +149,12 @@ class _UserInfoSectionState extends State<UserInfoSection> {
           ),
           const SizedBox(height: 24),
 
-          // Name Field
-          if (widget.isEditing)
-            CustomTextField(
-              controller: _nameController,
-              label: AppLocalizations.of(context)!.name,
-              prefixIcon: Icons.person,
-            )
-          else
+          // Display Mode
+          if (!widget.isEditing)
             Column(
               children: [
                 Text(
-                  widget.user.firstName,
+                  '${widget.user.firstName} ${widget.user.lastName}',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 24,
@@ -107,62 +175,115 @@ class _UserInfoSectionState extends State<UserInfoSection> {
                   ),
                   textAlign: TextAlign.center,
                 ),
+                const SizedBox(height: 20),
+                Divider(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.1),
+                  height: 32,
+                ),
+                _InfoRow(
+                  icon: Icons.person_outline,
+                  label: AppLocalizations.of(context)!.firstName,
+                  value: widget.user.firstName,
+                ),
+                const SizedBox(height: 20),
+                _InfoRow(
+                  icon: Icons.person_outline,
+                  label: AppLocalizations.of(context)!.lastName,
+                  value: widget.user.lastName,
+                ),
+                const SizedBox(height: 20),
+                _InfoRow(
+                  icon: Icons.email_outlined,
+                  label: AppLocalizations.of(context)!.emailAddress,
+                  value: widget.user.email,
+                ),
+                if (widget.user.phone != null && widget.user.phone!.isNotEmpty)
+                  const SizedBox(height: 20),
+                if (widget.user.phone != null && widget.user.phone!.isNotEmpty)
+                  _InfoRow(
+                    icon: Icons.phone_outlined,
+                    label: AppLocalizations.of(context)!.phone,
+                    value: widget.user.phone!,
+                  ),
+                if (widget.user.licenseNumber != null &&
+                    widget.user.licenseNumber!.isNotEmpty)
+                  const SizedBox(height: 20),
+                if (widget.user.licenseNumber != null &&
+                    widget.user.licenseNumber!.isNotEmpty)
+                  _InfoRow(
+                    icon: Icons.card_membership_outlined,
+                    label: AppLocalizations.of(context)!.license,
+                    value: widget.user.licenseNumber!,
+                  ),
+                const SizedBox(height: 24),
+                CustomButton(
+                  label: AppLocalizations.of(context)!.editProfile,
+                  onPressed: widget.onEdit,
+                  height: 48,
+                ),
               ],
-            ),
-          const SizedBox(height: 8),
-
-          // Info Rows
-          if (!widget.isEditing) ...[
-            Divider(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.1),
-              height: 32,
-            ),
-            _InfoRow(
-              icon: Icons.person_outline,
-              label: AppLocalizations.of(context)!.firstName,
-              value: widget.user.firstName,
-            ),
-            const SizedBox(height: 20),
-            _InfoRow(
-              icon: Icons.email_outlined,
-              label: AppLocalizations.of(context)!.emailAddress,
-              value: widget.user.email,
-            ),
-          ],
-
-          if (widget.isEditing) ...[
-            const SizedBox(height: 20),
-            Row(
+            )
+          // Edit Mode
+          else
+            Column(
               children: [
-                Expanded(
-                  child: CustomButton(
-                    label: AppLocalizations.of(context)!.cancel,
-                    onPressed: () {
-                      _nameController.text = widget.user.firstName;
-                      widget.onCancel();
-                    },
-                    isPrimary: false,
-                    height: 48,
-                  ),
+                CustomTextField(
+                  controller: _firstNameController,
+                  label: AppLocalizations.of(context)!.firstName,
+                  prefixIcon: Icons.person,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CustomButton(
-                    label: AppLocalizations.of(context)!.save,
-                    onPressed: () {
-                      if (_nameController.text.trim().isNotEmpty) {
-                        widget.onSave(_nameController.text.trim());
-                      }
-                    },
-                    height: 48,
-                  ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  controller: _lastNameController,
+                  label: AppLocalizations.of(context)!.lastName,
+                  prefixIcon: Icons.person,
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  controller: _phoneController,
+                  label: AppLocalizations.of(context)!.phone,
+                  prefixIcon: Icons.phone,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  controller: _licenseController,
+                  label: AppLocalizations.of(context)!.license,
+                  prefixIcon: Icons.card_membership,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomButton(
+                        label: AppLocalizations.of(context)!.cancel,
+                        onPressed: () {
+                          _firstNameController.text = widget.user.firstName;
+                          _lastNameController.text = widget.user.lastName;
+                          _phoneController.text = widget.user.phone ?? '';
+                          _licenseController.text =
+                              widget.user.licenseNumber ?? '';
+                          widget.onCancel();
+                        },
+                        isPrimary: false,
+                        height: 48,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CustomButton(
+                        label: AppLocalizations.of(context)!.save,
+                        onPressed: _saveProfile,
+                        height: 48,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
         ],
       ),
     );

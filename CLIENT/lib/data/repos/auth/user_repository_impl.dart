@@ -240,6 +240,61 @@ class UserRepositoryImpl implements UserRepository {
     }
   }
 
+  /// Update user profile via backend API (returns success/failure)
+  /// PUT /users/:userId
+  /// Request body: { first_name, last_name, phone, license_number }
+  Future<bool> updateUserProfile({
+    required String userId,
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String licenseNumber,
+  }) async {
+    try {
+      final url = Uri.parse('$baseUrl/users/$userId');
+
+      // Get authentication token
+      final token = SessionService.getToken();
+      if (token == null) {
+        throw Exception('No authentication token found');
+      }
+
+      final body = {
+        'first_name': firstName,
+        'last_name': lastName,
+        'phone': phone.isNotEmpty ? phone : null,
+        'license_number': licenseNumber.isNotEmpty ? licenseNumber : null,
+      };
+
+      print('🌐 REPOSITORY: Updating user profile at: $url');
+      print('📦 Request body: $body');
+
+      final response = await http.put(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      );
+
+      print('📨 REPOSITORY: Response status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        print('✅ REPOSITORY: User profile updated successfully');
+        return true;
+      } else {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final message = data['message'] ?? 'Update failed';
+        print('❌ REPOSITORY: Update failed - $message');
+        throw Exception(message);
+      }
+    } catch (e) {
+      print('❌ REPOSITORY: Error updating user: $e');
+      throw Exception('Failed to update user: ${e.toString()}');
+    }
+  }
+
   /// Update user profile via backend API
   /// PUT /users/:userId
   /// Request body: { firstName?, lastName?, phone?, licenseNumber? }

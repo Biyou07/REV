@@ -367,5 +367,18 @@
   "seats": "Sièges",
   "fuelTypeAttr": "Type de carburant",
   "doors": "Portes",
-  "notAvailable": "N/D"
+  "notAvailable": "N/D",
+  "rentalUpdatedSuccessfully": "Location mise à jour avec succès",
+  "edit": "Modifier",
+  "rentalPeriod": "Période de location",
+  "startDate": "Date de début",
+  "endDate": "Date de fin",
+  "locations": "Emplacements",
+  "dropoffLocation": "Lieu de restitution",
+  "pricing": "Tarification",
+  "lastName": "Nom de famille",
+  "phone": "Téléphone",
+  "license": "Numéro de permis",
+  "editProfile": "Modifier le profil",
+  "agency": "Agence"
 }

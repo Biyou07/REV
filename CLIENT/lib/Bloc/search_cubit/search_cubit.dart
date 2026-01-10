@@ -39,6 +39,10 @@ class SearchCubit extends Cubit<SearchState> {
     emit(state.copyWith(selectedCategory: category));
   }
 
+  void updateAgency(String? agency) {
+    emit(state.copyWith(selectedAgency: agency));
+  }
+
   void toggleFilters() {
     emit(state.copyWith(showFilters: !state.showFilters));
   }
@@ -54,6 +58,7 @@ class SearchCubit extends Cubit<SearchState> {
       seatsRange: const RangeValues(2, 9),
       priceRange: const RangeValues(0, 1000),
       selectedCategory: null,
+      selectedAgency: null,
       showFilters: state.showFilters,
     ));
   }
@@ -124,6 +129,13 @@ class SearchCubit extends Cubit<SearchState> {
           return car.category.toLowerCase() == categoryKey.toLowerCase();
         }).toList();
       }
+    }
+
+    // Agency filter
+    if (state.selectedAgency != null && state.selectedAgency != 'all') {
+      cars = cars.where((car) {
+        return car.agencyName.toLowerCase() == state.selectedAgency!.toLowerCase();
+      }).toList();
     }
 
     return cars;

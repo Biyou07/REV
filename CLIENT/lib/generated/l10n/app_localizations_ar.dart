@@ -402,4 +402,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notAvailable => 'غ/م';
+
+  @override
+  String get rentalUpdatedSuccessfully => 'تم تحديث الإيجار بنجاح';
+
+  @override
+  String get edit => 'تحرير';
+
+  @override
+  String get rentalPeriod => 'فترة الإيجار';
+
+  @override
+  String get startDate => 'تاريخ البداية';
+
+  @override
+  String get endDate => 'تاريخ النهاية';
+
+  @override
+  String get locations => 'الأماكن';
+
+  @override
+  String get dropoffLocation => 'موقع الاستلام';
+
+  @override
+  String get pricing => 'التسعير';
+
+  @override
+  String get lastName => 'الكنية';
+
+  @override
+  String get phone => 'هاتف';
+
+  @override
+  String get license => 'رقم الرخصة';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get agency => 'وكالة';
 }

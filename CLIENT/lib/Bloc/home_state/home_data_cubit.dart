@@ -67,6 +67,12 @@ class HomeDataCubit extends Cubit<HomeDataState> {
     }
   }
 
+  /// Select an agency to filter cars
+  /// [agency] the agency name or null for all agencies
+  void selectAgency(String? agency) {
+    emit(state.copyWith(selectedAgency: agency));
+  }
+
   /// Reset category to "all" and load all categories
   void resetCategory() {
     emit(state.copyWith(selectedCategory: 'all'));
