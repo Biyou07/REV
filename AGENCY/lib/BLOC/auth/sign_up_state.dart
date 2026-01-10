@@ -1,4 +1,6 @@
-class SignUpState {
+import 'package:equatable/equatable.dart';
+
+class SignUpState extends Equatable {
   final String email;
   final String firstName;
   final String lastName;
@@ -26,6 +28,22 @@ class SignUpState {
     required this.errorMessage,
     this.emailError,
   });
+
+  @override
+  List<Object?> get props => [
+        email,
+        firstName,
+        lastName,
+        agencyName,
+        phone,
+        address,
+        password,
+        confirmPassword,
+        isSubmitting,
+        ok,
+        errorMessage,
+        emailError,
+      ];
 
   factory SignUpState.initial() {
     return const SignUpState(

@@ -1,4 +1,6 @@
-class LoginState {
+import 'package:equatable/equatable.dart';
+
+class LoginState extends Equatable {
   final String email;
   final String password;
   final bool isSubmitting;
@@ -14,6 +16,16 @@ class LoginState {
     required this.errorMessage,
     this.passwordError,
   });
+
+  @override
+  List<Object?> get props => [
+        email,
+        password,
+        isSubmitting,
+        ok,
+        errorMessage,
+        passwordError,
+      ];
 
   factory LoginState.initial() {
     return const LoginState(
