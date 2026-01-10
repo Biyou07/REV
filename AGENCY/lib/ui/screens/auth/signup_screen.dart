@@ -1,43 +1,33 @@
- import 'package:flutter/material.dart';
-import '../../../controllers/signUp_controller.dart';
-import '../../../core/constants.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/repos/auth/user_repository_impl.dart';
 import '../../../shared_widgets/custom_button.dart';
+import '../../../BLOC/auth/sign_up_cubit.dart';
+import '../../../BLOC/auth/sign_up_state.dart';
+import '../../../core/constants.dart';
 
-class SignUpScreen extends StatefulWidget {
+class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
 
   @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => SignUpCubit(UserRepositoryImpl()),
+      child: const _SignUpScreenContent(),
+    );
+  }
 }
 
-class _SignUpScreenState extends State<SignUpScreen> {
-  late final SignupController _controller;
-  bool _obscurePassword = true;
+class _SignUpScreenContent extends StatefulWidget {
+  const _SignUpScreenContent();
+
+  @override
+  State<_SignUpScreenContent> createState() => __SignUpScreenContentState();
+}
+
+class __SignUpScreenContentState extends State<_SignUpScreenContent> {
+  bool _obscure = true;
   bool _obscureConfirm = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = SignupController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_controller.isSubmitting) return;
-
-    final success = await _controller.submit();
-    if (success && mounted) {
-      Navigator.of(context).pushReplacementNamed('/home');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Account created successfully!')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,115 +35,179 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final double horiz = (size.width * 0.08).clamp(16, 28);
     final double spacing = (size.height * 0.02).clamp(12, 20);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.textPrimary,
-        title: const Text(
-          'Sign Up',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        centerTitle: false,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: AppColors.textPrimary.withValues(alpha: 0.12),
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              inputDecorationTheme: InputDecorationTheme(
-                filled: true,
-                fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                labelStyle: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
-                ),
-                hintStyle: TextStyle(
-                  color: AppColors.textPrimary.withOpacity(0.7),
-                  fontSize: 14,
-                ),
-                helperStyle: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: AppColors.textPrimary.withValues(alpha: 0.2),
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: AppColors.textPrimary.withValues(alpha: 0.2),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 2,
-                  ),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: AppColors.error,
-                    width: 1.6,
-                  ),
-                ),
-                focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: AppColors.error,
-                    width: 1.6,
-                  ),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+    return BlocConsumer<SignUpCubit, SignUpState>(
+      listener: (context, state) {
+        if (state.ok) {
+          print('✅ Agency signup successful, navigating to home...');
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (context.mounted) {
+              print('🏠 Navigating to /home');
+              Navigator.of(context).pushReplacementNamed('/home');
+              context.read<SignUpCubit>().resetSubmission();
+            }
+          });
+        }
+      },
+      builder: (context, state) {
+        final cubit = context.read<SignUpCubit>();
+
+        Future<void> _submit() async {
+          print('🔵 BUTTON PRESSED: Create Account');
+          if (state.isSubmitting) {
+            print('⚠️ Already submitting, ignoring');
+            return;
+          }
+          print('▶️ Calling cubit.submit()');
+          await cubit.submit();
+        }
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            foregroundColor: AppColors.textPrimary,
+            title: const Text(
+              'Sign Up',
+              style: TextStyle(color: AppColors.textPrimary),
+            ),
+            centerTitle: false,
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(1),
+              child: Container(
+                height: 1,
+                color: AppColors.textPrimary.withValues(alpha: 0.12),
               ),
             ),
-            child: ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) {
-                return Form(
-                  key: _controller.formKey,
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: horiz,
+                vertical: spacing,
+              ),
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  inputDecorationTheme: InputDecorationTheme(
+                    filled: true,
+                    fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                    labelStyle: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                    ),
+                    hintStyle: TextStyle(
+                      color: AppColors.textPrimary.withOpacity(0.7),
+                      fontSize: 14,
+                    ),
+                    helperStyle: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(
+                        color: AppColors.textPrimary.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(
+                        color: AppColors.textPrimary.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 2,
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.error,
+                        width: 1.6,
+                      ),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.error,
+                        width: 1.6,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                  ),
+                ),
+                child: Form(
+                  key: cubit.formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(height: spacing * 2),
+                      // First Name
                       TextFormField(
                         style: const TextStyle(color: AppColors.textPrimary),
-                        keyboardType: TextInputType.emailAddress,
-                        validator: _controller.validateEmail,
+                        validator: cubit.validateFirstName,
                         textInputAction: TextInputAction.next,
-                        onChanged: _controller.updateEmail,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          helperText: 'Use your business email address',
-                          prefixIcon: const Icon(
-                            Icons.email_outlined,
+                        onChanged: cubit.updateFirstName,
+                        decoration: const InputDecoration(
+                          labelText: 'First Name',
+                          prefixIcon: Icon(
+                            Icons.person_outline,
                             color: AppColors.textPrimary,
                           ),
-                          errorText: _controller.emailError,
                         ),
                       ),
                       SizedBox(height: spacing),
+                      // Last Name
                       TextFormField(
                         style: const TextStyle(color: AppColors.textPrimary),
-                        validator: _controller.validateAgencyName,
+                        validator: cubit.validateLastName,
                         textInputAction: TextInputAction.next,
-                        onChanged: _controller.updateAgencyName,
+                        onChanged: cubit.updateLastName,
+                        decoration: const InputDecoration(
+                          labelText: 'Last Name',
+                          prefixIcon: Icon(
+                            Icons.person_outline,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      // Email
+                      BlocBuilder<SignUpCubit, SignUpState>(
+                        builder: (context, state) {
+                          return TextFormField(
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                            ),
+                            keyboardType: TextInputType.emailAddress,
+                            validator: cubit.validateEmail,
+                            textInputAction: TextInputAction.next,
+                            onChanged: cubit.updateEmail,
+                            decoration: InputDecoration(
+                              labelText: 'Email',
+                              helperText: 'Use your business email address',
+                              prefixIcon: const Icon(
+                                Icons.email_outlined,
+                                color: AppColors.textPrimary,
+                              ),
+                              errorText: state.emailError,
+                            ),
+                          );
+                        },
+                      ),
+                      SizedBox(height: spacing),
+                      // Agency Name
+                      TextFormField(
+                        style: const TextStyle(color: AppColors.textPrimary),
+                        validator: cubit.validateAgencyName,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateAgencyName,
                         decoration: InputDecoration(
                           labelText: 'Agency Name',
                           hintText: 'e.g. Atlas Rent Cars',
@@ -165,14 +219,47 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       SizedBox(height: spacing),
+                      // Phone Number
                       TextFormField(
                         style: const TextStyle(color: AppColors.textPrimary),
-                        obscureText: _obscurePassword,
-                        validator: _controller.validatePassword,
+                        keyboardType: TextInputType.phone,
+                        validator: cubit.validatePhone,
                         textInputAction: TextInputAction.next,
-                        onChanged: (value) {
-                          _controller.updatePassword(value);
-                        },
+                        onChanged: cubit.updatePhone,
+                        decoration: InputDecoration(
+                          labelText: 'Phone Number',
+                          helperText: 'Optional',
+                          prefixIcon: Icon(
+                            Icons.phone_outlined,
+                            color: AppColors.textPrimary.withOpacity(0.7),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      // Address
+                      TextFormField(
+                        style: const TextStyle(color: AppColors.textPrimary),
+                        validator: cubit.validateAddress,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updateAddress,
+                        maxLines: 2,
+                        decoration: InputDecoration(
+                          labelText: 'Address',
+                          helperText: 'Optional - Agency address',
+                          prefixIcon: Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.textPrimary.withOpacity(0.7),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spacing),
+                      // Password
+                      TextFormField(
+                        style: const TextStyle(color: AppColors.textPrimary),
+                        obscureText: _obscure,
+                        validator: cubit.validatePassword,
+                        textInputAction: TextInputAction.next,
+                        onChanged: cubit.updatePassword,
                         decoration: InputDecoration(
                           labelText: 'Password',
                           prefixIcon: Icon(
@@ -180,11 +267,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             color: AppColors.textPrimary.withOpacity(0.7),
                           ),
                           suffixIcon: IconButton(
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
                             icon: Icon(
-                              _obscurePassword
+                              _obscure
                                   ? Icons.visibility_off
                                   : Icons.visibility,
                               color: AppColors.textPrimary,
@@ -193,12 +279,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       SizedBox(height: spacing),
+                      // Confirm Password
                       TextFormField(
                         style: const TextStyle(color: AppColors.textPrimary),
                         obscureText: _obscureConfirm,
-                        validator: _controller.validateConfirmPassword,
+                        validator: cubit.validateConfirmPassword,
                         textInputAction: TextInputAction.done,
-                        onChanged: _controller.updateConfirmPassword,
+                        onChanged: cubit.updateConfirmPassword,
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
                           labelText: 'Confirm Password',
@@ -221,28 +308,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       SizedBox(height: spacing * 1.5),
                       Center(
-                        child: Image.asset(
-                          'assets/images/volvo_logo.png',
-                          width: (size.width * 0.28).clamp(90, 120),
-                          fit: BoxFit.contain,
+                        child: Icon(
+                          Icons.car_rental,
+                          size: 80,
+                          color: AppColors.primary,
                         ),
                       ),
                       SizedBox(height: spacing * 1.5),
                       CustomButton(
-                        label: _controller.isSubmitting
+                        label: state.isSubmitting
                             ? 'Creating…'
                             : 'Create account',
-                        onPressed: _controller.isSubmitting ? null : _submit,
+                        onPressed: state.isSubmitting ? null : _submit,
                         isPrimary: true,
                       ),
                     ],
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

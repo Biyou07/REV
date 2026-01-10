@@ -609,7 +609,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                             Navigator.pushNamed(
                               context,
                               AppRoutes.requestView,
-                              arguments: request,
+                              arguments: request.requestId,
                             );
                           },
                           icon: const Icon(Icons.visibility, size: 16),
@@ -733,6 +733,8 @@ class _RequestsScreenState extends State<RequestsScreen>
         return Colors.grey;
       case RequestStatus.completed:
         return Colors.green;
+      case RequestStatus.active:
+        return Colors.blue;
     }
   }
 

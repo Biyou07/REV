@@ -13,10 +13,13 @@ class UserRepository {
     password_hash,
     phone,
     license_number,
+    role,
   }) {
+    const userRole = role || "customer"; // Default to customer if not provided
+
     const query = `
       INSERT INTO users (first_name, last_name, email, password_hash, phone, license_number, role)
-      VALUES ($1, $2, $3, $4, $5, $6, 'customer')
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
     `;
 
@@ -27,6 +30,7 @@ class UserRepository {
       password_hash,
       phone || null,
       license_number || null,
+      userRole,
     ];
 
     try {

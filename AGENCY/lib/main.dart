@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'routes/app_routes.dart';
 import 'BLOC/request/rental_request_cubit.dart';
+import 'BLOC/cars/cars_cubit.dart';
+import 'data/repos/rentals_repository_impl.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,7 +16,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => RequestsCubit()..loadRequests()),
+        BlocProvider(
+          create: (context) =>
+              RequestsCubit(RentalsRepositoryImpl())..loadRequests(),
+        ),
+        BlocProvider(create: (context) => CarsCubit()),
       ],
       child: MaterialApp(
         title: 'Car Rental Agency',

@@ -4,11 +4,20 @@ const authService = require("../services/authService");
 // Handles HTTP requests and sends responses
 class UsersController {
   // POST /api/client/users/register
-  // Signup endpoint - Create new customer account
+  // Signup endpoint - Create new customer or agency account
   async register(req, res, next) {
     try {
-      const { first_name, last_name, email, password, phone, license_number } =
-        req.body;
+      const {
+        first_name,
+        last_name,
+        email,
+        password,
+        phone,
+        license_number,
+        role,
+        agency_name,
+        address,
+      } = req.body;
 
       // Call service to handle business logic
       const result = await authService.signup({
@@ -18,6 +27,9 @@ class UsersController {
         password,
         phone,
         license_number,
+        role,
+        agency_name,
+        address,
       });
 
       // Send success response (201 Created)

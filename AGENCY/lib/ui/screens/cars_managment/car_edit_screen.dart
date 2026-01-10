@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
+import '../../../BLOC/cars/cars_cubit.dart';
+import '../../../BLOC/cars/cars_state.dart';
 
 class CarEditScreen extends StatefulWidget {
   final Map<String, dynamic> car;
@@ -13,53 +16,76 @@ class CarEditScreen extends StatefulWidget {
 }
 
 class _CarEditScreenState extends State<CarEditScreen> {
-  late TextEditingController _nameController;
+  late TextEditingController _brandController;
+  late TextEditingController _modelController;
   late TextEditingController _yearController;
+  late TextEditingController _colorController;
+  late TextEditingController _licensePlateController;
   late TextEditingController _priceController;
   late TextEditingController _descriptionController;
   late TextEditingController _seatsController;
   late TextEditingController _doorsController;
   late TextEditingController _imageUrlController;
 
-  late String _selectedType;
+  late String _selectedCategory;
+  late String _selectedBodyType;
   late String _selectedStatus;
   late String _selectedTransmission;
   late String _selectedFuelType;
-  late bool _hasAirConditioning;
-  late bool _hasGPS;
 
   final _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
     super.initState();
-    final pricing = widget.car['pricing'] as Map<String, dynamic>;
-    final specs = widget.car['specs'] as Map<String, dynamic>;
+    final pricing = widget.car['pricing'] as Map<String, dynamic>? ?? {};
 
-    _nameController = TextEditingController(text: widget.car['name']);
-    _yearController = TextEditingController(text: '${widget.car['year']}');
-    _priceController = TextEditingController(text: '${pricing['pricePerDay']}');
+    _brandController = TextEditingController(text: widget.car['brand'] ?? '');
+    _modelController = TextEditingController(text: widget.car['model'] ?? '');
+    _yearController = TextEditingController(
+      text: '${widget.car['year'] ?? ''}',
+    );
+    _colorController = TextEditingController(text: widget.car['color'] ?? '');
+    _licensePlateController = TextEditingController(
+      text: widget.car['license_plate'] ?? '',
+    );
+    _priceController = TextEditingController(text: '${pricing['1'] ?? '0'}');
     _descriptionController = TextEditingController(
       text: widget.car['description'] ?? '',
     );
-    _seatsController = TextEditingController(text: '${specs['seats']}');
-    _doorsController = TextEditingController(text: '${specs['doors']}');
-    _imageUrlController = TextEditingController(
-      text: widget.car['imageUrl'] ?? '',
+    _seatsController = TextEditingController(
+      text: '${widget.car['seats'] ?? ''}',
+    );
+    _doorsController = TextEditingController(
+      text: '${widget.car['doors'] ?? ''}',
     );
 
-    _selectedType = widget.car['type'];
-    _selectedStatus = widget.car['status'];
-    _selectedTransmission = specs['transmission'];
-    _selectedFuelType = specs['fuelType'];
-    _hasAirConditioning = specs['airConditioning'];
-    _hasGPS = specs['gps'];
+    // Get image URL from images array
+    String imageUrl = '';
+    final images = widget.car['images'];
+    if (images != null && images is List && images.isNotEmpty) {
+      final mainImage = images.firstWhere(
+        (img) => img['is_main'] == true,
+        orElse: () => images.first,
+      );
+      imageUrl = mainImage['image_url'] ?? '';
+    }
+    _imageUrlController = TextEditingController(text: imageUrl);
+
+    _selectedCategory = widget.car['category'] ?? 'daily commute';
+    _selectedBodyType = widget.car['body_type'] ?? 'sedan';
+    _selectedStatus = widget.car['availability_status'] ?? 'available';
+    _selectedTransmission = widget.car['transmission'] ?? 'automatic';
+    _selectedFuelType = widget.car['fuel_type'] ?? 'gasoline';
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _brandController.dispose();
+    _modelController.dispose();
     _yearController.dispose();
+    _colorController.dispose();
+    _licensePlateController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
     _seatsController.dispose();
@@ -70,262 +96,318 @@ class _CarEditScreenState extends State<CarEditScreen> {
 
   void _saveChanges() {
     if (_formKey.currentState!.validate()) {
-      // Update the car data
-      widget.car['name'] = _nameController.text;
-      widget.car['year'] = int.parse(_yearController.text);
-      widget.car['type'] = _selectedType;
-      widget.car['status'] = _selectedStatus;
-      widget.car['description'] = _descriptionController.text;
-      widget.car['imageUrl'] = _imageUrlController.text;
+      // Build updated car data matching backend schema
+      final carData = {
+        'category': _selectedCategory,
+        'bodyType': _selectedBodyType,
+        'brand': _brandController.text.trim(),
+        'model': _modelController.text.trim(),
+        'year': int.parse(_yearController.text),
+        'transmission': _selectedTransmission,
+        'fuelType': _selectedFuelType,
+        'seats': int.parse(_seatsController.text),
+        'doors': int.parse(_doorsController.text),
+        'color': _colorController.text.trim(),
+        'licensePlate': _licensePlateController.text.trim(),
+        'pricing': {'1': _priceController.text},
+        'availabilityStatus': _selectedStatus,
+        'description': _descriptionController.text.trim(),
+      };
 
-      (widget.car['pricing'] as Map<String, dynamic>)['pricePerDay'] =
-          int.parse(_priceController.text);
-
-      final specs = widget.car['specs'] as Map<String, dynamic>;
-      specs['seats'] = int.parse(_seatsController.text);
-      specs['doors'] = int.parse(_doorsController.text);
-      specs['transmission'] = _selectedTransmission;
-      specs['fuelType'] = _selectedFuelType;
-      specs['airConditioning'] = _hasAirConditioning;
-      specs['gps'] = _hasGPS;
-
-      Navigator.pop(context, widget.car);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Car updated successfully'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      // Call CarsCubit to update the car
+      context.read<CarsCubit>().updateCar(widget.car['id'], carData);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 2,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Edit Car',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+    return BlocListener<CarsCubit, CarsState>(
+      listener: (context, state) {
+        if (state is CarUpdated) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Car updated successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else if (state is CarsError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 2,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+            onPressed: () => Navigator.pop(context),
           ),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: _saveChanges,
-            icon: const Icon(Icons.check, color: AppColors.primary),
-            label: const Text(
-              'Save',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+          title: const Text(
+            'Edit Car',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
             ),
           ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Basic Information Section
-              _buildSectionTitle('Basic Information'),
-              const SizedBox(height: 16),
-              _buildTextField(
-                controller: _nameController,
-                label: 'Car Name',
-                icon: Icons.directions_car,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter car name';
-                  }
-                  return null;
-                },
+          actions: [
+            TextButton.icon(
+              onPressed: _saveChanges,
+              icon: const Icon(Icons.check, color: AppColors.primary),
+              label: const Text(
+                'Save',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _yearController,
-                      label: 'Year',
-                      icon: Icons.calendar_today,
-                      keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Required';
-                        }
-                        final year = int.tryParse(value);
-                        if (year == null || year < 1900 || year > 2100) {
-                          return 'Invalid year';
-                        }
-                        return null;
-                      },
+            ),
+          ],
+        ),
+        body: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Basic Information Section
+                _buildSectionTitle('Basic Information'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _brandController,
+                  label: 'Brand',
+                  icon: Icons.directions_car,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter brand';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _modelController,
+                  label: 'Model',
+                  icon: Icons.car_rental,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter model';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _yearController,
+                        label: 'Year',
+                        icon: Icons.calendar_today,
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Required';
+                          }
+                          final year = int.tryParse(value);
+                          if (year == null || year < 1990 || year > 2030) {
+                            return 'Invalid year';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildDropdown(
-                      label: 'Type',
-                      value: _selectedType,
-                      items: ['Sedan', 'SUV', 'Truck', 'Van'],
-                      onChanged: (value) {
-                        setState(() => _selectedType = value!);
-                      },
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _colorController,
+                        label: 'Color',
+                        icon: Icons.palette,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Required';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildDropdown(
-                label: 'Status',
-                value: _selectedStatus,
-                items: ['Available', 'Rented', 'Maintenance', 'Reserved'],
-                onChanged: (value) {
-                  setState(() => _selectedStatus = value!);
-                },
-              ),
-              const SizedBox(height: 24),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _licensePlateController,
+                  label: 'License Plate',
+                  icon: Icons.badge,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'License plate is required';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildDropdown(
+                  label: 'Category',
+                  value: _selectedCategory,
+                  items: [
+                    'daily commute',
+                    'family',
+                    'business',
+                    'adventure / off-road',
+                    'vacation',
+                    'luxury / vip',
+                    'event',
+                    'airport transfer',
+                  ],
+                  onChanged: (value) {
+                    setState(() => _selectedCategory = value!);
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildDropdown(
+                  label: 'Body Type',
+                  value: _selectedBodyType,
+                  items: [
+                    'sedan',
+                    'SUV',
+                    'hatchback',
+                    'coupe',
+                    'convertible',
+                    'truck',
+                    'van',
+                    'minivan',
+                    'crossover',
+                    'pickup',
+                    'wagon',
+                    'jeep',
+                    'sport',
+                    'microcar',
+                    'electric',
+                    'other',
+                  ],
+                  onChanged: (value) {
+                    setState(() => _selectedBodyType = value!);
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildDropdown(
+                  label: 'Status',
+                  value: _selectedStatus,
+                  items: ['available', 'rented', 'maintenance', 'reserved'],
+                  onChanged: (value) {
+                    setState(() => _selectedStatus = value!);
+                  },
+                ),
+                const SizedBox(height: 24),
 
-              // Pricing Section
-              _buildSectionTitle('Pricing'),
-              const SizedBox(height: 16),
-              _buildTextField(
-                controller: _priceController,
-                label: 'Price Per Day (\$)',
-                icon: Icons.attach_money,
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter price';
-                  }
-                  if (int.tryParse(value) == null) {
-                    return 'Invalid price';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
+                // Pricing Section
+                _buildSectionTitle('Pricing'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _priceController,
+                  label: 'Price Per Day (DZD)',
+                  icon: Icons.attach_money,
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter price';
+                    }
+                    if (int.tryParse(value) == null) {
+                      return 'Invalid price';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 24),
 
-              // Description Section
-              _buildSectionTitle('Description'),
-              const SizedBox(height: 16),
-              _buildTextField(
-                controller: _descriptionController,
-                label: 'Description',
-                icon: Icons.description,
-                maxLines: 4,
-              ),
-              const SizedBox(height: 24),
+                // Description Section
+                _buildSectionTitle('Description'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _descriptionController,
+                  label: 'Description',
+                  icon: Icons.description,
+                  maxLines: 4,
+                ),
+                const SizedBox(height: 24),
 
-              // Image URL Section
-              _buildSectionTitle('Image'),
-              const SizedBox(height: 16),
-              _buildTextField(
-                controller: _imageUrlController,
-                label: 'Image URL',
-                icon: Icons.image,
-              ),
-              const SizedBox(height: 24),
+                // Image URL Section
+                _buildSectionTitle('Image'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _imageUrlController,
+                  label: 'Image URL',
+                  icon: Icons.image,
+                ),
+                const SizedBox(height: 24),
 
-              // Specifications Section
-              _buildSectionTitle('Specifications'),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _seatsController,
-                      label: 'Seats',
-                      icon: Icons.event_seat,
-                      keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Required';
-                        }
-                        return null;
-                      },
+                // Specifications Section
+                _buildSectionTitle('Specifications'),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _seatsController,
+                        label: 'Seats',
+                        icon: Icons.event_seat,
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Required';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _doorsController,
-                      label: 'Doors',
-                      icon: Icons.door_front_door,
-                      keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Required';
-                        }
-                        return null;
-                      },
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _doorsController,
+                        label: 'Doors',
+                        icon: Icons.door_front_door,
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Required';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildDropdown(
-                label: 'Transmission',
-                value: _selectedTransmission,
-                items: ['Automatic', 'Manual'],
-                onChanged: (value) {
-                  setState(() => _selectedTransmission = value!);
-                },
-              ),
-              const SizedBox(height: 16),
-              _buildDropdown(
-                label: 'Fuel Type',
-                value: _selectedFuelType,
-                items: ['Gasoline', 'Diesel', 'Electric', 'Hybrid'],
-                onChanged: (value) {
-                  setState(() => _selectedFuelType = value!);
-                },
-              ),
-              const SizedBox(height: 24),
-
-              // Features Section
-              _buildSectionTitle('Features'),
-              const SizedBox(height: 16),
-              _buildSwitchTile(
-                title: 'Air Conditioning',
-                subtitle: 'Climate control system',
-                icon: Icons.ac_unit,
-                value: _hasAirConditioning,
-                onChanged: (value) {
-                  setState(() => _hasAirConditioning = value);
-                },
-              ),
-              const SizedBox(height: 12),
-              _buildSwitchTile(
-                title: 'GPS Navigation',
-                subtitle: 'Built-in navigation system',
-                icon: Icons.location_on,
-                value: _hasGPS,
-                onChanged: (value) {
-                  setState(() => _hasGPS = value);
-                },
-              ),
-              const SizedBox(height: 32),
-            ],
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildDropdown(
+                  label: 'Transmission',
+                  value: _selectedTransmission,
+                  items: ['automatic', 'manual'],
+                  onChanged: (value) {
+                    setState(() => _selectedTransmission = value!);
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildDropdown(
+                  label: 'Fuel Type',
+                  value: _selectedFuelType,
+                  items: ['gasoline', 'diesel', 'electric', 'hybrid'],
+                  onChanged: (value) {
+                    setState(() => _selectedFuelType = value!);
+                  },
+                ),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
+        bottomNavigationBar: AppBottomNavBar(currentIndex: 0),
       ),
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: 0,
-      ), // Add bottom nav bar here
     );
   }
 

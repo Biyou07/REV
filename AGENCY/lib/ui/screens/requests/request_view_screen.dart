@@ -1,13 +1,110 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../entities/rental_request.dart';
+import '../../../BLOC/request/rental_request_cubit.dart';
 
-class RequestViewScreen extends StatelessWidget {
+class RequestViewScreen extends StatefulWidget {
+  final String requestId;
+
+  const RequestViewScreen({super.key, required this.requestId});
+
+  @override
+  State<RequestViewScreen> createState() => _RequestViewScreenState();
+}
+
+class _RequestViewScreenState extends State<RequestViewScreen> {
+  RentalRequest? _detailedRequest;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDetailedRequest();
+  }
+
+  Future<void> _loadDetailedRequest() async {
+    final cubit = context.read<RequestsCubit>();
+    final request = await cubit.getRentalById(widget.requestId);
+    setState(() {
+      _detailedRequest = request;
+      _isLoading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 2,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios,
+              color: AppColors.textPrimary,
+            ),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Request Details',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    if (_detailedRequest == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 2,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios,
+              color: AppColors.textPrimary,
+            ),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Request Details',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        body: const Center(
+          child: Text(
+            'Failed to load request details',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
+      );
+    }
+
+    return _RequestViewContent(request: _detailedRequest!);
+  }
+}
+
+class _RequestViewContent extends StatelessWidget {
   final RentalRequest request;
 
-  const RequestViewScreen({super.key, required this.request});
+  const _RequestViewContent({required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -37,21 +134,7 @@ class RequestViewScreen extends StatelessWidget {
             // Car Image with Status Badge
             Stack(
               children: [
-                Image.network(
-                  request.car['imageUrl'] as String,
-                  height: 250,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 250,
-                    color: AppColors.surfaceVariant,
-                    child: const Icon(
-                      Icons.directions_car,
-                      size: 80,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
+                _buildCarImage(),
                 Positioned(
                   top: 16,
                   right: 16,
@@ -116,50 +199,30 @@ class RequestViewScreen extends StatelessWidget {
                       request.car['name'] as String,
                       Icons.directions_car,
                     ),
+                    ...request.car['year'] != null
+                        ? [
+                            _buildInfoRow(
+                              'Year',
+                              '${request.car['year']}',
+                              Icons.calendar_today,
+                            ),
+                          ]
+                        : [],
                     _buildInfoRow(
-                      'Year',
-                      '${request.car['year']}',
-                      Icons.calendar_today,
-                    ),
-                    _buildInfoRow(
-                      'Type',
+                      'Category',
                       request.car['type'] as String,
                       Icons.category,
                     ),
-                    _buildInfoRow(
-                      'Transmission',
-                      (request.car['specs'] as Map)['transmission'] as String,
-                      Icons.settings,
-                    ),
-                    _buildInfoRow(
-                      'Fuel Type',
-                      (request.car['specs'] as Map)['fuelType'] as String,
-                      Icons.local_gas_station,
-                    ),
-                    _buildInfoRow(
-                      'Price per Day',
-                      '\$${(request.car['pricing'] as Map)['pricePerDay']}',
-                      Icons.attach_money,
-                      isHighlighted: true,
-                    ),
+                    ...request.car['licensePlate'] != null
+                        ? [
+                            _buildInfoRow(
+                              'License Plate',
+                              request.car['licensePlate'] as String,
+                              Icons.confirmation_number,
+                            ),
+                          ]
+                        : [],
                   ]),
-                  const SizedBox(height: 24),
-
-                  // Customer Details Section
-                  _buildSectionTitle('Customer Details'),
-                  const SizedBox(height: 16),
-                  _buildInfoCard([
-                    _buildInfoRow('Name', request.user.fullName, Icons.person),
-                    _buildInfoRow('Phone', request.user.phone, Icons.phone),
-                    if (request.user.email != null)
-                      _buildInfoRow('Email', request.user.email!, Icons.email),
-                  ]),
-                  const SizedBox(height: 24),
-
-                  // Rental Timeline Section
-                  _buildSectionTitle('Rental Timeline'),
-                  const SizedBox(height: 16),
-                  _buildTimelineCard(),
                   const SizedBox(height: 24),
 
                   // Location Details Section
@@ -392,9 +455,9 @@ class RequestViewScreen extends StatelessWidget {
   }
 
   Widget _buildPricingCard() {
-    final pricePerDay = (request.car['pricing'] as Map)['pricePerDay'] as int;
     final days = request.rentalInfo.durationDays;
     final total = request.rentalInfo.totalPrice;
+    final pricePerDay = days > 0 ? (total / days).round() : 0;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -494,6 +557,60 @@ class RequestViewScreen extends StatelessWidget {
         return Colors.grey;
       case RequestStatus.completed:
         return Colors.green;
+      case RequestStatus.active:
+        return Colors.blue;
     }
+  }
+
+  Widget _buildCarImage() {
+    final imageUrl = request.car['image'] as String?;
+
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return Container(
+        height: 250,
+        color: AppColors.surfaceVariant,
+        child: const Icon(
+          Icons.directions_car,
+          size: 80,
+          color: AppColors.textSecondary,
+        ),
+      );
+    }
+
+    // Check if it's a base64 image
+    if (imageUrl.startsWith('data:image')) {
+      return Image.memory(
+        Uri.parse(imageUrl).data!.contentAsBytes(),
+        height: 250,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          height: 250,
+          color: AppColors.surfaceVariant,
+          child: const Icon(
+            Icons.directions_car,
+            size: 80,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      );
+    }
+
+    // Regular URL
+    return Image.network(
+      imageUrl,
+      height: 250,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        height: 250,
+        color: AppColors.surfaceVariant,
+        child: const Icon(
+          Icons.directions_car,
+          size: 80,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
   }
 }
