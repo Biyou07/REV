@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../../domain/entities/rental.dart';
-import '../../../../Bloc/rental_state/rental_cubit.dart';
+import '../../../../Bloc/rentals_state/rentals_cubit.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../data/services/session_service.dart';
 
@@ -13,7 +13,9 @@ class CheckoutScreen extends StatefulWidget {
   final String heroTag;
   final String provider;
   final double rating;
-  final int carId; // Car ID for rental creation
+  final String carId; // Car ID for rental creation
+  final List<String> availablePickupLocations;
+  final List<String> availableReturnLocations;
 
   const CheckoutScreen({
     super.key,
@@ -24,6 +26,8 @@ class CheckoutScreen extends StatefulWidget {
     this.provider = 'Provider',
     this.rating = 0.0,
     required this.carId,
+    this.availablePickupLocations = const [],
+    this.availableReturnLocations = const [],
   });
 
   @override
@@ -36,17 +40,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _pickupLocation;
   String? _returnLocation;
   bool _isProcessing = false;
-
-  final List<String> _locations = [
-    'Algiers Airport',
-    'Oran City Center',
-    'Constantine Downtown',
-    'Annaba Marina',
-    'Tlemcen Station',
-    'Bejaia Port',
-    'Setif Center',
-    'Mostaganem Beach',
-  ];
 
   int get _numberOfDays {
     if (_pickupDate == null || _returnDate == null) return 0;
@@ -198,9 +191,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Expanded(
                 child: ListView.builder(
                   shrinkWrap: true,
-                  itemCount: _locations.length,
+                  itemCount: isPickup
+                      ? widget.availablePickupLocations.length
+                      : widget.availableReturnLocations.length,
                   itemBuilder: (context, index) {
-                    final location = _locations[index];
+                    final location = isPickup
+                        ? widget.availablePickupLocations[index]
+                        : widget.availableReturnLocations[index];
                     final isSelected = isPickup
                         ? _pickupLocation == location
                         : _returnLocation == location;
@@ -258,24 +255,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // Simulate processing delay
     await Future.delayed(const Duration(milliseconds: 800));
 
-    final rental = Rental(
-      id: DateTime.now().millisecondsSinceEpoch,
-      userId: SessionService.getCurrentUserId()!,
-      carId: widget.carId,
-      title: widget.carTitle ?? '',
-      status: RentalStatus.active,
-      imageAsset: widget.imageAsset ?? '',
-      startDate: _pickupDate!,
-      endDate: _returnDate!,
-      pickupLocation: _pickupLocation!,
-      dropoffLocation: _returnLocation!,
-      price: _totalPrice,
-      provider: widget.provider,
-      rating: widget.rating,
-    );
-
     if (mounted) {
-      context.read<RentalCubit>().addRental(rental);
+      context.read<RentalsCubit>().addRental(
+            carId: widget.carId,
+            startDate: _pickupDate!,
+            endDate: _returnDate!,
+            price: _totalPrice,
+            pickupLocation: _pickupLocation,
+            dropoffLocation: _returnLocation,
+          );
 
       setState(() {
         _isProcessing = false;

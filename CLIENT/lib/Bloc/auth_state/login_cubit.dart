@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/user_repository.dart';
+import '../../data/repos/auth/user_repository.dart';
 import '../../data/services/session_service.dart';
 import 'login_state.dart';
 
@@ -43,22 +43,35 @@ class LoginCubit extends Cubit<LoginState> {
   /// Submit (Login)
   /// ----------------------------
   Future<void> submit() async {
+    print('🚀 LOGIN SUBMIT CALLED');
+    print('Current state - Email: ${state.email}');
+
     final form = formKey.currentState;
-    if (form == null) return;
-    
+    if (form == null) {
+      print('❌ ERROR: Form key is null');
+      return;
+    }
+
     // Only check with database if fields aren't empty
     final email = state.email.trim();
     final password = state.password.trim();
-    
+
     if (email.isEmpty || password.isEmpty) {
+      print('⚠️ Empty fields, validating form');
       // Just validate the form for empty fields
       form.validate();
       return;
     }
 
+    print('📋 Validating form...');
     // Validate form first
-    if (!form.validate()) return;
+    if (!form.validate()) {
+      print('❌ Form validation failed');
+      return;
+    }
+    print('✅ Form validation passed');
 
+    print('🔄 Setting isSubmitting to true');
     emit(state.copyWith({
       'isSubmitting': true,
       'errorMessage': '',
@@ -66,38 +79,31 @@ class LoginCubit extends Cubit<LoginState> {
     }));
 
     try {
-      final user = await _userRepository.login(
+      print('📞 Calling repository login...');
+      print('Data being sent:');
+      print('  - Email: $email');
+
+      // Call repository to login
+      // Repository handles API communication and returns user ID on success
+      final userId = await _userRepository.login(
         email: email,
         password: password,
       );
 
-      if (user == null) {
-        emit(state.copyWith({
-          'isSubmitting': false,
-          'ok': false,
-          'errorMessage': 'Invalid email or password',
-          'passwordError': 'Invalid email or password',
-        }));
-        // Trigger form validation to show the error
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          formKey.currentState?.validate();
-        });
-        return;
-      }
+      print('✅ SUCCESS: User logged in with ID: $userId');
 
-      // Save user ID to session
-      if (user.id != null) {
-        SessionService.setCurrentUserId(user.id!);
-        SessionService.setCurrentUserEmail(user.email);
-      }
+      // Save the session with UUID
+      SessionService.setCurrentUserId(userId);
+      SessionService.setCurrentUserEmail(email);
 
       emit(state.copyWith({
         'isSubmitting': false,
         'ok': true,
-        'user': user,
         'passwordError': null,
       }));
-    } catch (e) {
+    } catch (e, st) {
+      print('❌ ERROR during login: $e');
+      print('Stack trace: $st');
       emit(state.copyWith({
         'isSubmitting': false,
         'ok': false,

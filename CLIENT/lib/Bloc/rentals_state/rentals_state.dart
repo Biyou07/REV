@@ -23,9 +23,13 @@ class RentalsState {
     );
   }
 
-  /// Get active rentals
-  List<Rental> get activeRentals =>
-      rentals.where((r) => r.status == RentalStatus.active).toList();
+  /// Get active rentals (pending_approval, reserved, rented)
+  List<Rental> get activeRentals => rentals
+      .where((r) =>
+          r.status == RentalStatus.pendingApproval ||
+          r.status == RentalStatus.reserved ||
+          r.status == RentalStatus.rented)
+      .toList();
 
   /// Get completed rentals
   List<Rental> get completedRentals =>
@@ -45,6 +49,5 @@ class RentalsState {
   }
 
   @override
-  int get hashCode =>
-      rentals.hashCode ^ isLoading.hashCode ^ error.hashCode;
+  int get hashCode => rentals.hashCode ^ isLoading.hashCode ^ error.hashCode;
 }

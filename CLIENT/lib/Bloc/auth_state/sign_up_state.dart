@@ -6,6 +6,9 @@ class SignUpState {
   // Getters
   String get email => data['email'] ?? '';
   String get firstName => data['firstName'] ?? '';
+  String get lastName => data['lastName'] ?? '';
+  String get phone => data['phone'] ?? '';
+  String get licenseNumber => data['licenseNumber'] ?? '';
   String get password => data['password'] ?? '';
   String get confirmPassword => data['confirmPassword'] ?? '';
 
@@ -26,6 +29,9 @@ class SignUpState {
       data: {
         'email': '',
         'firstName': '',
+        'lastName': '',
+        'phone': '',
+        'licenseNumber': '',
         'password': '',
         'confirmPassword': '',
         'isSubmitting': false,

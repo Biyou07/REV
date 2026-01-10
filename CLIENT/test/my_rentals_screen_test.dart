@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rev/Bloc/rental_cubit.dart';
+import 'package:rev/Bloc/rentals_state/rentals_cubit.dart';
 import 'package:rev/presentation/screens/rentals/my_rentals_screen.dart';
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
       // Build the widget wrapped with BlocProvider
       await tester.pumpWidget(
         BlocProvider(
-          create: (_) => RentalCubit(),
+          create: (_) => RentalsCubit(),
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );
@@ -31,7 +31,7 @@ void main() {
       // Build the widget with BlocProvider
       await tester.pumpWidget(
         BlocProvider(
-          create: (_) => RentalCubit(),
+          create: (_) => RentalsCubit(),
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );
@@ -49,7 +49,7 @@ void main() {
     testWidgets('Should show empty state when no rentals exist',
         (WidgetTester tester) async {
       // Create a cubit with empty list (default state is empty)
-      final cubit = RentalCubit();
+      final cubit = RentalsCubit();
 
       await tester.pumpWidget(
         BlocProvider.value(
@@ -68,7 +68,7 @@ void main() {
         (WidgetTester tester) async {
       await tester.pumpWidget(
         BlocProvider(
-          create: (_) => RentalCubit(),
+          create: (_) => RentalsCubit(),
           child: const MaterialApp(home: MyRentalsScreen()),
         ),
       );

@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/models/user_model.dart';
-import '../../data/repos/user_repository.dart';
+import '../../data/repos/auth/user_repository.dart';
 import '../../data/services/session_service.dart';
 import 'profile_state.dart';
 
@@ -17,11 +17,13 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   void _loadUser() async {
+    print('🔄 PROFILE: Loading user data...');
     emit(state.copyWith(isLoading: true));
 
     try {
       final userId = SessionService.getCurrentUserId();
       if (userId == null) {
+        print('❌ PROFILE: No user logged in');
         emit(state.copyWith(
           isLoading: false,
           error: 'No user logged in',
@@ -29,14 +31,32 @@ class ProfileCubit extends Cubit<ProfileState> {
         return;
       }
 
-      final userModel = await _userRepository.getUserById(userId);
-      if (userModel == null) {
+      print('📞 PROFILE: Fetching user data for ID: $userId');
+      final userData = await _userRepository.getUserById(userId);
+      if (userData == null) {
+        print('❌ PROFILE: User not found');
         emit(state.copyWith(
           isLoading: false,
           error: 'User not found',
         ));
         return;
       }
+
+      print('✅ PROFILE: User data received: ${userData['email']}');
+
+      // Convert backend response to UserModel format
+      // Backend has: {first_name, last_name, ...}
+      // UserModel expects: {firstName, ...}
+      final userModel = UserModel(
+        id: userData['id']
+            ?.hashCode
+            .abs(), // Convert UUID to int hash for legacy compatibility
+        firstName: '${userData['first_name']} ${userData['last_name']}',
+        email: userData['email'] ?? '',
+        theme: 'Dark', // Default theme, should come from preferences
+        language: 'en', // Default language, should come from preferences
+        passwordHash: '', // Not needed for display
+      );
 
       emit(state.copyWith(
         user: userModel,

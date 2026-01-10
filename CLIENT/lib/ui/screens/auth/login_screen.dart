@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rev/data/repos/user_repository.dart';
+import 'package:rev/data/repos/auth/user_repository_impl.dart';
 import '../../shared_widgets/custom_button.dart';
 import '../../../Bloc/auth_state/login_cubit.dart';
 import '../../../Bloc/auth_state/login_state.dart';
@@ -14,7 +14,8 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => LoginCubit(UserRepository()),
+      // Inject UserRepositoryImpl which handles backend API calls
+      create: (context) => LoginCubit(UserRepositoryImpl()),
       child: const _LoginScreenContent(),
     );
   }
@@ -57,13 +58,17 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
       body: BlocListener<LoginCubit, LoginState>(
         listener: (context, state) {
           if (state.ok) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
+            print('✅ Login successful, navigating to home...');
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
               // Load user preferences after successful login
-              context.read<ThemeCubit>().loadThemePreference();
-              context.read<LocaleCubit>().loadLocalePreference();
+              await context.read<ThemeCubit>().loadThemePreference();
+              await context.read<LocaleCubit>().loadLocalePreference();
 
-              Navigator.of(context).pushReplacementNamed('/home');
-              context.read<LoginCubit>().resetSubmission();
+              if (context.mounted) {
+                print('🏠 Navigating to /home');
+                Navigator.of(context).pushReplacementNamed('/home');
+                context.read<LoginCubit>().resetSubmission();
+              }
             });
           }
         },

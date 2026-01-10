@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../controllers/signup_controller.dart';
+ import 'package:flutter/material.dart';
+import '../../../controllers/signUp_controller.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/custom_button.dart';
 

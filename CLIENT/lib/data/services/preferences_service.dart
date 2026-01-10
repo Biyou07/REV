@@ -9,7 +9,7 @@ class PreferencesService {
   /// Returns a map with 'theme' and 'language' keys
   /// Returns null if no user is logged in
   Future<Map<String, String>?> loadPreferences() async {
-    final userId = SessionService.getCurrentUserId();
+    final userId = SessionService.getCurrentUserIdAsInt();
     if (userId == null) return null;
 
     final user = await _userRepository.getUserById(userId);
@@ -24,7 +24,7 @@ class PreferencesService {
   /// Save theme preference to database
   /// Returns true if successful
   Future<bool> saveTheme(String theme) async {
-    final userId = SessionService.getCurrentUserId();
+    final userId = SessionService.getCurrentUserIdAsInt();
     if (userId == null) return false;
 
     try {
@@ -41,7 +41,7 @@ class PreferencesService {
   /// Save language preference to database
   /// Returns true if successful
   Future<bool> saveLanguage(String language) async {
-    final userId = SessionService.getCurrentUserId();
+    final userId = SessionService.getCurrentUserIdAsInt();
     if (userId == null) return false;
 
     try {
@@ -58,7 +58,7 @@ class PreferencesService {
   /// Save both theme and language preferences at once
   /// Returns true if successful
   Future<bool> savePreferences({String? theme, String? language}) async {
-    final userId = SessionService.getCurrentUserId();
+    final userId = SessionService.getCurrentUserIdAsInt();
     if (userId == null) return false;
 
     try {

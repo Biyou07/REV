@@ -6,8 +6,23 @@ import '../../../../Bloc/favorites_state/favorites_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../../routes/app_routes.dart';
 
-class MyFavouritesScreen extends StatelessWidget {
+class MyFavouritesScreen extends StatefulWidget {
   const MyFavouritesScreen({super.key});
+
+  @override
+  State<MyFavouritesScreen> createState() => _MyFavouritesScreenState();
+}
+
+class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
+  @override
+  void initState() {
+    super.initState();
+    print('\n📱 SCREEN: MyFavouritesScreen.initState() - Loading favorites...');
+    // Reload favorites when screen is displayed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<FavoritesCubit>().loadFavorites();
+    });
+  }
 
   String _formatPrice(BuildContext context, double price, int numOfDays) {
     final localizations = AppLocalizations.of(context)!;
@@ -29,6 +44,7 @@ class MyFavouritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('📱 SCREEN: MyFavouritesScreen.build() called');
     final double screenWidth = MediaQuery.of(context).size.width;
     final double scale = (screenWidth / 375).clamp(0.9, 1.2).toDouble();
     final theme = Theme.of(context);
@@ -58,6 +74,9 @@ class MyFavouritesScreen extends StatelessWidget {
       ),
       body: BlocBuilder<FavoritesCubit, FavoritesState>(
         builder: (context, state) {
+          print(
+              '📱 SCREEN: FavoritesCubit state updated - Loading: ${state.isLoading}, Error: ${state.error}, Favorites count: ${state.favorites.length}');
+
           if (state.isLoading) {
             return Center(
               child: CircularProgressIndicator(

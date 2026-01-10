@@ -1,0 +1,150 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+out/
+
+# VS Code (uncomment if you don't want to track VS Code settings)
+# .vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Platform-specific build directories at root level
+# These are NOT part of CLIENT or AGENCY apps
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+/web/
+/lib/
+
+# Android build artifacts (for CLIENT and AGENCY)
+CLIENT/android/app/debug/
+CLIENT/android/app/profile/
+CLIENT/android/app/release/
+CLIENT/android/.gradle/
+CLIENT/android/app/*.iml
+CLIENT/android/*.iml
+CLIENT/android/local.properties
+CLIENT/android/key.properties
+
+AGENCY/android/app/debug/
+AGENCY/android/app/profile/
+AGENCY/android/app/release/
+AGENCY/android/.gradle/
+AGENCY/android/app/*.iml
+AGENCY/android/*.iml
+AGENCY/android/local.properties
+AGENCY/android/key.properties
+
+# iOS/macOS Pods and build artifacts (for CLIENT and AGENCY)
+CLIENT/ios/Pods/
+CLIENT/ios/.symlinks/
+CLIENT/ios/Podfile.lock
+CLIENT/macos/Pods/
+CLIENT/macos/.symlinks/
+CLIENT/macos/Podfile.lock
+
+AGENCY/ios/Pods/
+AGENCY/ios/.symlinks/
+AGENCY/ios/Podfile.lock
+AGENCY/macos/Pods/
+AGENCY/macos/.symlinks/
+AGENCY/macos/Podfile.lock
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.p12
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+
+# Generated files (but NOT localization files)
+*.g.dart
+*.freezed.dart
+*.config.dart
+*.mocks.dart
+
+# Explicitly track generated localization files
+!**/lib/generated/l10n/
+!**/lib/generated/l10n/*.dart
+!**/lib/generated/l10n/*.arb
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE specific
+.project
+.classpath
+.settings/
+nbproject/
+*.sublime-project
+*.sublime-workspace
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*~
+
+# Node.js (Backend)
+node_modules/
+package-lock.json
+yarn.lock
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backend uploads
+BACKEND/uploads/
+
+# Test files
+test/.test_coverage.dart
+test_driver/
+
+# Logs
+logs/
+
+# OS specific
+Thumbs.db

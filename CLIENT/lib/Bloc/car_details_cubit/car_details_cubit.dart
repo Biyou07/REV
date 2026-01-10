@@ -1,26 +1,28 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/car_repository.dart';
+import '../../data/repos/api/cars_repository_api.dart';
 import '../../data/models/car_model.dart';
-import '../rental_state/rental_cubit.dart';
+import '../favorites_state/favorites_cubit.dart';
 import 'car_details_state.dart';
 
 class CarDetailsCubit extends Cubit<CarDetailsState> {
-  final CarRepository carRepository;
-  final RentalCubit rentalCubit;
+  final CarsRepositoryApi carsRepository;
+  final FavoritesCubit favoritesCubit;
 
   CarDetailsCubit({
-    required this.carRepository,
-    required this.rentalCubit,
+    required this.carsRepository,
+    required this.favoritesCubit,
   }) : super(const CarDetailsState());
 
-  /// Load car details from database by ID
-  Future<void> loadCarDetails(int carId) async {
+  /// Load car details from API by ID
+  Future<void> loadCarDetails(String carId) async {
+    print('\n🎯 CarDetailsCubit: Loading car details for ID: $carId');
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
-      final carDetails = await carRepository.getCarDetailsById(carId);
+      final carDetails = await carsRepository.getCarById(carId);
 
       if (carDetails == null) {
+        print('❌ CarDetailsCubit: Car not found');
         emit(state.copyWith(
           isLoading: false,
           error: 'Car not found',
@@ -28,12 +30,15 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
         return;
       }
 
+      print(
+          '✅ CarDetailsCubit: Car details loaded - ${carDetails.brand} ${carDetails.model}');
       emit(state.copyWith(
         carDetails: carDetails,
         isLoading: false,
-        isFavorite: rentalCubit.isFavorite(carId),
+        isFavorite: favoritesCubit.isFavorite(carId),
       ));
     } catch (e) {
+      print('❌ CarDetailsCubit: Error loading car details - $e');
       emit(state.copyWith(
         isLoading: false,
         error: 'Failed to load car details: $e',
@@ -46,10 +51,10 @@ class CarDetailsCubit extends Cubit<CarDetailsState> {
     if (state.carDetails == null) return;
 
     final carId = state.carDetails!.id;
-    rentalCubit.toggleFavorite(carId);
+    favoritesCubit.toggleFavorite(carId);
 
     emit(state.copyWith(
-      isFavorite: rentalCubit.isFavorite(carId),
+      isFavorite: favoritesCubit.isFavorite(carId),
     ));
   }
 

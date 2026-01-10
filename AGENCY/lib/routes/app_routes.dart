@@ -9,6 +9,7 @@ import '../ui/screens/cars_managment/car_edit_screen.dart';
 import '../ui/screens/cars_managment/car_add_screen.dart';
 import '../ui/screens/requests/rental_requests.dart';
 import '../ui/screens/requests/request_view_screen.dart';
+import '../ui/screens/profile/profile_screen.dart';
 import '../entities/rental_request.dart';
 
 /// Centralized route configuration class for agency app
@@ -19,6 +20,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String signup = '/signup';
   static const String home = '/home';
+  static const String profile = '/profile';
   static const String carView = '/car-view';
   static const String carEdit = '/car-edit';
   static const String carAdd = '/car-add';
@@ -88,6 +90,12 @@ class AppRoutes {
         final request = settings.arguments as RentalRequest;
         return MaterialPageRoute(
           builder: (_) => RequestViewScreen(request: request),
+          settings: settings,
+        );
+
+      case profile:
+        return MaterialPageRoute(
+          builder: (_) => const ProfileScreen(),
           settings: settings,
         );
 

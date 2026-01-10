@@ -3,15 +3,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../../domain/entities/rental.dart';
-import '../../../../Bloc/rental_state/rental_cubit.dart';
-import '../../../../Bloc/rental_state/rental_state.dart';
+import '../../../../Bloc/rentals_state/rentals_cubit.dart';
+import '../../../../Bloc/rentals_state/rentals_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 
-class MyRentalsScreen extends StatelessWidget {
+class MyRentalsScreen extends StatefulWidget {
   const MyRentalsScreen({super.key});
 
   @override
+  State<MyRentalsScreen> createState() => _MyRentalsScreenState();
+}
+
+class _MyRentalsScreenState extends State<MyRentalsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    print('\n📱 SCREEN: MyRentalsScreen.initState() - Loading rentals...');
+    // Reload rentals when screen is displayed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<RentalsCubit>().loadRentals();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    print('📱 SCREEN: MyRentalsScreen.build() called');
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -33,9 +49,44 @@ class MyRentalsScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      // FIX START: Use BlocBuilder instead of Consumer
-      body: BlocBuilder<RentalCubit, RentalState>(
+      body: BlocBuilder<RentalsCubit, RentalsState>(
         builder: (context, state) {
+          print(
+              '📱 SCREEN: RentalsCubit state updated - Loading: ${state.isLoading}, Error: ${state.error}, Rentals count: ${state.rentals.length}');
+
+          if (state.isLoading) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.primary,
+              ),
+            );
+          }
+
+          if (state.error != null) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: theme.colorScheme.error,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.error!,
+                    style: TextStyle(color: theme.colorScheme.onSurface),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => context.read<RentalsCubit>().loadRentals(),
+                    child: Text(AppLocalizations.of(context)!.retry),
+                  ),
+                ],
+              ),
+            );
+          }
+
           final rentals = state.rentals;
 
           if (rentals.isEmpty) {
@@ -69,9 +120,9 @@ class MyRentalsScreen extends StatelessWidget {
               final rental = rentals[index];
               return _RentalCard(
                 rental: rental,
-                onDelete: () => _showDeleteConfirmation(
+                onCancel: () => _showCancelConfirmation(
                   context,
-                  context.read<RentalCubit>(),
+                  context.read<RentalsCubit>(),
                   rental.id,
                 ),
               );
@@ -84,8 +135,8 @@ class MyRentalsScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmation(
-      BuildContext context, RentalCubit cubit, int rentalId) {
+  void _showCancelConfirmation(
+      BuildContext context, RentalsCubit cubit, String rentalId) {
     final dialogTheme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
@@ -94,12 +145,11 @@ class MyRentalsScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: dialogTheme.colorScheme.surface,
         title: Text(
-          l10n?.deleteRental ?? 'Delete Rental?',
+          'Cancel Rental?',
           style: TextStyle(color: dialogTheme.colorScheme.onSurface),
         ),
         content: Text(
-          l10n?.areYouSureDeleteRental ??
-              'Are you sure you want to delete this rental? This action cannot be undone.',
+          'Are you sure you want to cancel this rental? This action cannot be undone.',
           style: TextStyle(
               color: dialogTheme.colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
@@ -116,12 +166,11 @@ class MyRentalsScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(dialogContext);
-              cubit.deleteRental(rentalId);
+              cubit.cancelRental(rentalId);
 
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(l10n?.rentalDeletedSuccessfully ??
-                      'Rental deleted successfully'),
+                  content: Text('Rental cancelled successfully'),
                   backgroundColor: const Color(0xFF2ECC71),
                   duration: const Duration(seconds: 2),
                 ),
@@ -130,7 +179,7 @@ class MyRentalsScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: dialogTheme.colorScheme.error,
             ),
-            child: Text(l10n?.delete ?? 'Delete'),
+            child: Text(l10n?.confirm ?? 'Confirm'),
           ),
         ],
       ),
@@ -141,11 +190,11 @@ class MyRentalsScreen extends StatelessWidget {
 // ... The rest of your _RentalCard, _StatusChip, etc. remain unchanged
 class _RentalCard extends StatelessWidget {
   final Rental rental;
-  final VoidCallback onDelete;
+  final VoidCallback onCancel;
 
   const _RentalCard({
     required this.rental,
-    required this.onDelete,
+    required this.onCancel,
   });
 
   @override
@@ -156,7 +205,6 @@ class _RentalCard extends StatelessWidget {
     final String title = rental.title;
     final String imageUrl = rental.imageAsset;
     final double price = rental.price;
-    final RentalStatus status = rental.status;
     final DateTime startDate = rental.startDate;
     final DateTime endDate = rental.endDate;
 
@@ -221,8 +269,8 @@ class _RentalCard extends StatelessWidget {
                       ),
                     ),
                     _StatusChip(
-                      status: _getStatusText(status),
-                      color: _getStatusColor(status),
+                      status: rental.statusText,
+                      color: rental.statusColor ?? const Color(0xFF95A5A6),
                     ),
                   ],
                 ),
@@ -279,8 +327,10 @@ class _RentalCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
+                // Conditional buttons based on rental status
                 Row(
                   children: [
+                    // View button - always shown
                     Expanded(
                       child: _ActionButton(
                         label: l10n?.view ?? 'View',
@@ -291,40 +341,48 @@ class _RentalCard extends StatelessWidget {
                         onTap: () {
                           Navigator.of(context).pushNamed(
                             '/car-details',
-                            arguments: rental
-                                .carId, // Pass car ID instead of rental object
+                            arguments: rental.carId,
                           );
                         },
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _ActionButton(
-                        label: l10n?.modify ?? 'Modify',
-                        icon: Icons.edit,
-                        color: theme.colorScheme.primary,
-                        textColor: theme.colorScheme.onPrimary,
-                        isOutlined: false,
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(AppLocalizations.of(context)!
-                                  .modifyRentalComingSoon),
-                              duration: const Duration(seconds: 1),
-                            ),
-                          );
-                        },
+                    // Modify button - only for pending_approval
+                    if (rental.status == RentalStatus.pendingApproval) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _ActionButton(
+                          label: l10n?.modify ?? 'Modify',
+                          icon: Icons.edit,
+                          color: theme.colorScheme.primary,
+                          textColor: theme.colorScheme.onPrimary,
+                          isOutlined: false,
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(AppLocalizations.of(context)!
+                                    .modifyRentalComingSoon),
+                                duration: const Duration(seconds: 1),
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    _ActionButton(
-                      label: '',
-                      icon: Icons.delete_outline,
-                      color: theme.colorScheme.error,
-                      textColor: theme.colorScheme.onError,
-                      isOutlined: false,
-                      onTap: onDelete,
-                    ),
+                    ],
+                    // Cancel button - for pending_approval and reserved
+                    if (rental.status == RentalStatus.pendingApproval ||
+                        rental.status == RentalStatus.reserved) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _ActionButton(
+                          label: l10n?.cancel ?? 'Cancel',
+                          icon: Icons.cancel_outlined,
+                          color: theme.colorScheme.error,
+                          textColor: theme.colorScheme.onError,
+                          isOutlined: false,
+                          onTap: onCancel,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -417,27 +475,5 @@ class _ActionButton extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-String _getStatusText(RentalStatus status) {
-  switch (status) {
-    case RentalStatus.active:
-      return 'Active';
-    case RentalStatus.completed:
-      return 'Completed';
-    case RentalStatus.cancelled:
-      return 'Canceled';
-  }
-}
-
-Color _getStatusColor(RentalStatus status) {
-  switch (status) {
-    case RentalStatus.active:
-      return const Color(0xFF3498DB); // Blue
-    case RentalStatus.completed:
-      return const Color(0xFF2ECC71); // Green
-    case RentalStatus.cancelled:
-      return const Color(0xFFE74C3C); // Red
   }
 }

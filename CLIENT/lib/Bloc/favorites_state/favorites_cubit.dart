@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/favorites_repository.dart';
+import '../../data/repos/api/favorites_repository_api.dart';
 import 'favorites_state.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
-  final FavoritesRepository favoritesRepository;
+  final FavoritesRepositoryApi favoritesRepository;
   final int userId;
 
   FavoritesCubit({
@@ -13,11 +13,17 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   /// Load all favorites for the current user
   Future<void> loadFavorites() async {
+    print('\n🎯 CUBIT: FavoritesCubit.loadFavorites() called');
+    print('👤 Current userId: $userId');
+
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
+      print('📞 Calling favoritesRepository.getFavorites($userId)...');
       final favorites = await favoritesRepository.getFavorites(userId);
       final favoriteIds = favorites.map((car) => car.id).toSet();
+
+      print('✅ CUBIT: Received ${favorites.length} favorites from repository');
 
       emit(state.copyWith(
         favorites: favorites,
@@ -25,6 +31,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
         isLoading: false,
       ));
     } catch (e) {
+      print('❌ CUBIT ERROR: Failed to load favorites - $e');
+      print('Stack trace: ${StackTrace.current}');
+
       emit(state.copyWith(
         isLoading: false,
         error: 'Failed to load favorites: $e',
@@ -33,7 +42,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   /// Toggle favorite status for a car
-  Future<void> toggleFavorite(int carId) async {
+  Future<void> toggleFavorite(String carId) async {
     final isFavorite = state.favoriteCarIds.contains(carId);
 
     try {
@@ -53,12 +62,12 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   /// Check if a car is in favorites (O(1) lookup)
-  bool isFavorite(int carId) {
+  bool isFavorite(String carId) {
     return state.favoriteCarIds.contains(carId);
   }
 
   /// Add a car to favorites
-  Future<void> addFavorite(int carId) async {
+  Future<void> addFavorite(String carId) async {
     if (state.favoriteCarIds.contains(carId)) return;
 
     try {
@@ -70,7 +79,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   /// Remove a car from favorites
-  Future<void> removeFavorite(int carId) async {
+  Future<void> removeFavorite(String carId) async {
     if (!state.favoriteCarIds.contains(carId)) return;
 
     try {

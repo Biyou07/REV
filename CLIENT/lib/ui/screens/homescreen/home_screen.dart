@@ -5,7 +5,7 @@ import '../../shared_widgets/app_bottom_nav.dart';
 
 import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../Bloc/home_state/home_data_state.dart';
-import '../../../data/datasources/local/database_service.dart';
+import '../../../data/repos/api/cars_repository_api.dart';
 
 import '../../controllers/home_controllers/home_hero_controller.dart';
 import '../../controllers/home_controllers/home_category_controller.dart';
@@ -18,9 +18,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) {
-        final dbService = DatabaseService();
-        dbService.initialize();
-        return HomeDataCubit(carRepository: dbService.cars)
+        return HomeDataCubit(carsRepository: CarsRepositoryApi())
           ..loadAllCategories();
       },
       child: const _HomeScreenContent(),
@@ -51,7 +49,8 @@ class _HomeScreenContent extends StatelessWidget {
 
                 // Content Sections
                 Expanded(
-                  child: HomeContentController.buildContent(context, cubit, state),
+                  child:
+                      HomeContentController.buildContent(context, cubit, state),
                 ),
               ],
             );
