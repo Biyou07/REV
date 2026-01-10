@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/agency_repository.dart';
+import '../../entities/agency_profile.dart';
 import 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
@@ -26,30 +27,14 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  void startEditing() {
-    emit(state.copyWith(isEditing: true));
+  void toggleEdit() {
+    emit(state.copyWith(isEditing: !state.isEditing));
   }
 
-  void cancelEditing() {
-    emit(state.copyWith(isEditing: false));
-  }
-
-  Future<void> updateProfile({
-    required String name,
-    required String phone,
-    required String address,
-  }) async {
-    if (state.profile == null) return;
-
+  Future<void> updateProfile(AgencyProfile updatedProfile) async {
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
-      final updatedProfile = state.profile!.copyWith(
-        name: name,
-        phone: phone,
-        address: address,
-      );
-
       await _repository.updateAgencyProfile(updatedProfile);
 
       emit(state.copyWith(
@@ -66,24 +51,14 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  void startChangingPassword() {
-    emit(state.copyWith(isChangingPassword: true));
+  void toggleChangePassword() {
+    emit(state.copyWith(isChangingPassword: !state.isChangingPassword));
   }
 
-  void cancelChangingPassword() {
-    emit(state.copyWith(isChangingPassword: false));
-  }
-
-  Future<bool> changePassword({
+  Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
-    required String confirmPassword,
   }) async {
-    if (newPassword != confirmPassword) {
-      emit(state.copyWith(error: "Passwords do not match"));
-      return false;
-    }
-
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
@@ -95,14 +70,14 @@ class ProfileCubit extends Cubit<ProfileState> {
         isLoading: false,
         isChangingPassword: false,
         error: null,
+        passwordData: {'success': true},
       ));
-      return true;
     } catch (e) {
       emit(state.copyWith(
         isLoading: false,
         error: e.toString(),
+        passwordData: {'success': false},
       ));
-      return false;
     }
   }
 }

@@ -1,6 +1,14 @@
 import '../entities/agency_profile.dart';
 
+/// Abstract base class for Agency Repository
 abstract class AgencyRepository {
+  /// Factory constructor to return the appropriate implementation.
+  /// Currently returns [MockAgencyRepository].
+  /// Change this to return a real implementation (e.g., SupabaseAgencyRepository) later.
+  factory AgencyRepository() {
+    return MockAgencyRepository();
+  }
+
   Future<AgencyProfile> getAgencyProfile();
   Future<void> updateAgencyProfile(AgencyProfile profile);
   Future<void> changePassword({
@@ -9,7 +17,17 @@ abstract class AgencyRepository {
   });
 }
 
+/// Mock implementation of Agency Repository
 class MockAgencyRepository implements AgencyRepository {
+  // Singleton pattern to keep data in memory during session
+  static final MockAgencyRepository _instance = MockAgencyRepository._internal();
+
+  factory MockAgencyRepository() {
+    return _instance;
+  }
+
+  MockAgencyRepository._internal();
+
   // Mock data
   AgencyProfile _currentProfile = AgencyProfile(
     id: 'agency-123',
