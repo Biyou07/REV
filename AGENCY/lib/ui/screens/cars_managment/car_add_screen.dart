@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants.dart';
 import '../../../BLOC/cars/cars_cubit.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../BLOC/cars/cars_state.dart';
 
 class CarAddScreen extends StatefulWidget {
@@ -144,9 +145,9 @@ class _CarAddScreenState extends State<CarAddScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Car added successfully!'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.carAddedSuccess),
+            backgroundColor: AppColors.success,
           ),
         );
         Navigator.pop(context);
@@ -155,8 +156,8 @@ class _CarAddScreenState extends State<CarAddScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add car: $e'),
-            backgroundColor: Colors.red,
+            content: Text('${AppLocalizations.of(context)!.error}: $e'),
+            backgroundColor: AppColors.error,
           ),
         );
       }

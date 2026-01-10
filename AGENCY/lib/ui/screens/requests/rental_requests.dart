@@ -5,6 +5,7 @@ import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../routes/app_routes.dart';
 import '../../../BLOC/request/rental_request_cubit.dart';
 import '../../../BLOC/request/rental_request_state.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../entities/rental_request.dart';
 import 'package:intl/intl.dart';
 
@@ -369,7 +370,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                     ),
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context)!.retry),
                   ),
                 ],
               ),
@@ -611,7 +612,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                             );
                           },
                           icon: const Icon(Icons.visibility, size: 16),
-                          label: const Text('View'),
+                          label: Text(AppLocalizations.of(context)!.view),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
@@ -624,7 +625,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                           child: ElevatedButton.icon(
                             onPressed: () => _showApproveDialog(request),
                             icon: const Icon(Icons.check, size: 16),
-                            label: const Text('Approve'),
+                            label: Text(AppLocalizations.of(context)!.approve),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
                               foregroundColor: Colors.white,
@@ -636,7 +637,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                           child: ElevatedButton.icon(
                             onPressed: () => _showRejectDialog(request),
                             icon: const Icon(Icons.close, size: 16),
-                            label: const Text('Reject'),
+                            label: Text(AppLocalizations.of(context)!.reject),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.error,
                               foregroundColor: Colors.white,
@@ -650,7 +651,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                           child: ElevatedButton.icon(
                             onPressed: () => _showCompleteDialog(request),
                             icon: const Icon(Icons.check_circle, size: 16),
-                            label: const Text('Complete'),
+                            label: Text(AppLocalizations.of(context)!.complete),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -752,7 +753,7 @@ class _RequestsScreenState extends State<RequestsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -762,7 +763,7 @@ class _RequestsScreenState extends State<RequestsScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green,
             ),
-            child: const Text('Approve'),
+            child: Text(AppLocalizations.of(context)!.approve),
           ),
         ],
       ),
@@ -809,15 +810,15 @@ class _RequestsScreenState extends State<RequestsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Please provide a rejection reason'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context)!.rejectionReasonRequired),
                     backgroundColor: AppColors.error,
                   ),
                 );
@@ -832,7 +833,7 @@ class _RequestsScreenState extends State<RequestsScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
             ),
-            child: const Text('Reject'),
+            child: Text(AppLocalizations.of(context)!.reject),
           ),
         ],
       ),
@@ -855,7 +856,7 @@ class _RequestsScreenState extends State<RequestsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -865,7 +866,7 @@ class _RequestsScreenState extends State<RequestsScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
             ),
-            child: const Text('Complete'),
+            child: Text(AppLocalizations.of(context)!.complete),
           ),
         ],
       ),
