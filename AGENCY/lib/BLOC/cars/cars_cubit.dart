@@ -76,6 +76,23 @@ class CarsCubit extends Cubit<CarsState> {
     }
   }
 
+  /// Quick update car status only
+  Future<void> updateCarStatus(String carId, String status) async {
+    try {
+      print('🔄 CUBIT: Updating car status to $status...');
+
+      await _carsRepository.updateCar(carId, {'availabilityStatus': status});
+
+      print('✅ CUBIT: Car status updated successfully');
+
+      // Refresh the car list after update
+      await fetchCars();
+    } catch (e) {
+      print('❌ CUBIT ERROR: $e');
+      emit(CarsError('Failed to update car status: ${e.toString()}'));
+    }
+  }
+
   /// Delete a car
   Future<void> deleteCar(String carId) async {
     try {

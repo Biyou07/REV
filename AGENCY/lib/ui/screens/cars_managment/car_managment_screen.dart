@@ -461,21 +461,24 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                         Positioned(
                           top: 8,
                           right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.9),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              car['availability_status'] ?? 'Unknown',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                          child: GestureDetector(
+                            onLongPress: () => _showStatusChangeDialog(car),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withValues(alpha: 0.9),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                car['availability_status'] ?? 'Unknown',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -866,6 +869,78 @@ class _CarManagementScreenState extends State<CarManagementScreen>
             child: const Text(
               'Delete',
               style: TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showStatusChangeDialog(Map<String, dynamic> car) {
+    final currentStatus = car['availability_status'] ?? 'available';
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Change Status',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Change status for ${car['brand']} ${car['model']}',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            ...['available', 'rented', 'maintenance', 'reserved'].map((status) {
+              final isCurrentStatus = currentStatus.toLowerCase() == status;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  isCurrentStatus
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: _getStatusColor(status),
+                ),
+                title: Text(
+                  status[0].toUpperCase() + status.substring(1),
+                  style: TextStyle(
+                    color: isCurrentStatus
+                        ? AppColors.primary
+                        : AppColors.textPrimary,
+                    fontWeight: isCurrentStatus
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  context.read<CarsCubit>().updateCarStatus(car['id'], status);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Status changed to $status'),
+                      backgroundColor: _getStatusColor(status),
+                    ),
+                  );
+                },
+              );
+            }).toList(),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
         ],

@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'routes/app_routes.dart';
 import 'BLOC/request/rental_request_cubit.dart';
 import 'BLOC/cars/cars_cubit.dart';
+import 'BLOC/profile/profile_cubit.dart';
 import 'data/repos/rentals_repository_impl.dart';
 import 'data/repos/cars_repository_impl.dart';
+import 'repositories/agency_repository.dart';
 import 'BLOC/preferences/theme_cubit.dart';
 import 'BLOC/preferences/theme_state.dart';
 import 'BLOC/preferences/locale_cubit.dart';
@@ -29,6 +31,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => CarsCubit(carsRepository: CarsRepositoryImpl()),
         ),
+        BlocProvider(create: (context) => ProfileCubit(AgencyRepository())),
         BlocProvider(create: (context) => ThemeCubit()),
         BlocProvider(create: (context) => LocaleCubit()),
       ],

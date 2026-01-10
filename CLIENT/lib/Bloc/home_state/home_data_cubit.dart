@@ -52,9 +52,13 @@ class HomeDataCubit extends Cubit<HomeDataState> {
   Future<void> loadAllCategories() async {
     print('\n🎯 CUBIT: HomeDataCubit.loadAllCategories() called');
     final categories = CarsRepositoryApi.homeCategories;
-    for (final category in categories) {
-      await loadCars(category: category);
-    }
+
+    // Load all categories in parallel instead of sequentially
+    print('⚡ Loading ${categories.length} categories in parallel...');
+    await Future.wait(
+      categories.map((category) => loadCars(category: category)),
+    );
+    print('✅ All categories loaded');
   }
 
   /// Select a category and load cars for that category only
