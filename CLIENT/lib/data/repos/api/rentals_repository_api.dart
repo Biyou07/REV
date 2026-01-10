@@ -26,7 +26,7 @@ class RentalsRepositoryApi {
 
   Future<int> addRental({
     required int userId,
-    required int carId,
+    required String carId,
     required DateTime startDate,
     required DateTime endDate,
     required double price,
@@ -48,13 +48,14 @@ class RentalsRepositoryApi {
     try {
       final url = Uri.parse('$baseUrl/api/client/rentals');
       final requestBody = {
-        'carId': carId,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'totalPrice': price,
-        'status': status,
-        'pickupLocation': pickupLocation,
-        'dropoffLocation': dropoffLocation,
+        'car_id': carId,
+        'start_date': startDate
+            .toIso8601String()
+            .split('T')[0], // YYYY-MM-DD format for date type
+        'end_date': endDate.toIso8601String().split('T')[0],
+        'total_price': price,
+        if (pickupLocation != null) 'pickup_location': pickupLocation,
+        if (dropoffLocation != null) 'return_location': dropoffLocation,
       };
 
       print('🌐 Request URL: $url');
@@ -158,81 +159,155 @@ class RentalsRepositoryApi {
     }
   }
 
-  Future<void> updateRentalStatus(int rentalId, String status) async {
-    developer.log(
-        '🔵 RENTALS API: Updating rental status - ID: $rentalId, status: $status',
-        name: 'RentalsAPI');
+  Future<void> updateRentalStatus(String rentalId, String status) async {
+    print('\n═══════════════════════════════════════');
+    print('🔄 RENTALS: UPDATE STATUS');
+    print('═══════════════════════════════════════');
+    print('🆔 Rental ID: $rentalId');
+    print('📊 New Status: $status');
 
     try {
-      // Get the rental first to find its UUID
-      final rental = await getRentalById(rentalId);
-      if (rental == null) {
-        throw Exception('Rental not found');
+      final url = Uri.parse('$baseUrl/api/client/rentals/$rentalId/status');
+      print('🌐 Request URL: $url');
+
+      final requestBody = {'status': status};
+      print('📦 Request Body: ${jsonEncode(requestBody)}');
+
+      final response = await http.put(
+        url,
+        headers: _authHeaders,
+        body: jsonEncode(requestBody),
+      );
+
+      print('📡 Response Status: ${response.statusCode}');
+      print('📦 Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        print('✅ SUCCESS: Rental status updated!');
+        print('═══════════════════════════════════════\n');
+      } else {
+        final error = jsonDecode(response.body);
+        print('❌ ERROR: ${error['message']}');
+        print('═══════════════════════════════════════\n');
+        throw Exception(error['message'] ?? 'Failed to update rental status');
       }
-
-      // Note: This is a workaround - ideally we'd store UUIDs
-      // For now, we'll need to update the backend call structure
-      // Let me create a helper method to store UUID mappings
-
-      developer.log('⚠️ RENTALS API: UUID mapping needed for update',
-          name: 'RentalsAPI');
-      throw UnimplementedError(
-          'Status update requires UUID - implement UUID storage');
     } catch (e) {
-      developer.log('❌ RENTALS API: Error - $e', name: 'RentalsAPI');
+      print('❌ EXCEPTION: $e');
+      print('═══════════════════════════════════════\n');
       rethrow;
     }
   }
 
-  Future<void> deleteRental(int rentalId) async {
-    developer.log('🔵 RENTALS API: Deleting rental - ID: $rentalId',
-        name: 'RentalsAPI');
+  Future<void> deleteRental(String rentalId) async {
+    print('\n═══════════════════════════════════════');
+    print('🗑️ RENTALS: DELETE RENTAL');
+    print('═══════════════════════════════════════');
+    print('🆔 Rental ID: $rentalId');
 
     try {
-      developer.log('⚠️ RENTALS API: UUID mapping needed for delete',
-          name: 'RentalsAPI');
-      throw UnimplementedError('Delete requires UUID - implement UUID storage');
+      final url = Uri.parse('$baseUrl/api/client/rentals/$rentalId');
+      print('🌐 Request URL: $url');
+
+      final response = await http.delete(
+        url,
+        headers: _authHeaders,
+      );
+
+      print('📡 Response Status: ${response.statusCode}');
+      print('📦 Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        print('✅ SUCCESS: Rental deleted!');
+        print('═══════════════════════════════════════\n');
+      } else {
+        final error = jsonDecode(response.body);
+        print('❌ ERROR: ${error['message']}');
+        print('═══════════════════════════════════════\n');
+        throw Exception(error['message'] ?? 'Failed to delete rental');
+      }
     } catch (e) {
-      developer.log('❌ RENTALS API: Error - $e', name: 'RentalsAPI');
+      print('❌ EXCEPTION: $e');
+      print('═══════════════════════════════════════\n');
       rethrow;
     }
   }
 
   /// Helper method to convert backend JSON to Rental object
   Rental _rentalFromJson(Map<String, dynamic> json) {
-    // Parse status
-    RentalStatus status;
-    final statusStr = (json['status'] as String).toLowerCase();
-    switch (statusStr) {
-      case 'active':
-        status = RentalStatus.active;
-        break;
-      case 'completed':
-        status = RentalStatus.completed;
-        break;
-      case 'cancelled':
-        status = RentalStatus.cancelled;
-        break;
-      default:
-        status = RentalStatus.active;
-    }
+    try {
+      // Parse status
+      RentalStatus status;
+      final statusStr =
+          (json['status'] as String? ?? 'pending_approval').toLowerCase();
+      switch (statusStr) {
+        case 'pending_approval':
+          status = RentalStatus.pendingApproval;
+          break;
+        case 'reserved':
+          status = RentalStatus.reserved;
+          break;
+        case 'rented':
+          status = RentalStatus.rented;
+          break;
+        case 'completed':
+          status = RentalStatus.completed;
+          break;
+        case 'cancelled':
+          status = RentalStatus.cancelled;
+          break;
+        case 'overdue':
+          status = RentalStatus.overdue;
+          break;
+        default:
+          status = RentalStatus.pendingApproval;
+      }
 
-    return Rental(
-      id: json['id'].toString().hashCode, // Hash UUID for int compatibility
-      userId: json['customer_id'].toString().hashCode,
-      carId: json['car_id'] as int,
-      title: json['car_name'] as String? ?? 'Unknown Car',
-      startDate: DateTime.parse(json['start_date'] as String),
-      endDate: DateTime.parse(json['end_date'] as String),
-      price: (json['total_price'] as num).toDouble(),
-      status: status,
-      pickupLocation: json['pickup_location'] as String? ?? 'Pickup Location',
-      dropoffLocation:
-          json['dropoff_location'] as String? ?? 'Dropoff Location',
-      imageAsset: json['car_image'] as String? ?? '',
-      provider: json['agency_name'] as String? ?? 'Unknown Provider',
-      rating: (json['car_rating'] as num?)?.toDouble() ?? 0.0,
-    );
+      // Build car title from brand, model, year
+      final brand = json['brand'] as String? ?? 'Unknown';
+      final model = json['model'] as String? ?? 'Car';
+      final year = json['year']?.toString() ?? '';
+      final carTitle = '$brand $model $year'.trim();
+
+      // Parse dates - handle both date-only and timestamp formats
+      final startDateStr = json['start_date'] as String;
+      final endDateStr = json['end_date'] as String;
+      final startDate =
+          DateTime.parse(startDateStr.split('T')[0]); // Take only date part
+      final endDate =
+          DateTime.parse(endDateStr.split('T')[0]); // Take only date part
+
+      // Safe numeric parsing
+      final totalPrice = json['total_price'];
+      final price = totalPrice is num
+          ? totalPrice.toDouble()
+          : (totalPrice is String ? double.tryParse(totalPrice) ?? 0.0 : 0.0);
+
+      final avgRating = json['average_rating'];
+      final rating = avgRating is num
+          ? avgRating.toDouble()
+          : (avgRating is String ? double.tryParse(avgRating) ?? 0.0 : 0.0);
+
+      return Rental(
+        id: json['id'] as String,
+        userId: json['customer_id'] as String,
+        carId: json['car_id'] as String,
+        title: carTitle,
+        startDate: startDate,
+        endDate: endDate,
+        price: price,
+        status: status,
+        pickupLocation: 'Pickup Location', // Default as not in database
+        dropoffLocation: 'Dropoff Location', // Default as not in database
+        imageAsset: json['main_image'] as String? ?? '',
+        provider: json['agency_name'] as String? ?? 'Unknown Provider',
+        rating: rating,
+      );
+    } catch (e, stackTrace) {
+      print('❌ ERROR parsing rental JSON: $e');
+      print('📦 JSON data: $json');
+      print('Stack: $stackTrace');
+      rethrow;
+    }
   }
 
   Future<List<Rental>> getActiveRentals(int userId) async {

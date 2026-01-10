@@ -6,7 +6,7 @@ import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 import '../../../../Bloc/favorites_state/favorites_cubit.dart';
 import '../../../../Bloc/favorites_state/favorites_state.dart';
-import '../../../../data/repos/car_repository.dart';
+import '../../../../data/repos/api/cars_repository_api.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import 'checkout.dart';
 import '../widgets/car_specs_grid.dart';
@@ -15,7 +15,7 @@ import '../widgets/description_section.dart';
 import '../widgets/price_section.dart';
 
 class CarDetailsScreen extends StatelessWidget {
-  final int carId;
+  final String carId;
   final String heroTag;
 
   const CarDetailsScreen({
@@ -28,7 +28,7 @@ class CarDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => CarDetailsCubit(
-        carRepository: CarRepository(),
+        carsRepository: CarsRepositoryApi(),
         favoritesCubit: context.read<FavoritesCubit>(),
       )..loadCarDetails(carId),
       child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
@@ -275,6 +275,8 @@ class CarDetailsScreen extends StatelessWidget {
                     heroTag: '$heroTag-$carId',
                     provider: car.agencyName,
                     rating: car.averageRating,
+                    availablePickupLocations: car.availablePickupLocations,
+                    availableReturnLocations: car.availableReturnLocations,
                   ),
                 ),
               );

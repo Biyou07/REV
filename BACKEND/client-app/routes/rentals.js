@@ -20,4 +20,7 @@ router.get("/:id", authenticate, rentalsController.getRentalById);
 // PUT /api/client/rentals/:id/status - Update rental status
 router.put("/:id/status", authenticate, rentalsController.updateRentalStatus);
 
+// DELETE /api/client/rentals/:id - Delete rental
+router.delete("/:id", authenticate, rentalsController.deleteRental);
+
 module.exports = router;

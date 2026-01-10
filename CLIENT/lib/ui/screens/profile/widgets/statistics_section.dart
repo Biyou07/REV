@@ -10,7 +10,12 @@ class StatisticsSection extends StatelessWidget {
   int _getTotalRentals() => rentals.length;
 
   int _getActiveRentals() {
-    return rentals.where((r) => r.status == RentalStatus.active).length;
+    return rentals
+        .where((r) =>
+            r.status == RentalStatus.pendingApproval ||
+            r.status == RentalStatus.reserved ||
+            r.status == RentalStatus.rented)
+        .length;
   }
 
   int _getCancelledRentals() {
@@ -20,7 +25,7 @@ class StatisticsSection extends StatelessWidget {
   int _getLateRentals() {
     final now = DateTime.now();
     return rentals.where((r) {
-      return r.status == RentalStatus.active && r.endDate.isBefore(now);
+      return r.status == RentalStatus.rented && r.endDate.isBefore(now);
     }).length;
   }
 

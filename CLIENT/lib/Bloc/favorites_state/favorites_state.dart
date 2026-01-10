@@ -4,7 +4,7 @@ class FavoritesState {
   final List<CarPreview> favorites;
   final bool isLoading;
   final String? error;
-  final Set<int> favoriteCarIds; // For quick O(1) lookup
+  final Set<String> favoriteCarIds; // For quick O(1) lookup
 
   const FavoritesState({
     this.favorites = const [],
@@ -17,7 +17,7 @@ class FavoritesState {
     List<CarPreview>? favorites,
     bool? isLoading,
     String? error,
-    Set<int>? favoriteCarIds,
+    Set<String>? favoriteCarIds,
   }) {
     return FavoritesState(
       favorites: favorites ?? this.favorites,

@@ -24,7 +24,7 @@ class FavoritesRepositoryApi {
     };
   }
 
-  Future<void> addFavorite(int userId, int carId) async {
+  Future<void> addFavorite(int userId, String carId) async {
     print('\n═══════════════════════════════════════');
     print('🔵 FAVORITES: ADD FAVORITE');
     print('═══════════════════════════════════════');
@@ -33,7 +33,7 @@ class FavoritesRepositoryApi {
 
     try {
       final url = Uri.parse('$baseUrl/api/client/favorites');
-      final requestBody = {'carId': carId};
+      final requestBody = {'car_id': carId};
 
       print('🌐 Request URL: $url');
       print('📦 Request Body: ${jsonEncode(requestBody)}');
@@ -63,7 +63,7 @@ class FavoritesRepositoryApi {
     }
   }
 
-  Future<void> removeFavorite(int userId, int carId) async {
+  Future<void> removeFavorite(int userId, String carId) async {
     print('\n═══════════════════════════════════════');
     print('🗑️  FAVORITES: REMOVE FAVORITE');
     print('═══════════════════════════════════════');
@@ -122,19 +122,19 @@ class FavoritesRepositoryApi {
             name: 'FavoritesAPI');
 
         // Convert backend favorites to CarPreview objects
-        // Note: Backend returns car objects with car details
+        // Backend returns car details at top level of each favorite item
         return favoritesData.map((item) {
-          final carData = item['car_id'] is Map ? item['car_id'] : item;
-          return CarPreview.fromMap({
-            'id': carData['id'],
-            'brand': carData['brand'] ?? '',
-            'model': carData['model'] ?? '',
-            'year': carData['year'] ?? 2024,
-            'category': carData['category'] ?? '',
-            'main_image': carData['main_image'],
-            'pricing_json': carData['pricing_json'],
-            'average_rating': carData['average_rating'] ?? 0.0,
-            'reviews_count': carData['reviews_count'] ?? 0,
+          return CarPreview.fromJson({
+            'id': item['id'],
+            'brand': item['brand'] ?? '',
+            'model': item['model'] ?? '',
+            'year': item['year'] ?? 2024,
+            'category': item['category'] ?? '',
+            'main_image': item['main_image'],
+            'numOfDays': item['numOfDays'] ?? 1,
+            'price': item['price'] ?? 0.0,
+            'average_rating': item['average_rating'] ?? 0.0,
+            'reviews_count': item['reviews_count'] ?? 0,
           });
         }).toList();
       } else {
@@ -149,7 +149,7 @@ class FavoritesRepositoryApi {
     }
   }
 
-  Future<bool> isFavorite(int userId, int carId) async {
+  Future<bool> isFavorite(int userId, String carId) async {
     developer.log('🔵 FAVORITES API: Checking if favorite - carId: $carId',
         name: 'FavoritesAPI');
 

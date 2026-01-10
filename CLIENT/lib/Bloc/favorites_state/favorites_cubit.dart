@@ -42,7 +42,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   /// Toggle favorite status for a car
-  Future<void> toggleFavorite(int carId) async {
+  Future<void> toggleFavorite(String carId) async {
     final isFavorite = state.favoriteCarIds.contains(carId);
 
     try {
@@ -62,12 +62,12 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   /// Check if a car is in favorites (O(1) lookup)
-  bool isFavorite(int carId) {
+  bool isFavorite(String carId) {
     return state.favoriteCarIds.contains(carId);
   }
 
   /// Add a car to favorites
-  Future<void> addFavorite(int carId) async {
+  Future<void> addFavorite(String carId) async {
     if (state.favoriteCarIds.contains(carId)) return;
 
     try {
@@ -79,7 +79,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   /// Remove a car from favorites
-  Future<void> removeFavorite(int carId) async {
+  Future<void> removeFavorite(String carId) async {
     if (!state.favoriteCarIds.contains(carId)) return;
 
     try {
