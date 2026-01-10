@@ -16,6 +16,7 @@ const errorHandler = require("./client-app/middlewares/errorHandler");
 // Agency app routes
 const agencyCarsRoutes = require("./agency-app/routes/cars");
 const agencyRentalsRoutes = require("./agency-app/routes/rentals");
+const agencyProfileRoutes = require("./agency-app/routes/profile");
 const agencyErrorHandler = require("./agency-app/middlewares/errorHandler");
 
 // Create Express application
@@ -62,6 +63,7 @@ app.use(`${config.api.clientPrefix}/cars`, carsRoutes);
 // Agency app routes
 app.use(`${config.api.agencyPrefix}/cars`, agencyCarsRoutes);
 app.use(`${config.api.agencyPrefix}/rentals`, agencyRentalsRoutes);
+app.use(`${config.api.agencyPrefix}/profile`, agencyProfileRoutes);
 
 // 404 handler
 app.use((req, res) => {

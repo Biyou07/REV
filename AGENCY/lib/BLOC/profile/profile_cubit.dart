@@ -14,16 +14,15 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(state.copyWith(isLoading: true, error: null));
     try {
       final profile = await _repository.getAgencyProfile();
-      emit(state.copyWith(
-        isLoading: false,
-        profile: profile,
-        error: null, // Clear error on success
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          profile: profile,
+          error: null, // Clear error on success
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, error: e.toString()));
     }
   }
 
@@ -35,19 +34,18 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
-      await _repository.updateAgencyProfile(updatedProfile);
+      final profile = await _repository.updateAgencyProfile(updatedProfile);
 
-      emit(state.copyWith(
-        isLoading: false,
-        profile: updatedProfile,
-        isEditing: false,
-        error: null,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          profile: profile,
+          isEditing: false,
+          error: null,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, error: e.toString()));
     }
   }
 
@@ -66,18 +64,22 @@ class ProfileCubit extends Cubit<ProfileState> {
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
-      emit(state.copyWith(
-        isLoading: false,
-        isChangingPassword: false,
-        error: null,
-        passwordData: {'success': true},
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isChangingPassword: false,
+          error: null,
+          passwordData: {'success': true},
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-        passwordData: {'success': false},
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          error: e.toString(),
+          passwordData: {'success': false},
+        ),
+      );
     }
   }
 }

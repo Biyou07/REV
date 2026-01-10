@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../core/constants.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import '../../../core/constants.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 
 const double spacing = 16.0; // Define spacing as a constant
 const double buttonHeight = 48.0; // Define button height as a constant
@@ -48,7 +48,7 @@ class WelcomeScreen extends StatelessWidget {
                 // Bottom content: title + buttons
                 Column(
                   children: [
-                    const Text(
+                    Text(
                       'Manage Your Fleet',
                       textAlign: TextAlign.center,
                       style: TextStyle(

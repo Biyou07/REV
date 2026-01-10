@@ -5,7 +5,7 @@ import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../routes/app_routes.dart';
 import '../../../BLOC/request/rental_request_cubit.dart';
 import '../../../BLOC/request/rental_request_state.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../entities/rental_request.dart';
 import 'package:intl/intl.dart';
 
@@ -22,7 +22,7 @@ class _RequestsScreenState extends State<RequestsScreen>
   String _selectedStatus = 'All';
   String _selectedCarType = 'All';
   DateTimeRange? _selectedDateRange;
-  
+
   bool _isSearchExpanded = false;
   late AnimationController _animationController;
   late Animation<double> _expandAnimation;
@@ -38,7 +38,7 @@ class _RequestsScreenState extends State<RequestsScreen>
       parent: _animationController,
       curve: Curves.easeInOut,
     );
-    
+
     // Load requests on init
     context.read<RequestsCubit>().loadRequests();
   }
@@ -66,20 +66,23 @@ class _RequestsScreenState extends State<RequestsScreen>
     return requests.where((request) {
       // Search filter
       final searchQuery = _searchController.text.toLowerCase();
-      final matchesSearch = searchQuery.isEmpty ||
+      final matchesSearch =
+          searchQuery.isEmpty ||
           request.car['name'].toString().toLowerCase().contains(searchQuery) ||
           request.user.fullName.toLowerCase().contains(searchQuery);
 
       // Status filter
-      final matchesStatus = _selectedStatus == 'All' ||
+      final matchesStatus =
+          _selectedStatus == 'All' ||
           request.status.displayName == _selectedStatus;
 
       // Car type filter
-      final matchesCarType = _selectedCarType == 'All' ||
-          request.car['type'] == _selectedCarType;
+      final matchesCarType =
+          _selectedCarType == 'All' || request.car['type'] == _selectedCarType;
 
       // Date range filter
-      final matchesDateRange = _selectedDateRange == null ||
+      final matchesDateRange =
+          _selectedDateRange == null ||
           (request.rentalInfo.startDate.isAfter(_selectedDateRange!.start) &&
               request.rentalInfo.startDate.isBefore(_selectedDateRange!.end));
 
@@ -226,7 +229,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                             ),
                           ),
                           const SizedBox(height: 12),
-                          
+
                           // Filters Row 1
                           Row(
                             children: [
@@ -242,9 +245,8 @@ class _RequestsScreenState extends State<RequestsScreen>
                                     'Cancelled',
                                     'Completed',
                                   ],
-                                  onChanged: (value) => setState(
-                                    () => _selectedStatus = value,
-                                  ),
+                                  onChanged: (value) =>
+                                      setState(() => _selectedStatus = value),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -259,15 +261,14 @@ class _RequestsScreenState extends State<RequestsScreen>
                                     'Truck',
                                     'Van',
                                   ],
-                                  onChanged: (value) => setState(
-                                    () => _selectedCarType = value,
-                                  ),
+                                  onChanged: (value) =>
+                                      setState(() => _selectedCarType = value),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 12),
-                          
+
                           // Date Range Filter
                           InkWell(
                             onTap: _selectDateRange,
@@ -302,7 +303,9 @@ class _RequestsScreenState extends State<RequestsScreen>
                                         size: 20,
                                       ),
                                       onPressed: () {
-                                        setState(() => _selectedDateRange = null);
+                                        setState(
+                                          () => _selectedDateRange = null,
+                                        );
                                       },
                                     ),
                                 ],
@@ -339,9 +342,7 @@ class _RequestsScreenState extends State<RequestsScreen>
         builder: (context, state) {
           if (state is RequestsLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             );
           } else if (state is RequestsError) {
             return Center(
@@ -425,7 +426,8 @@ class _RequestsScreenState extends State<RequestsScreen>
             itemCount: requests.length,
             itemBuilder: (context, index) {
               final request = requests[index];
-              final isLoading = state is RequestActionLoading &&
+              final isLoading =
+                  state is RequestActionLoading &&
                   state.requestId == request.requestId;
 
               return _buildRequestCard(request, isLoading);
@@ -760,9 +762,7 @@ class _RequestsScreenState extends State<RequestsScreen>
               Navigator.pop(dialogContext);
               context.read<RequestsCubit>().approveRequest(request.requestId);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
             child: Text(AppLocalizations.of(context)!.approve),
           ),
         ],
@@ -818,7 +818,9 @@ class _RequestsScreenState extends State<RequestsScreen>
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(AppLocalizations.of(context)!.rejectionReasonRequired),
+                    content: Text(
+                      AppLocalizations.of(context)!.rejectionReasonRequired,
+                    ),
                     backgroundColor: AppColors.error,
                   ),
                 );
@@ -826,13 +828,11 @@ class _RequestsScreenState extends State<RequestsScreen>
               }
               Navigator.pop(dialogContext);
               context.read<RequestsCubit>().rejectRequest(
-                    request.requestId,
-                    reason,
-                  );
+                request.requestId,
+                reason,
+              );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             child: Text(AppLocalizations.of(context)!.reject),
           ),
         ],
@@ -863,9 +863,7 @@ class _RequestsScreenState extends State<RequestsScreen>
               Navigator.pop(dialogContext);
               context.read<RequestsCubit>().completeRequest(request.requestId);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             child: Text(AppLocalizations.of(context)!.complete),
           ),
         ],

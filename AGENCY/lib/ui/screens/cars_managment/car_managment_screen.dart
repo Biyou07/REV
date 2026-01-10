@@ -6,7 +6,7 @@ import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../routes/app_routes.dart';
 import '../../../BLOC/cars/cars_cubit.dart';
 import '../../../BLOC/cars/cars_state.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 
 class CarManagementScreen extends StatefulWidget {
   const CarManagementScreen({super.key});
@@ -861,8 +861,10 @@ class _CarManagementScreenState extends State<CarManagementScreen>
               Navigator.pop(context);
               context.read<CarsCubit>().deleteCar(car['id']);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(AppLocalizations.of(context)!.carDeletedSuccess),
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context)!.carDeletedSuccess,
+                  ),
                   backgroundColor: Colors.green,
                 ),
               );

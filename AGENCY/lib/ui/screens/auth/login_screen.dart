@@ -5,7 +5,7 @@ import '../../../shared_widgets/custom_button.dart';
 import '../../../BLOC/auth/login_cubit.dart';
 import '../../../BLOC/auth/login_state.dart';
 import '../../../core/constants.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -211,7 +211,9 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                         ),
                         SizedBox(height: spacing * 1.5),
                         CustomButton(
-                          label: state.isSubmitting ? AppLocalizations.of(context)!.signingIn : AppLocalizations.of(context)!.logIn,
+                          label: state.isSubmitting
+                              ? AppLocalizations.of(context)!.signingIn
+                              : AppLocalizations.of(context)!.logIn,
                           onPressed: state.isSubmitting ? null : _submit,
                           isPrimary: true,
                         ),
