@@ -1,43 +1,32 @@
 import 'package:flutter/material.dart';
-import '../../../controllers/login_controller.dart';
-import '../../../core/constants.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/repos/auth/user_repository_impl.dart';
 import '../../../shared_widgets/custom_button.dart';
+import '../../../BLOC/auth/login_cubit.dart';
+import '../../../BLOC/auth/login_state.dart';
+import '../../../core/constants.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => LoginCubit(UserRepositoryImpl()),
+      child: const _LoginScreenContent(),
+    );
+  }
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  late final LoginController _controller;
+class _LoginScreenContent extends StatefulWidget {
+  const _LoginScreenContent();
+
+  @override
+  State<_LoginScreenContent> createState() => __LoginScreenContentState();
+}
+
+class __LoginScreenContentState extends State<_LoginScreenContent> {
   bool _obscure = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = LoginController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_controller.isSubmitting) return;
-
-    final success = await _controller.submit();
-    if (success && mounted) {
-      // TODO: Navigate to home screen when implemented
-      Navigator.of(context).pushReplacementNamed('/home');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Login successful!')));
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,164 +53,181 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              inputDecorationTheme: InputDecorationTheme(
-                filled: true,
-                fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                labelStyle: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
-                ),
-                hintStyle: TextStyle(
-                  color: AppColors.textPrimary.withOpacity(0.7),
-                  fontSize: 14,
-                ),
-                helperStyle: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: AppColors.textPrimary.withValues(alpha: 0.2),
+      body: BlocListener<LoginCubit, LoginState>(
+        listener: (context, state) {
+          if (state.ok) {
+            print('✅ Agency login successful, navigating to home...');
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              if (context.mounted) {
+                print('🏠 Navigating to /home');
+                Navigator.of(context).pushReplacementNamed('/home');
+                context.read<LoginCubit>().resetSubmission();
+              }
+            });
+          }
+        },
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: horiz, vertical: spacing),
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                inputDecorationTheme: InputDecorationTheme(
+                  filled: true,
+                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                  labelStyle: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
                   ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: AppColors.textPrimary.withValues(alpha: 0.2),
+                  hintStyle: TextStyle(
+                    color: AppColors.textPrimary.withOpacity(0.7),
+                    fontSize: 14,
                   ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 2,
+                  helperStyle: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
                   ),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: AppColors.error,
-                    width: 1.6,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: AppColors.textPrimary.withValues(alpha: 0.2),
+                    ),
                   ),
-                ),
-                focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: AppColors.error,
-                    width: 1.6,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: AppColors.textPrimary.withValues(alpha: 0.2),
+                    ),
                   ),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 2,
+                    ),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.error,
+                      width: 1.6,
+                    ),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.error,
+                      width: 1.6,
+                    ),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
               ),
-            ),
-            child: ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) {
-                final hasError = _controller.passwordError != null;
+              child: BlocBuilder<LoginCubit, LoginState>(
+                builder: (context, state) {
+                  final cubit = context.read<LoginCubit>();
+                  final hasError = state.passwordError != null;
 
-                return Form(
-                  key: _controller.formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: spacing * 2),
-                      TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
-                        keyboardType: TextInputType.emailAddress,
-                        validator: _controller.validateEmail,
-                        textInputAction: TextInputAction.next,
-                        onChanged: _controller.updateEmail,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: const Icon(
-                            Icons.email_outlined,
-                            color: AppColors.textPrimary,
-                          ),
-                          enabledBorder: hasError
-                              ? OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.error,
-                                    width: 1.6,
-                                  ),
-                                )
-                              : null,
-                        ),
-                      ),
-                      SizedBox(height: spacing),
-                      TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
-                        obscureText: _obscure,
-                        validator: _controller.validatePassword,
-                        textInputAction: TextInputAction.done,
-                        onChanged: _controller.updatePassword,
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(
-                            Icons.lock_outline,
-                            color: AppColors.textPrimary.withOpacity(0.7),
-                          ),
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility_off
-                                  : Icons.visibility,
+                  Future<void> _submit() async {
+                    if (state.isSubmitting) return;
+                    await cubit.submit();
+                  }
+
+                  return Form(
+                    key: cubit.formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: spacing * 2),
+                        TextFormField(
+                          style: const TextStyle(color: AppColors.textPrimary),
+                          keyboardType: TextInputType.emailAddress,
+                          validator: cubit.validateEmail,
+                          textInputAction: TextInputAction.next,
+                          onChanged: cubit.updateEmail,
+                          decoration: InputDecoration(
+                            labelText: 'Email',
+                            prefixIcon: const Icon(
+                              Icons.email_outlined,
                               color: AppColors.textPrimary,
                             ),
+                            enabledBorder: hasError
+                                ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                      color: AppColors.error,
+                                      width: 1.6,
+                                    ),
+                                  )
+                                : null,
                           ),
-                          errorText: _controller.passwordError,
-                          enabledBorder: hasError
-                              ? OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.error,
-                                    width: 1.6,
-                                  ),
-                                )
-                              : null,
                         ),
-                      ),
-                      SizedBox(height: spacing * 1.5),
-                      Center(
-                        child: Image.asset(
-                          'assets/images/volvo_logo.png',
-                          width: (size.width * 0.28).clamp(90, 120),
-                          fit: BoxFit.contain,
+                        SizedBox(height: spacing),
+                        TextFormField(
+                          style: const TextStyle(color: AppColors.textPrimary),
+                          obscureText: _obscure,
+                          validator: cubit.validatePassword,
+                          textInputAction: TextInputAction.done,
+                          onChanged: cubit.updatePassword,
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(
+                              Icons.lock_outline,
+                              color: AppColors.textPrimary.withOpacity(0.7),
+                            ),
+                            suffixIcon: IconButton(
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            errorText: state.passwordError,
+                            enabledBorder: hasError
+                                ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                      color: AppColors.error,
+                                      width: 1.6,
+                                    ),
+                                  )
+                                : null,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: spacing * 1.5),
-                      CustomButton(
-                        label: _controller.isSubmitting
-                            ? 'Signing In...'
-                            : 'Sign In',
-                        onPressed: _controller.isSubmitting ? null : _submit,
-                        isPrimary: true,
-                      ),
-                      SizedBox(height: spacing),
-                      CustomButton(
-                        label: 'Create Account',
-                        onPressed: () =>
-                            Navigator.of(context).pushNamed('/signup'),
-                        isPrimary: false,
-                        backgroundColor: AppColors.surfaceVariant,
-                        foregroundColor: AppColors.textPrimary,
-                      ),
-                    ],
-                  ),
-                );
-              },
+                        SizedBox(height: spacing * 1.5),
+                        Center(
+                          child: Icon(
+                            Icons.car_rental,
+                            size: 80,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        SizedBox(height: spacing * 1.5),
+                        CustomButton(
+                          label: state.isSubmitting ? 'Signing in…' : 'Sign in',
+                          onPressed: state.isSubmitting ? null : _submit,
+                          isPrimary: true,
+                        ),
+                        SizedBox(height: spacing),
+                        CustomButton(
+                          label: 'Create account',
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed('/signup'),
+                          isPrimary: false,
+                          backgroundColor: AppColors.surfaceVariant,
+                          foregroundColor: AppColors.textPrimary,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

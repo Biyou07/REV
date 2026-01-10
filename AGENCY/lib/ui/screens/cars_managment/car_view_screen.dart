@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
@@ -9,8 +10,19 @@ class CarViewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pricing = car['pricing'] as Map<String, dynamic>;
-    final specs = car['specs'] as Map<String, dynamic>;
+    final pricing = car['pricing'] as Map<String, dynamic>? ?? {};
+    final pricePerDay = pricing['1'] ?? '0';
+
+    // Get main image URL
+    String? imageUrl;
+    final images = car['images'];
+    if (images != null && images is List && images.isNotEmpty) {
+      final mainImage = images.firstWhere(
+        (img) => img['is_main'] == true,
+        orElse: () => images.first,
+      );
+      imageUrl = mainImage['image_url'];
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -47,20 +59,8 @@ class CarViewScreen extends StatelessWidget {
               height: 280,
               width: double.infinity,
               color: AppColors.surfaceVariant,
-              child:
-                  car['imageUrl'] != null &&
-                      car['imageUrl'].toString().isNotEmpty
-                  ? Image.network(
-                      car['imageUrl'],
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
-                          Icons.directions_car,
-                          size: 100,
-                          color: AppColors.textSecondary,
-                        );
-                      },
-                    )
+              child: imageUrl != null
+                  ? _buildCarImage(imageUrl)
                   : const Icon(
                       Icons.directions_car,
                       size: 100,
@@ -80,7 +80,7 @@ class CarViewScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          car['name'],
+                          '${car['brand']} ${car['model']}',
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 26,
@@ -95,18 +95,18 @@ class CarViewScreen extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: _getStatusColor(
-                            car['status'],
+                            car['availability_status'],
                           ).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: _getStatusColor(car['status']),
+                            color: _getStatusColor(car['availability_status']),
                             width: 1.5,
                           ),
                         ),
                         child: Text(
-                          car['status'],
+                          car['availability_status'] ?? 'unknown',
                           style: TextStyle(
-                            color: _getStatusColor(car['status']),
+                            color: _getStatusColor(car['availability_status']),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -116,22 +116,26 @@ class CarViewScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // Type, Year, ID
-                  Row(
+                  // Type, Year, Color
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
                     children: [
                       _buildInfoChip(
                         icon: Icons.category_outlined,
-                        label: car['type'],
+                        label: car['category'] ?? 'N/A',
                       ),
-                      const SizedBox(width: 12),
+                      _buildInfoChip(
+                        icon: Icons.directions_car,
+                        label: car['body_type'] ?? 'N/A',
+                      ),
                       _buildInfoChip(
                         icon: Icons.calendar_today,
-                        label: '${car['year']}',
+                        label: '${car['year'] ?? 'N/A'}',
                       ),
-                      const SizedBox(width: 12),
                       _buildInfoChip(
-                        icon: Icons.tag,
-                        label: 'ID: ${car['id']}',
+                        icon: Icons.palette,
+                        label: car['color'] ?? 'N/A',
                       ),
                     ],
                   ),
@@ -171,7 +175,7 @@ class CarViewScreen extends StatelessWidget {
                           ],
                         ),
                         Text(
-                          '\$${pricing['pricePerDay']}',
+                          '${pricePerDay} DZD',
                           style: const TextStyle(
                             color: AppColors.primary,
                             fontSize: 32,
@@ -216,32 +220,27 @@ class CarViewScreen extends StatelessWidget {
                   _buildSpecRow(
                     Icons.airline_seat_recline_normal,
                     'Seats',
-                    '${specs['seats']} Passengers',
+                    '${car['seats'] ?? 'N/A'} Passengers',
                   ),
                   _buildSpecRow(
                     Icons.door_front_door,
                     'Doors',
-                    '${specs['doors']} Doors',
+                    '${car['doors'] ?? 'N/A'} Doors',
                   ),
                   _buildSpecRow(
                     Icons.settings,
                     'Transmission',
-                    specs['transmission'],
+                    car['transmission'] ?? 'N/A',
                   ),
                   _buildSpecRow(
                     Icons.local_gas_station,
                     'Fuel Type',
-                    specs['fuelType'],
+                    car['fuel_type'] ?? 'N/A',
                   ),
                   _buildSpecRow(
-                    Icons.ac_unit,
-                    'Air Conditioning',
-                    specs['airConditioning'] ? 'Available' : 'Not Available',
-                  ),
-                  _buildSpecRow(
-                    Icons.location_on,
-                    'GPS Navigation',
-                    specs['gps'] ? 'Available' : 'Not Available',
+                    Icons.badge,
+                    'License Plate',
+                    car['license_plate'] ?? 'N/A',
                   ),
                   const SizedBox(height: 32),
                 ],
@@ -327,18 +326,70 @@ class CarViewScreen extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'Available':
+  Color _getStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'available':
         return Colors.green;
-      case 'Rented':
+      case 'rented':
         return Colors.orange;
-      case 'Maintenance':
+      case 'maintenance':
         return Colors.red;
-      case 'Reserved':
+      case 'reserved':
         return Colors.blue;
       default:
         return AppColors.textSecondary;
+    }
+  }
+
+  Widget _buildCarImage(String imageUrl) {
+    // Check if it's a base64 image
+    if (imageUrl.startsWith('data:image')) {
+      try {
+        final base64String = imageUrl.split(',')[1];
+        final bytes = base64Decode(base64String);
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return const Icon(
+              Icons.directions_car,
+              size: 100,
+              color: AppColors.textSecondary,
+            );
+          },
+        );
+      } catch (e) {
+        return const Icon(
+          Icons.directions_car,
+          size: 100,
+          color: AppColors.textSecondary,
+        );
+      }
+    } else {
+      // Regular URL image
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return const Icon(
+            Icons.directions_car,
+            size: 100,
+            color: AppColors.textSecondary,
+          );
+        },
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              color: AppColors.primary,
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                  : null,
+            ),
+          );
+        },
+      );
     }
   }
 }

@@ -5,11 +5,18 @@ const morgan = require("morgan");
 require("dotenv").config();
 
 const config = require("./config");
+
+// Client app routes
 const usersRoutes = require("./client-app/routes/users");
 const favoritesRoutes = require("./client-app/routes/favorites");
 const rentalsRoutes = require("./client-app/routes/rentals");
 const carsRoutes = require("./client-app/routes/cars");
 const errorHandler = require("./client-app/middlewares/errorHandler");
+
+// Agency app routes
+const agencyCarsRoutes = require("./agency-app/routes/cars");
+const agencyRentalsRoutes = require("./agency-app/routes/rentals");
+const agencyErrorHandler = require("./agency-app/middlewares/errorHandler");
 
 // Create Express application
 const app = express();
@@ -51,6 +58,10 @@ app.use(`${config.api.clientPrefix}/users`, usersRoutes);
 app.use(`${config.api.clientPrefix}/favorites`, favoritesRoutes);
 app.use(`${config.api.clientPrefix}/rentals`, rentalsRoutes);
 app.use(`${config.api.clientPrefix}/cars`, carsRoutes);
+
+// Agency app routes
+app.use(`${config.api.agencyPrefix}/cars`, agencyCarsRoutes);
+app.use(`${config.api.agencyPrefix}/rentals`, agencyRentalsRoutes);
 
 // 404 handler
 app.use((req, res) => {

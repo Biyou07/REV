@@ -1,29 +1,24 @@
-import 'dart:convert';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../entities/rental_request.dart';
+import '../../data/repos/rentals_repository.dart';
 import 'rental_request_state.dart';
 
 class RequestsCubit extends Cubit<RequestsState> {
+  final RentalsRepository _rentalsRepository;
   final List<RentalRequest> _requests = [];
 
-  RequestsCubit() : super(const RequestsInitial());
+  RequestsCubit(this._rentalsRepository) : super(const RequestsInitial());
 
-  /// Load all rental requests from JSON asset
+  /// Load all rental requests from API
   Future<void> loadRequests() async {
     try {
       emit(const RequestsLoading());
 
-      final String data = await rootBundle.loadString(
-        'assets/data/requests.json',
-      );
-      final List<dynamic> jsonResult = json.decode(data);
+      final rentalsData = await _rentalsRepository.getRentals();
 
       _requests.clear();
       _requests.addAll(
-        jsonResult.map(
-          (r) => RentalRequest.fromJson(r as Map<String, dynamic>),
-        ),
+        rentalsData.map((rental) => RentalRequest.fromBackendJson(rental)),
       );
 
       emit(
@@ -33,6 +28,7 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
     } catch (e) {
+      print('❌ Load requests error: $e');
       emit(RequestsError(message: 'Failed to load requests: ${e.toString()}'));
     }
   }
@@ -51,28 +47,21 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Update status via API
+      await _rentalsRepository.updateRentalStatus(requestId, 'approved');
 
-      final index = _requests.indexWhere((r) => r.requestId == requestId);
-      if (index == -1) throw Exception('Request not found');
-
-      final request = _requests[index];
-      if (!request.status.canApprove) throw Exception('Cannot approve request');
-
-      _requests[index] = request.copyWith(
-        status: RequestStatus.approved,
-        updatedAt: DateTime.now(),
-      );
+      // Reload all requests to get fresh data
+      await loadRequests();
 
       emit(
         RequestActionSuccess(
-          requests: List.from(_requests),
+          requests: _requests,
           message: 'Request approved successfully',
           lastUpdated: DateTime.now(),
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(
           requests: List.from(_requests),
@@ -80,6 +69,7 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
     } catch (e) {
+      print('❌ Approve request error: $e');
       final currentRequests = _getCurrentRequests();
       emit(
         RequestActionError(
@@ -87,7 +77,7 @@ class RequestsCubit extends Cubit<RequestsState> {
           message: 'Failed to approve request: ${e.toString()}',
         ),
       );
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(requests: currentRequests, lastUpdated: DateTime.now()),
       );
@@ -108,29 +98,21 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Update status via API
+      await _rentalsRepository.updateRentalStatus(requestId, 'rejected');
 
-      final index = _requests.indexWhere((r) => r.requestId == requestId);
-      if (index == -1) throw Exception('Request not found');
-
-      final request = _requests[index];
-      if (!request.status.canReject) throw Exception('Cannot reject request');
-
-      _requests[index] = request.copyWith(
-        status: RequestStatus.rejected,
-        rejectionReason: reason,
-        updatedAt: DateTime.now(),
-      );
+      // Reload all requests to get fresh data
+      await loadRequests();
 
       emit(
         RequestActionSuccess(
-          requests: List.from(_requests),
+          requests: _requests,
           message: 'Request rejected',
           lastUpdated: DateTime.now(),
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(
           requests: List.from(_requests),
@@ -138,6 +120,7 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
     } catch (e) {
+      print('❌ Reject request error: $e');
       final currentRequests = _getCurrentRequests();
       emit(
         RequestActionError(
@@ -145,7 +128,7 @@ class RequestsCubit extends Cubit<RequestsState> {
           message: 'Failed to reject request: ${e.toString()}',
         ),
       );
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(requests: currentRequests, lastUpdated: DateTime.now()),
       );
@@ -166,28 +149,21 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Update status via API
+      await _rentalsRepository.updateRentalStatus(requestId, 'cancelled');
 
-      final index = _requests.indexWhere((r) => r.requestId == requestId);
-      if (index == -1) throw Exception('Request not found');
-
-      final request = _requests[index];
-      if (!request.status.canCancel) throw Exception('Cannot cancel request');
-
-      _requests[index] = request.copyWith(
-        status: RequestStatus.cancelled,
-        updatedAt: DateTime.now(),
-      );
+      // Reload all requests to get fresh data
+      await loadRequests();
 
       emit(
         RequestActionSuccess(
-          requests: List.from(_requests),
+          requests: _requests,
           message: 'Request cancelled',
           lastUpdated: DateTime.now(),
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(
           requests: List.from(_requests),
@@ -195,6 +171,7 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
     } catch (e) {
+      print('❌ Cancel request error: $e');
       final currentRequests = _getCurrentRequests();
       emit(
         RequestActionError(
@@ -202,7 +179,7 @@ class RequestsCubit extends Cubit<RequestsState> {
           message: 'Failed to cancel request: ${e.toString()}',
         ),
       );
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(requests: currentRequests, lastUpdated: DateTime.now()),
       );
@@ -223,29 +200,21 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Update status via API
+      await _rentalsRepository.updateRentalStatus(requestId, 'completed');
 
-      final index = _requests.indexWhere((r) => r.requestId == requestId);
-      if (index == -1) throw Exception('Request not found');
-
-      final request = _requests[index];
-      if (!request.status.canComplete)
-        throw Exception('Cannot complete request');
-
-      _requests[index] = request.copyWith(
-        status: RequestStatus.completed,
-        updatedAt: DateTime.now(),
-      );
+      // Reload all requests to get fresh data
+      await loadRequests();
 
       emit(
         RequestActionSuccess(
-          requests: List.from(_requests),
+          requests: _requests,
           message: 'Rental completed successfully',
           lastUpdated: DateTime.now(),
         ),
       );
 
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(
           requests: List.from(_requests),
@@ -253,6 +222,7 @@ class RequestsCubit extends Cubit<RequestsState> {
         ),
       );
     } catch (e) {
+      print('❌ Complete request error: $e');
       final currentRequests = _getCurrentRequests();
       emit(
         RequestActionError(
@@ -260,10 +230,21 @@ class RequestsCubit extends Cubit<RequestsState> {
           message: 'Failed to complete request: ${e.toString()}',
         ),
       );
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future.delayed(const Duration(milliseconds: 500));
       emit(
         RequestsLoaded(requests: currentRequests, lastUpdated: DateTime.now()),
       );
+    }
+  }
+
+  /// Get a specific rental request by ID
+  Future<RentalRequest?> getRentalById(String rentalId) async {
+    try {
+      final rentalData = await _rentalsRepository.getRentalById(rentalId);
+      return RentalRequest.fromBackendJson(rentalData);
+    } catch (e) {
+      print('❌ Get rental by ID error: $e');
+      return null;
     }
   }
 

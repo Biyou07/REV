@@ -129,7 +129,7 @@ class UserService {
   // BUSINESS LOGIC METHODS
   // ==========================================
 
-  // Signup - Create new customer account
+  // Signup - Create new customer or agency account
   async signup({
     first_name,
     last_name,
@@ -137,6 +137,9 @@ class UserService {
     password,
     phone,
     license_number,
+    role,
+    agency_name,
+    address,
   }) {
     // 1. Validate all input fields
     const validationErrors = this.validateSignupData({
@@ -155,7 +158,25 @@ class UserService {
       throw error;
     }
 
-    // 2. Check if email already exists
+    // 2. Validate role
+    const userRole = role || "customer"; // Default to customer if not provided
+    if (!["customer", "agency"].includes(userRole)) {
+      const error = new Error("Invalid role");
+      error.status = 400;
+      throw error;
+    }
+
+    // 3. Validate agency-specific fields if role is agency
+    if (
+      userRole === "agency" &&
+      (!agency_name || agency_name.trim().length === 0)
+    ) {
+      const error = new Error("Agency name is required for agency accounts");
+      error.status = 400;
+      throw error;
+    }
+
+    // 4. Check if email already exists
     const emailExists = await userRepository.emailExists(email.trim());
     if (emailExists) {
       const error = new Error("Email already exists");
@@ -163,10 +184,10 @@ class UserService {
       throw error;
     }
 
-    // 3. Hash the password securely (bcrypt with salt rounds 10)
+    // 5. Hash the password securely (bcrypt with salt rounds 10)
     const password_hash = await bcrypt.hash(password.trim(), 10);
 
-    // 4. Create user in database (role is always 'customer')
+    // 6. Create user in database
     const user = await userRepository.createUser({
       first_name: first_name.trim(),
       last_name: last_name.trim(),
@@ -174,12 +195,32 @@ class UserService {
       password_hash,
       phone: phone?.trim() || null,
       license_number: license_number?.trim() || null,
+      role: userRole,
     });
 
-    // 5. Generate JWT token for immediate login
-    const token = this.generateToken(user);
+    // 7. If agency, create agency record
+    let agency_id = null;
+    if (userRole === "agency") {
+      const pool = require("../../config/db");
+      const agencyResult = await pool.query(
+        `INSERT INTO agencies (user_id, name, address, phone, email)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id`,
+        [
+          user.id,
+          agency_name.trim(),
+          address?.trim() || null,
+          phone?.trim() || null,
+          email.trim(),
+        ]
+      );
+      agency_id = agencyResult.rows[0].id;
+    }
 
-    // 6. Return user data (without password) and token
+    // 8. Generate JWT token for immediate login
+    const token = this.generateToken(user, agency_id);
+
+    // 9. Return user data (without password) and token
     return {
       success: true,
       message: "User created successfully",
@@ -225,10 +266,23 @@ class UserService {
       throw error;
     }
 
-    // 4. Generate JWT token
-    const token = this.generateToken(user);
+    // 4. If user is an agency, fetch their agency_id
+    let agency_id = null;
+    if (user.role === "agency") {
+      const pool = require("../../config/db");
+      const agencyResult = await pool.query(
+        "SELECT id FROM agencies WHERE user_id = $1",
+        [user.id]
+      );
+      if (agencyResult.rows.length > 0) {
+        agency_id = agencyResult.rows[0].id;
+      }
+    }
 
-    // 5. Return user data and token
+    // 5. Generate JWT token with agency_id if applicable
+    const token = this.generateToken(user, agency_id);
+
+    // 6. Return user data and token
     return {
       success: true,
       message: "Login successful",
@@ -240,8 +294,14 @@ class UserService {
 
   // Generate JWT token
   // Token expires in 7 days (matches common practices)
-  generateToken(user) {
+  generateToken(user, agency_id = null) {
     const payload = user.toTokenPayload();
+
+    // Add agency_id to payload if provided
+    if (agency_id) {
+      payload.agency_id = agency_id;
+    }
+
     const secret =
       process.env.JWT_SECRET || "your-secret-key-change-in-production";
     const expiresIn = process.env.JWT_EXPIRES_IN || "7d";

@@ -37,6 +37,72 @@ class RentalRequest {
     );
   }
 
+  /// Factory constructor from backend API response
+  factory RentalRequest.fromBackendJson(Map<String, dynamic> json) {
+    // Map backend status to our enum
+    String statusStr = (json['status'] as String).toLowerCase();
+    RequestStatus status;
+    switch (statusStr) {
+      case 'pending_approval':
+        status = RequestStatus.pending;
+        break;
+      case 'approved':
+        status = RequestStatus.approved;
+        break;
+      case 'rejected':
+        status = RequestStatus.rejected;
+        break;
+      case 'cancelled':
+        status = RequestStatus.cancelled;
+        break;
+      case 'completed':
+        status = RequestStatus.completed;
+        break;
+      case 'active':
+        status = RequestStatus.active;
+        break;
+      default:
+        status = RequestStatus.pending;
+    }
+
+    // Calculate duration in days
+    final startDate = DateTime.parse(json['start_date'] as String);
+    final endDate = DateTime.parse(json['end_date'] as String);
+    final durationDays = endDate.difference(startDate).inDays + 1;
+
+    return RentalRequest(
+      requestId: json['id'] as String,
+      status: status,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      user: UserSnapshot(
+        userId: json['customer_id'] as String,
+        fullName:
+            '${json['customer_first_name']} ${json['customer_last_name']}',
+        phone: json['customer_phone'] as String? ?? '',
+        email: json['customer_email'] as String?,
+        profileImageUrl: null,
+      ),
+      car: {
+        'id': json['car_id'],
+        'name': '${json['brand']} ${json['model']}',
+        'type': json['category'],
+        'year': json['year'],
+        'licensePlate': json['license_plate'],
+        'image': json['car_image'],
+      },
+      rentalInfo: RentalInfo(
+        startDate: startDate,
+        endDate: endDate,
+        durationDays: durationDays,
+        totalPrice: (json['total_price'] as num).toInt(),
+        pickupLocation: json['pickup_location'] as String? ?? 'Not specified',
+        dropoffLocation: json['return_location'] as String? ?? 'Not specified',
+      ),
+      rejectionReason: null,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'requestId': requestId,
@@ -149,7 +215,7 @@ class RentalInfo {
   }
 }
 
-enum RequestStatus { pending, approved, rejected, cancelled, completed }
+enum RequestStatus { pending, approved, rejected, cancelled, completed, active }
 
 extension RequestStatusExtension on RequestStatus {
   String get displayName {
@@ -164,12 +230,16 @@ extension RequestStatusExtension on RequestStatus {
         return 'Cancelled';
       case RequestStatus.completed:
         return 'Completed';
+      case RequestStatus.active:
+        return 'Active';
     }
   }
 
   bool get canApprove => this == RequestStatus.pending;
   bool get canReject => this == RequestStatus.pending;
   bool get canCancel =>
-      this == RequestStatus.pending || this == RequestStatus.approved;
-  bool get canComplete => this == RequestStatus.approved;
+      this == RequestStatus.pending ||
+      this == RequestStatus.approved ||
+      this == RequestStatus.active;
+  bool get canComplete => this == RequestStatus.active;
 }
