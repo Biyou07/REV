@@ -6,6 +6,7 @@ import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../routes/app_routes.dart';
 import '../../../BLOC/cars/cars_cubit.dart';
 import '../../../BLOC/cars/cars_state.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CarManagementScreen extends StatefulWidget {
   const CarManagementScreen({super.key});
@@ -657,7 +658,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
               }
             },
             icon: const Icon(Icons.add),
-            label: const Text('Add Car'),
+            label: Text(AppLocalizations.of(context)!.addCar),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -707,7 +708,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
           ElevatedButton.icon(
             onPressed: () => context.read<CarsCubit>().fetchCars(),
             icon: const Icon(Icons.refresh),
-            label: const Text('Try Again'),
+            label: Text(AppLocalizations.of(context)!.retry),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -858,7 +859,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
               context.read<CarsCubit>().deleteCar(car['id']);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Car deleted successfully'),
+                  content: Text(AppLocalizations.of(context)!.carDeletedSuccess),
                   backgroundColor: Colors.green,
                 ),
               );

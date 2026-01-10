@@ -1,6 +1,8 @@
+```
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../BLOC/cars/cars_cubit.dart';
@@ -126,9 +128,9 @@ class _CarEditScreenState extends State<CarEditScreen> {
         if (state is CarUpdated) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Car updated successfully!'),
-              backgroundColor: Colors.green,
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.carUpdatedSuccess),
+              backgroundColor: AppColors.success,
             ),
           );
         } else if (state is CarsError) {
