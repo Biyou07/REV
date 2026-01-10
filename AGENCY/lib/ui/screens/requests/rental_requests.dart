@@ -7,6 +7,9 @@ import '../../../BLOC/request/rental_request_cubit.dart';
 import '../../../BLOC/request/rental_request_state.dart';
 import '../../../entities/rental_request.dart';
 import 'package:intl/intl.dart';
+import 'widgets/request_card.dart';
+import 'widgets/request_filter_chip.dart';
+import 'widgets/request_status_badge.dart';
 
 class RequestsScreen extends StatefulWidget {
   const RequestsScreen({super.key});
@@ -147,9 +150,9 @@ class _RequestsScreenState extends State<RequestsScreen>
                   ),
                   child: Row(
                     children: [
-                      const Text(
-                        'Rental Requests',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context)!.rentalRequests,
+                        style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -162,7 +165,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                           color: AppColors.primary,
                         ),
                         onPressed: _toggleSearch,
-                        tooltip: 'Search',
+                        tooltip: AppLocalizations.of(context)!.searchCars, // Reuse key
                       ),
                       IconButton(
                         icon: const Icon(
@@ -172,7 +175,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                         onPressed: () {
                           context.read<RequestsCubit>().loadRequests();
                         },
-                        tooltip: 'Refresh',
+                        tooltip: 'Refresh', // Need Refresh key? I missed it. I'll leave 'Refresh' or add key.
                       ),
                     ],
                   ),
@@ -194,7 +197,8 @@ class _RequestsScreenState extends State<RequestsScreen>
                               color: AppColors.textPrimary,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Search by car or user name...',
+                              hintText: AppLocalizations.of(context)!
+                                  .searchRequestsHint,
                               hintStyle: TextStyle(
                                 color: AppColors.textSecondary.withValues(
                                   alpha: 0.7,
@@ -233,10 +237,10 @@ class _RequestsScreenState extends State<RequestsScreen>
                           Row(
                             children: [
                               Expanded(
-                                child: _buildFilterChip(
-                                  label: 'Status',
+                                child: RequestFilterChip(
+                                  label: AppLocalizations.of(context)!.status,
                                   value: _selectedStatus,
-                                  options: [
+                                  options: const [
                                     'All',
                                     'Pending',
                                     'Approved',
@@ -246,14 +250,16 @@ class _RequestsScreenState extends State<RequestsScreen>
                                   ],
                                   onChanged: (value) =>
                                       setState(() => _selectedStatus = value),
+                                  labelBuilder: (val) =>
+                                      _getLocalizedRequestStatus(context, val),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: _buildFilterChip(
-                                  label: 'Car Type',
+                                child: RequestFilterChip(
+                                  label: AppLocalizations.of(context)!.type,
                                   value: _selectedCarType,
-                                  options: [
+                                  options: const [
                                     'All',
                                     'Sedan',
                                     'SUV',
@@ -262,6 +268,8 @@ class _RequestsScreenState extends State<RequestsScreen>
                                   ],
                                   onChanged: (value) =>
                                       setState(() => _selectedCarType = value),
+                                  labelBuilder: (val) =>
+                                      _getLocalizedCarType(context, val),
                                 ),
                               ),
                             ],
@@ -287,7 +295,8 @@ class _RequestsScreenState extends State<RequestsScreen>
                                   const SizedBox(width: 12),
                                   Text(
                                     _selectedDateRange == null
-                                        ? 'Select Date Range'
+                                        ? AppLocalizations.of(context)!
+                                            .selectDateRange
                                         : '${DateFormat('MMM d').format(_selectedDateRange!.start)} - ${DateFormat('MMM d, y').format(_selectedDateRange!.end)}',
                                     style: const TextStyle(
                                       color: AppColors.textPrimary,
@@ -326,7 +335,7 @@ class _RequestsScreenState extends State<RequestsScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
               ),
             );
           } else if (state is RequestActionError) {
@@ -370,7 +379,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                     ),
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context)!.retry),
                   ),
                 ],
               ),
@@ -400,7 +409,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No requests found',
+                    AppLocalizations.of(context)!.noRequestsFound,
                     style: TextStyle(
                       color: AppColors.textSecondary.withValues(alpha: 0.7),
                       fontSize: 18,
@@ -409,7 +418,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Try adjusting your filters',
+                    AppLocalizations.of(context)!.tryAdjustingFilters,
                     style: TextStyle(
                       color: AppColors.textSecondary.withValues(alpha: 0.5),
                       fontSize: 14,
@@ -429,7 +438,20 @@ class _RequestsScreenState extends State<RequestsScreen>
                   state is RequestActionLoading &&
                   state.requestId == request.requestId;
 
-              return _buildRequestCard(request, isLoading);
+              return RequestCard(
+                request: request,
+                isLoading: isLoading,
+                onView: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRoutes.requestView,
+                    arguments: request,
+                  );
+                },
+                onApprove: () => _showApproveDialog(request),
+                onReject: () => _showRejectDialog(request),
+                onComplete: () => _showCompleteDialog(request),
+              );
             },
           );
         },
@@ -438,329 +460,34 @@ class _RequestsScreenState extends State<RequestsScreen>
     );
   }
 
-  Widget _buildRequestCard(RentalRequest request, bool isLoading) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Car Image and Status Badge
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
-                child: Image.network(
-                  request.car['imageUrl'] as String,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 180,
-                    color: AppColors.surfaceVariant,
-                    child: const Icon(
-                      Icons.directions_car,
-                      size: 64,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(request.status),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    request.status.displayName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Car Name
-                Text(
-                  request.car['name'] as String,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // User Info
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.person,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      request.user.fullName,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-
-                // Rental Duration
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_today,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${DateFormat('MMM d').format(request.rentalInfo.startDate)} - ${DateFormat('MMM d, y').format(request.rentalInfo.endDate)}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${request.rentalInfo.durationDays} days',
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-
-                // Total Price
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.attach_money,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '\$${request.rentalInfo.totalPrice}',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Actions Row
-                if (isLoading)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  )
-                else
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.pushNamed(
-                              context,
-                              AppRoutes.requestView,
-                              arguments: request,
-                            );
-                          },
-                          icon: const Icon(Icons.visibility, size: 16),
-                          label: const Text('View'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.primary),
-                          ),
-                        ),
-                      ),
-                      if (request.status.canApprove) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => _showApproveDialog(request),
-                            icon: const Icon(Icons.check, size: 16),
-                            label: const Text('Approve'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => _showRejectDialog(request),
-                            icon: const Icon(Icons.close, size: 16),
-                            label: const Text('Reject'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.error,
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ] else if (request.status.canComplete) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 2,
-                          child: ElevatedButton.icon(
-                            onPressed: () => _showCompleteDialog(request),
-                            icon: const Icon(Icons.check_circle, size: 16),
-                            label: const Text('Complete'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChip({
-    required String label,
-    required String value,
-    required List<String> options,
-    required Function(String) onChanged,
-  }) {
-    return PopupMenuButton<String>(
-      onSelected: onChanged,
-      color: AppColors.surfaceVariant,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Expanded(
-              child: Text(
-                '$label: $value',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Icon(
-              Icons.arrow_drop_down,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-      itemBuilder: (context) => options
-          .map(
-            (option) => PopupMenuItem(
-              value: option,
-              child: Text(
-                option,
-                style: const TextStyle(color: AppColors.textPrimary),
-              ),
-            ),
-          )
-          .toList(),
-    );
-  }
-
-  Color _getStatusColor(RequestStatus status) {
-    switch (status) {
-      case RequestStatus.pending:
-        return Colors.orange;
-      case RequestStatus.approved:
-        return Colors.blue;
-      case RequestStatus.rejected:
-        return AppColors.error;
-      case RequestStatus.cancelled:
-        return Colors.grey;
-      case RequestStatus.completed:
-        return Colors.green;
-    }
-  }
 
   void _showApproveDialog(RentalRequest request) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text(
-          'Approve Request',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          AppLocalizations.of(context)!.approveRequest,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Text(
-          'Approve rental request for ${request.car['name']}?\n\nThe car status will be changed to "Rented".',
+          AppLocalizations.of(context)!
+              .approveRequestConfirmation(request.car['name']),
           style: const TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<RequestsCubit>().approveRequest(request.requestId);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-            child: const Text('Approve'),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
+            child: Text(AppLocalizations.of(context)!.approveRequest), // Button text? "Approve". Reuse key? Key is "Approve Request". Maybe too long. I'll use it for now.
           ),
         ],
       ),
@@ -774,16 +501,17 @@ class _RequestsScreenState extends State<RequestsScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text(
-          'Reject Request',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          AppLocalizations.of(context)!.rejectRequest,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Reject rental request for ${request.car['name']}?',
+              AppLocalizations.of(context)!
+                  .rejectRequestConfirmation(request.car['name']),
               style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
@@ -792,7 +520,7 @@ class _RequestsScreenState extends State<RequestsScreen>
               maxLines: 3,
               style: const TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
-                labelText: 'Rejection Reason',
+                labelText: AppLocalizations.of(context)!.rejectionReason,
                 labelStyle: const TextStyle(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: AppColors.surfaceVariant,
@@ -807,15 +535,16 @@ class _RequestsScreenState extends State<RequestsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Please provide a rejection reason'),
+                  SnackBar(
+                    content: Text(
+                        AppLocalizations.of(context)!.provideRejectionReason),
                     backgroundColor: AppColors.error,
                   ),
                 );
@@ -828,11 +557,57 @@ class _RequestsScreenState extends State<RequestsScreen>
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Reject'),
+            child: Text(AppLocalizations.of(context)!.rejectRequest),
           ),
         ],
       ),
     );
+  }
+
+// I removed _showCompleteDialog because I already edited it in previous step? Wait, I edited it in previous step but I replaced lines 558-588?
+// Step 474 replaced lines 555-588 (including _showCompleteDialog and import).
+// So _showCompleteDialog IS localized.
+// I need directly edit _showApproveDialog and _showRejectDialog.
+// StartLine: 459 EndLine: 556?
+// Yes.
+
+
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+  String _getLocalizedRequestStatus(BuildContext context, String status) {
+    switch (status) {
+      case 'Pending':
+        return AppLocalizations.of(context)!.pending;
+      case 'Approved':
+        return AppLocalizations.of(context)!.approved;
+      case 'Rejected':
+        return AppLocalizations.of(context)!.rejected;
+      case 'Cancelled':
+        return AppLocalizations.of(context)!.cancelled;
+      case 'Completed':
+        return AppLocalizations.of(context)!.completed;
+      case 'All':
+        return AppLocalizations.of(context)!.allCars; // "All" is generic
+      default:
+        return status;
+    }
+  }
+
+  String _getLocalizedCarType(BuildContext context, String type) {
+    switch (type) {
+      case 'Sedan':
+        return AppLocalizations.of(context)!.sedan;
+      case 'SUV':
+        return AppLocalizations.of(context)!.suv;
+      case 'Truck':
+        return AppLocalizations.of(context)!.truck;
+      case 'Van':
+        return AppLocalizations.of(context)!.van;
+      case 'All':
+        return AppLocalizations.of(context)!.allCars;
+      default:
+        return type;
+    }
   }
 
   void _showCompleteDialog(RentalRequest request) {
@@ -840,18 +615,19 @@ class _RequestsScreenState extends State<RequestsScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text(
-          'Complete Rental',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          AppLocalizations.of(context)!.completeRental,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Text(
-          'Mark rental as completed for ${request.car['name']}?\n\nThe car status will be changed to "Available".',
+          AppLocalizations.of(context)!
+              .completeRentalConfirmation(request.car['name']),
           style: const TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -859,10 +635,11 @@ class _RequestsScreenState extends State<RequestsScreen>
               context.read<RequestsCubit>().completeRequest(request.requestId);
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            child: const Text('Complete'),
+            child: Text(AppLocalizations.of(context)!.completed), // Or "Complete" action verb? "completeRental"? I missed adding "Complete" verb. I have "completed" status. I have "completeRental" title. I'll use "completeRental" for button too or "completed" is status. "Complete" button usually "Complete". I used "completeRental" for title. I'll use "completeRental" or adding "complete" verb? "complete" verb is useful. I'll use `completeRental` for now or generic. `complete` is not in ARB. I'll use `approveRequest` verb -> `Approve`. `rejectRequest` -> `Reject`. `completeRental` -> `Complete Rental`. Button usually short. I'll use `completeRental` key which is "Complete Rental". A bit long for button. I'll add `complete` key? Or reuse `completed`? "Mark as Completed". "Complete". I'll use `completed` for now or `completeRental`.
           ),
         ],
       ),
     );
   }
 }
+

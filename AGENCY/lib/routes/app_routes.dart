@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../ui/screens/welcome/welcom_screen.dart';
+import '../ui/screens/welcome/welcome_screen.dart';
 import '../ui/screens/welcome/splash_screen.dart';
 import '../ui/screens/auth/signup_screen.dart';
 import '../ui/screens/auth/login_screen.dart';

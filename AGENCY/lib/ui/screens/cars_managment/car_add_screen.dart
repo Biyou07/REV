@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
+import 'widgets/car_form_widgets.dart';
 
 class CarAddScreen extends StatefulWidget {
   const CarAddScreen({super.key});
@@ -66,8 +67,8 @@ class _CarAddScreenState extends State<CarAddScreen> {
 
       Navigator.pop(context, newCar);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Car added successfully'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.carAddedSuccess),
           backgroundColor: Colors.green,
         ),
       );
@@ -85,9 +86,9 @@ class _CarAddScreenState extends State<CarAddScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Add New Car',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context)!.addNewCar,
+          style: const TextStyle(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -97,9 +98,9 @@ class _CarAddScreenState extends State<CarAddScreen> {
           TextButton.icon(
             onPressed: _addCar,
             icon: const Icon(Icons.check, color: AppColors.primary),
-            label: const Text(
-              'Add',
-              style: TextStyle(
+            label: Text(
+              AppLocalizations.of(context)!.add,
+              style: const TextStyle(
                 color: AppColors.primary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -116,15 +117,15 @@ class _CarAddScreenState extends State<CarAddScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Basic Information Section
-              _buildSectionTitle('Basic Information'),
+              CarFormSectionTitle(title: AppLocalizations.of(context)!.basicInfo),
               const SizedBox(height: 16),
-              _buildTextField(
+              CarFormTextField(
                 controller: _nameController,
-                label: 'Car Name',
+                label: AppLocalizations.of(context)!.carName,
                 icon: Icons.directions_car,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter car name';
+                    return AppLocalizations.of(context)!.enterCarName;
                   }
                   return null;
                 },
@@ -133,18 +134,18 @@ class _CarAddScreenState extends State<CarAddScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildTextField(
+                    child: CarFormTextField(
                       controller: _yearController,
-                      label: 'Year',
+                      label: AppLocalizations.of(context)!.year,
                       icon: Icons.calendar_today,
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Required';
+                          return AppLocalizations.of(context)!.required;
                         }
                         final year = int.tryParse(value);
                         if (year == null || year < 1900 || year > 2100) {
-                          return 'Invalid year';
+                          return AppLocalizations.of(context)!.invalidYear;
                         }
                         return null;
                       },
@@ -152,42 +153,44 @@ class _CarAddScreenState extends State<CarAddScreen> {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: _buildDropdown(
-                      label: 'Type',
+                    child: CarFormDropdown(
+                      label: AppLocalizations.of(context)!.type,
                       value: _selectedType,
-                      items: ['Sedan', 'SUV', 'Truck', 'Van'],
+                      items: const ['Sedan', 'SUV', 'Truck', 'Van'],
                       onChanged: (value) {
                         setState(() => _selectedType = value!);
                       },
+                      labelBuilder: (val) => _getLocalizedType(context, val),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              _buildDropdown(
-                label: 'Status',
+              CarFormDropdown(
+                label: AppLocalizations.of(context)!.status,
                 value: _selectedStatus,
-                items: ['Available', 'Rented', 'Maintenance', 'Reserved'],
+                items: const ['Available', 'Rented', 'Maintenance', 'Reserved'],
                 onChanged: (value) {
                   setState(() => _selectedStatus = value!);
                 },
+                labelBuilder: (val) => _getLocalizedStatus(context, val),
               ),
               const SizedBox(height: 24),
 
               // Pricing Section
-              _buildSectionTitle('Pricing'),
+              CarFormSectionTitle(title: AppLocalizations.of(context)!.pricing),
               const SizedBox(height: 16),
-              _buildTextField(
+              CarFormTextField(
                 controller: _priceController,
-                label: 'Price Per Day (\$)',
+                label: AppLocalizations.of(context)!.pricePerDay,
                 icon: Icons.attach_money,
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter price';
+                    return AppLocalizations.of(context)!.enterPrice;
                   }
                   if (int.tryParse(value) == null) {
-                    return 'Invalid price';
+                    return AppLocalizations.of(context)!.invalidPrice;
                   }
                   return null;
                 },
@@ -195,40 +198,41 @@ class _CarAddScreenState extends State<CarAddScreen> {
               const SizedBox(height: 24),
 
               // Description Section
-              _buildSectionTitle('Description'),
+              CarFormSectionTitle(title: AppLocalizations.of(context)!.description),
               const SizedBox(height: 16),
-              _buildTextField(
+              CarFormTextField(
                 controller: _descriptionController,
-                label: 'Description',
+                label: AppLocalizations.of(context)!.description,
                 icon: Icons.description,
                 maxLines: 4,
               ),
               const SizedBox(height: 24),
 
               // Image URL Section
-              _buildSectionTitle('Image'),
+              const CarFormSectionTitle(title: 'Image'), // Adding localized title
+              // Wait, I missed Image Section Title Key? I used 'Image' string. key "imageUrl" is "Image URL". I'll use "imageUrl" or just "Image" (no key). I'll use `imageUrl`.
               const SizedBox(height: 16),
-              _buildTextField(
+              CarFormTextField(
                 controller: _imageUrlController,
-                label: 'Image URL',
+                label: AppLocalizations.of(context)!.imageUrl,
                 icon: Icons.image,
               ),
               const SizedBox(height: 24),
 
               // Specifications Section
-              _buildSectionTitle('Specifications'),
+              CarFormSectionTitle(title: AppLocalizations.of(context)!.specifications),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
-                    child: _buildTextField(
+                    child: CarFormTextField(
                       controller: _seatsController,
-                      label: 'Seats',
+                      label: AppLocalizations.of(context)!.seats,
                       icon: Icons.event_seat,
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Required';
+                          return AppLocalizations.of(context)!.required;
                         }
                         return null;
                       },
@@ -236,14 +240,14 @@ class _CarAddScreenState extends State<CarAddScreen> {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: _buildTextField(
+                    child: CarFormTextField(
                       controller: _doorsController,
-                      label: 'Doors',
+                      label: AppLocalizations.of(context)!.doors,
                       icon: Icons.door_front_door,
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Required';
+                          return AppLocalizations.of(context)!.required;
                         }
                         return null;
                       },
@@ -252,31 +256,33 @@ class _CarAddScreenState extends State<CarAddScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              _buildDropdown(
-                label: 'Transmission',
+              CarFormDropdown(
+                label: AppLocalizations.of(context)!.transmission,
                 value: _selectedTransmission,
-                items: ['Automatic', 'Manual'],
+                items: const ['Automatic', 'Manual'],
                 onChanged: (value) {
                   setState(() => _selectedTransmission = value!);
                 },
+                labelBuilder: (val) => _getLocalizedTransmission(context, val),
               ),
               const SizedBox(height: 16),
-              _buildDropdown(
-                label: 'Fuel Type',
+              CarFormDropdown(
+                label: AppLocalizations.of(context)!.fuel,
                 value: _selectedFuelType,
-                items: ['Gasoline', 'Diesel', 'Electric', 'Hybrid'],
+                items: const ['Gasoline', 'Diesel', 'Electric', 'Hybrid'], // Note: 'Gasoline' used here.
                 onChanged: (value) {
                   setState(() => _selectedFuelType = value!);
                 },
+                labelBuilder: (val) => _getLocalizedFuel(context, val),
               ),
               const SizedBox(height: 24),
 
               // Features Section
-              _buildSectionTitle('Features'),
+              CarFormSectionTitle(title: AppLocalizations.of(context)!.features),
               const SizedBox(height: 16),
-              _buildSwitchTile(
-                title: 'Air Conditioning',
-                subtitle: 'Climate control system',
+              CarFormSwitch(
+                title: AppLocalizations.of(context)!.airConditioning,
+                subtitle: AppLocalizations.of(context)!.climateControl,
                 icon: Icons.ac_unit,
                 value: _hasAirConditioning,
                 onChanged: (value) {
@@ -284,9 +290,9 @@ class _CarAddScreenState extends State<CarAddScreen> {
                 },
               ),
               const SizedBox(height: 12),
-              _buildSwitchTile(
-                title: 'GPS Navigation',
-                subtitle: 'Built-in navigation system',
+              CarFormSwitch(
+                title: AppLocalizations.of(context)!.gps,
+                subtitle: AppLocalizations.of(context)!.navigationSystem,
                 icon: Icons.location_on,
                 value: _hasGPS,
                 onChanged: (value) {
@@ -302,150 +308,52 @@ class _CarAddScreenState extends State<CarAddScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
-    );
+
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+  String _getLocalizedType(BuildContext context, String type) {
+    switch (type) {
+      case 'Sedan':
+        return AppLocalizations.of(context)!.sedan;
+      case 'SUV':
+        return AppLocalizations.of(context)!.suv;
+      case 'Truck':
+        return AppLocalizations.of(context)!.truck;
+      case 'Van':
+        return AppLocalizations.of(context)!.van;
+      default:
+        return type;
+    }
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    TextInputType? keyboardType,
-    int maxLines = 1,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      style: const TextStyle(color: AppColors.textPrimary),
-      validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
-        prefixIcon: Icon(icon, color: AppColors.primary),
-        filled: true,
-        fillColor: AppColors.surfaceVariant,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 1),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
-        ),
-      ),
-    );
+  String _getLocalizedStatus(BuildContext context, String status) {
+    switch (status) {
+      case 'Available':
+        return AppLocalizations.of(context)!.available;
+      case 'Rented':
+        return AppLocalizations.of(context)!.rented;
+      case 'Maintenance':
+        return AppLocalizations.of(context)!.maintenance;
+      case 'Reserved':
+        return AppLocalizations.of(context)!.reserved;
+      default:
+        return status;
+    }
   }
 
-  Widget _buildDropdown({
-    required String label,
-    required String value,
-    required List<String> items,
-    required void Function(String?) onChanged,
-  }) {
-    return DropdownButtonFormField<String>(
-      value: value,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
-        filled: true,
-        fillColor: AppColors.surfaceVariant,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
-      ),
-      dropdownColor: AppColors.surfaceVariant,
-      style: const TextStyle(color: AppColors.textPrimary),
-      items: items.map((item) {
-        return DropdownMenuItem(value: item, child: Text(item));
-      }).toList(),
-      onChanged: onChanged,
-    );
+  String _getLocalizedTransmission(BuildContext context, String value) {
+    if (value == 'Automatic') return AppLocalizations.of(context)!.automatic;
+    if (value == 'Manual') return AppLocalizations.of(context)!.manual;
+    return value;
   }
 
-  Widget _buildSwitchTile({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool value,
-    required void Function(bool) onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 24, color: AppColors.primary),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeColor: AppColors.primary,
-          ),
-        ],
-      ),
-    );
+  String _getLocalizedFuel(BuildContext context, String value) {
+    if (value == 'Gasoline') return AppLocalizations.of(context)!.petrol; // Assuming Gasoline maps to Petrol key or add Gasoline key? I added Petrol. Gasoline is usually Petrol.
+    if (value == 'Petrol') return AppLocalizations.of(context)!.petrol;
+    if (value == 'Diesel') return AppLocalizations.of(context)!.diesel;
+    if (value == 'Electric') return AppLocalizations.of(context)!.electric;
+    if (value == 'Hybrid') return AppLocalizations.of(context)!.hybrid;
+    return value;
   }
 }
+

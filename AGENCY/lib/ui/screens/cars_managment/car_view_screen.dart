@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
+import 'widgets/car_specs_widgets.dart';
+import 'widgets/status_badge.dart';
 
 class CarViewScreen extends StatelessWidget {
   final Map<String, dynamic> car;
@@ -21,9 +23,9 @@ class CarViewScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Car Details',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context)!.carDetails,
+          style: const TextStyle(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -88,29 +90,9 @@ class CarViewScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _getStatusColor(
-                            car['status'],
-                          ).withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: _getStatusColor(car['status']),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Text(
-                          car['status'],
-                          style: TextStyle(
-                            color: _getStatusColor(car['status']),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      CarStatusBadge(
+                        status: car['status'],
+                        isLarge: true,
                       ),
                     ],
                   ),
@@ -119,17 +101,17 @@ class CarViewScreen extends StatelessWidget {
                   // Type, Year, ID
                   Row(
                     children: [
-                      _buildInfoChip(
+                      CarSpecWidgets.buildInfoChip(
                         icon: Icons.category_outlined,
                         label: car['type'],
                       ),
                       const SizedBox(width: 12),
-                      _buildInfoChip(
+                      CarSpecWidgets.buildInfoChip(
                         icon: Icons.calendar_today,
                         label: '${car['year']}',
                       ),
                       const SizedBox(width: 12),
-                      _buildInfoChip(
+                      CarSpecWidgets.buildInfoChip(
                         icon: Icons.tag,
                         label: 'ID: ${car['id']}',
                       ),
@@ -150,20 +132,20 @@ class CarViewScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Column(
+                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Rental Price',
-                              style: TextStyle(
+                              AppLocalizations.of(context)!.rentalPrice,
+                              style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 14,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
-                              'Per Day',
-                              style: TextStyle(
+                              AppLocalizations.of(context)!.pricePerDay,
+                              style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),
@@ -184,9 +166,9 @@ class CarViewScreen extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // Description
-                  const Text(
-                    'Description',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context)!.description,
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -194,7 +176,8 @@ class CarViewScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    car['description'] ?? 'No description available.',
+                    car['description'] ??
+                        AppLocalizations.of(context)!.noDescription,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 15,
@@ -204,44 +187,48 @@ class CarViewScreen extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // Specifications
-                  const Text(
-                    'Specifications',
-                    style: TextStyle(
+                   Text(
+                    AppLocalizations.of(context)!.specifications,
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildSpecRow(
+                  CarSpecWidgets.buildSpecRow(
                     Icons.airline_seat_recline_normal,
-                    'Seats',
-                    '${specs['seats']} Passengers',
+                    AppLocalizations.of(context)!.seats,
+                    '${specs['seats']} ${AppLocalizations.of(context)!.passengers}',
                   ),
-                  _buildSpecRow(
+                  CarSpecWidgets.buildSpecRow(
                     Icons.door_front_door,
-                    'Doors',
-                    '${specs['doors']} Doors',
+                    AppLocalizations.of(context)!.doors,
+                    '${specs['doors']} ${AppLocalizations.of(context)!.doors}',
                   ),
-                  _buildSpecRow(
+                  CarSpecWidgets.buildSpecRow(
                     Icons.settings,
-                    'Transmission',
-                    specs['transmission'],
+                    AppLocalizations.of(context)!.transmission,
+                    _getLocalizedTransmission(context, specs['transmission']),
                   ),
-                  _buildSpecRow(
+                  CarSpecWidgets.buildSpecRow(
                     Icons.local_gas_station,
-                    'Fuel Type',
-                    specs['fuelType'],
+                    AppLocalizations.of(context)!.fuel,
+                    _getLocalizedFuel(context, specs['fuelType']),
                   ),
-                  _buildSpecRow(
+                  CarSpecWidgets.buildSpecRow(
                     Icons.ac_unit,
-                    'Air Conditioning',
-                    specs['airConditioning'] ? 'Available' : 'Not Available',
+                    AppLocalizations.of(context)!.airConditioning,
+                    specs['airConditioning']
+                        ? AppLocalizations.of(context)!.available
+                        : AppLocalizations.of(context)!.notAvailable,
                   ),
-                  _buildSpecRow(
+                  CarSpecWidgets.buildSpecRow(
                     Icons.location_on,
-                    'GPS Navigation',
-                    specs['gps'] ? 'Available' : 'Not Available',
+                    AppLocalizations.of(context)!.gps,
+                    specs['gps']
+                        ? AppLocalizations.of(context)!.available
+                        : AppLocalizations.of(context)!.notAvailable,
                   ),
                   const SizedBox(height: 32),
                 ],
@@ -260,85 +247,20 @@ class CarViewScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoChip({required IconData icon, required String label}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: AppColors.textSecondary),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+  String _getLocalizedTransmission(BuildContext context, String value) {
+    if (value == 'Automatic') return AppLocalizations.of(context)!.automatic;
+    if (value == 'Manual') return AppLocalizations.of(context)!.manual;
+    return value;
   }
 
-  Widget _buildSpecRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 22, color: AppColors.primary),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'Available':
-        return Colors.green;
-      case 'Rented':
-        return Colors.orange;
-      case 'Maintenance':
-        return Colors.red;
-      case 'Reserved':
-        return Colors.blue;
-      default:
-        return AppColors.textSecondary;
-    }
+  String _getLocalizedFuel(BuildContext context, String value) {
+    if (value == 'Petrol') return AppLocalizations.of(context)!.petrol;
+    if (value == 'Diesel') return AppLocalizations.of(context)!.diesel;
+    if (value == 'Electric') return AppLocalizations.of(context)!.electric;
+    if (value == 'Hybrid') return AppLocalizations.of(context)!.hybrid;
+    return value;
   }
 }
+

@@ -4,6 +4,10 @@ import 'dart:convert';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../routes/app_routes.dart';
+import 'widgets/car_card.dart';
+import 'widgets/car_filter_chip.dart';
+import 'widgets/empty_state.dart';
+import 'widgets/status_badge.dart';
 
 class CarManagementScreen extends StatefulWidget {
   const CarManagementScreen({super.key});
@@ -167,9 +171,9 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                         ),
                         child: Row(
                           children: [
-                            const Text(
-                              'Car Management',
-                              style: TextStyle(
+                            Text(
+                              AppLocalizations.of(context)!.carManagement,
+                              style: const TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -182,7 +186,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                                 color: AppColors.primary,
                               ),
                               onPressed: _toggleSearch,
-                              tooltip: 'Search',
+                              tooltip: AppLocalizations.of(context)!.searchCars,
                             ),
                             const SizedBox(width: 8),
                             IconButton(
@@ -202,7 +206,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                                   });
                                 }
                               },
-                              tooltip: 'Add New Car',
+                              tooltip: AppLocalizations.of(context)!.addCar,
                             ),
                           ],
                         ),
@@ -223,7 +227,8 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                                     color: AppColors.textPrimary,
                                   ),
                                   decoration: InputDecoration(
-                                    hintText: 'Search by car name...',
+                                    hintText: AppLocalizations.of(context)!
+                                        .searchCars,
                                     hintStyle: TextStyle(
                                       color: AppColors.textSecondary.withValues(
                                         alpha: 0.7,
@@ -261,10 +266,11 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: _buildFilterChip(
-                                        label: 'Type',
+                                    Expanded(
+                                      child: CarFilterChip(
+                                        label: AppLocalizations.of(context)!.type,
                                         value: _selectedType,
-                                        options: [
+                                        options: const [
                                           'All',
                                           'Sedan',
                                           'SUV',
@@ -274,14 +280,16 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                                         onChanged: (value) => setState(
                                           () => _selectedType = value,
                                         ),
+                                        labelBuilder: (val) =>
+                                            _getLocalizedType(context, val),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
-                                      child: _buildFilterChip(
-                                        label: 'Status',
+                                      child: CarFilterChip(
+                                        label: AppLocalizations.of(context)!.status,
                                         value: _selectedStatus,
-                                        options: [
+                                        options: const [
                                           'All',
                                           'Available',
                                           'Rented',
@@ -291,6 +299,8 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                                         onChanged: (value) => setState(
                                           () => _selectedStatus = value,
                                         ),
+                                        labelBuilder: (val) =>
+                                            _getLocalizedStatus(context, val),
                                       ),
                                     ),
                                   ],
@@ -315,7 +325,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
             child: Row(
               children: [
                 Text(
-                  '${_filteredCars.length} ${_filteredCars.length == 1 ? 'car' : 'cars'} found',
+                  AppLocalizations.of(context)!.carsFound(_filteredCars.length),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 14,
@@ -326,13 +336,46 @@ class _CarManagementScreenState extends State<CarManagementScreen>
           ),
           // Car List
           Expanded(
+          Expanded(
             child: _filteredCars.isEmpty
-                ? _buildEmptyState()
+                ? const EmptyCarListState()
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: _filteredCars.length,
                     itemBuilder: (context, index) {
-                      return _buildCarCard(_filteredCars[index]);
+                      final car = _filteredCars[index];
+                      return CarCard(
+                        car: car,
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            '/car-view',
+                            arguments: car,
+                          );
+                        },
+                        onEdit: () async {
+                            final result = await Navigator.pushNamed(
+                              context,
+                              '/car-edit',
+                              arguments: car,
+                            );
+                            if (result != null) {
+                              setState(() {
+                                // Update the car in the list
+                                final index = _cars.indexWhere(
+                                  (c) => c['id'] == car['id'],
+                                );
+                                if (index != -1) {
+                                  _cars[index] = result as Map<String, dynamic>;
+                                }
+                              });
+                            }
+                        },
+                        onDelete: () {
+                          _showDeleteDialog(car);
+                        },
+                        onLongPress: () => _showStatusChangeDialog(car),
+                      );
                     },
                   ),
           ),
@@ -344,412 +387,7 @@ class _CarManagementScreenState extends State<CarManagementScreen>
     );
   }
 
-  Widget _buildFilterChip({
-    required String label,
-    required String value,
-    required List<String> options,
-    required ValueChanged<String> onChanged,
-  }) {
-    return PopupMenuButton<String>(
-      onSelected: onChanged,
-      color: AppColors.surfaceVariant,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                value == 'All' ? label : value,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const Icon(
-              Icons.arrow_drop_down,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-      itemBuilder: (context) => options.map((option) {
-        return PopupMenuItem<String>(
-          value: option,
-          child: Text(
-            option,
-            style: TextStyle(
-              color: option == value
-                  ? AppColors.primary
-                  : AppColors.textPrimary,
-              fontWeight: option == value ? FontWeight.w600 : FontWeight.normal,
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
 
-  Widget _buildCarCard(Map<String, dynamic> car) {
-    final statusColor = _getStatusColor(car['status']);
-    final pricing = car['pricing'] as Map<String, dynamic>;
-    final pricePerDay = pricing['pricePerDay'];
-
-    return GestureDetector(
-      onLongPress: () => _showStatusChangeDialog(car),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.textSecondary.withValues(alpha: 0.1),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              // Two Column Layout: Image | Car Info
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Column: Car Image
-                  Expanded(
-                    flex: 2,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Stack(
-                        children: [
-                          Container(
-                            height: 140,
-                            width: double.infinity,
-                            color: AppColors.surfaceVariant,
-                            child:
-                                car['imageUrl'] != null &&
-                                    car['imageUrl'].toString().isNotEmpty
-                                ? Image.network(
-                                    car['imageUrl'],
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Icon(
-                                        Icons.directions_car,
-                                        size: 60,
-                                        color: AppColors.textSecondary
-                                            .withValues(alpha: 0.3),
-                                      );
-                                    },
-                                    loadingBuilder:
-                                        (context, child, loadingProgress) {
-                                          if (loadingProgress == null)
-                                            return child;
-                                          return Center(
-                                            child: CircularProgressIndicator(
-                                              color: AppColors.primary,
-                                              value:
-                                                  loadingProgress
-                                                          .expectedTotalBytes !=
-                                                      null
-                                                  ? loadingProgress
-                                                            .cumulativeBytesLoaded /
-                                                        loadingProgress
-                                                            .expectedTotalBytes!
-                                                  : null,
-                                            ),
-                                          );
-                                        },
-                                  )
-                                : Icon(
-                                    Icons.directions_car,
-                                    size: 60,
-                                    color: AppColors.textSecondary.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                  ),
-                          ),
-                          // Status Badge
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusColor.withValues(alpha: 0.9),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Text(
-                                car['status'],
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  // Right Column: Car Details (Vertical Layout)
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Car Name
-                        Text(
-                          car['name'],
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 8),
-                        // Type and Year
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.category_outlined,
-                              size: 14,
-                              color: AppColors.textSecondary.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              car['type'],
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Icon(
-                              Icons.calendar_today,
-                              size: 14,
-                              color: AppColors.textSecondary.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${car['year']}',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        // ID (instead of license plate from JSON)
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.tag,
-                              size: 14,
-                              color: AppColors.textSecondary.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'ID: ${car['id']}',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        // Price
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '\$$pricePerDay/day',
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Action Buttons Row
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildActionButton(
-                      icon: Icons.visibility_outlined,
-                      label: 'View',
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/car-view',
-                          arguments: car,
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildActionButton(
-                      icon: Icons.edit_outlined,
-                      label: 'Edit',
-                      onTap: () async {
-                        final result = await Navigator.pushNamed(
-                          context,
-                          '/car-edit',
-                          arguments: car,
-                        );
-                        if (result != null) {
-                          setState(() {
-                            // Update the car in the list
-                            final index = _cars.indexWhere(
-                              (c) => c['id'] == car['id'],
-                            );
-                            if (index != -1) {
-                              _cars[index] = result as Map<String, dynamic>;
-                            }
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildActionButton(
-                      icon: Icons.delete_outline,
-                      label: 'Delete',
-                      isDestructive: true,
-                      onTap: () {
-                        _showDeleteDialog(car);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-    bool isDestructive = false,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: isDestructive
-              ? AppColors.error.withValues(alpha: 0.1)
-              : AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: isDestructive ? AppColors.error : AppColors.primary,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: isDestructive ? AppColors.error : AppColors.textPrimary,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.search_off,
-            size: 64,
-            color: AppColors.textSecondary.withValues(alpha: 0.3),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No cars found',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Try adjusting your filters',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'Available':
-        return Colors.green;
-      case 'Rented':
-        return Colors.orange;
-      case 'Maintenance':
-        return Colors.red;
-      case 'Reserved':
-        return Colors.blue;
-      default:
-        return AppColors.textSecondary;
-    }
-  }
 
   void _showStatusChangeDialog(Map<String, dynamic> car) {
     showDialog(
@@ -757,16 +395,17 @@ class _CarManagementScreenState extends State<CarManagementScreen>
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Change Status',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          AppLocalizations.of(context)!.changeStatus,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Change status for ${car['name']}',
+              AppLocalizations.of(context)!
+                  .changeStatusFor(car['name']),
               style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
@@ -778,10 +417,10 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                   isCurrentStatus
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
-                  color: _getStatusColor(status),
+                  color: CarStatusBadge.getColor(status),
                 ),
                 title: Text(
-                  status,
+                  _getLocalizedStatus(context, status),
                   style: TextStyle(
                     color: isCurrentStatus
                         ? AppColors.primary
@@ -798,7 +437,8 @@ class _CarManagementScreenState extends State<CarManagementScreen>
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Status changed to $status'),
+                      content: Text(
+                          AppLocalizations.of(context)!.statusUpdateSuccess),
                       backgroundColor: _getStatusColor(status),
                     ),
                   );
@@ -810,11 +450,47 @@ class _CarManagementScreenState extends State<CarManagementScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
         ],
       ),
     );
+  }
+
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+  String _getLocalizedType(BuildContext context, String type) {
+    switch (type) {
+      case 'Sedan':
+        return AppLocalizations.of(context)!.sedan;
+      case 'SUV':
+        return AppLocalizations.of(context)!.suv;
+      case 'Truck':
+        return AppLocalizations.of(context)!.truck;
+      case 'Van':
+        return AppLocalizations.of(context)!.van;
+      case 'All':
+        return AppLocalizations.of(context)!.allCars;
+      default:
+        return type;
+    }
+  }
+
+  String _getLocalizedStatus(BuildContext context, String status) {
+    switch (status) {
+      case 'Available':
+        return AppLocalizations.of(context)!.available;
+      case 'Rented':
+        return AppLocalizations.of(context)!.rented;
+      case 'Maintenance':
+        return AppLocalizations.of(context)!.maintenance;
+      case 'Reserved':
+        return AppLocalizations.of(context)!.reserved;
+      case 'All':
+        return AppLocalizations.of(context)!.allCars;
+      default:
+        return status;
+    }
   }
 
   void _showDeleteDialog(Map<String, dynamic> car) {
@@ -823,18 +499,18 @@ class _CarManagementScreenState extends State<CarManagementScreen>
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Delete Car',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          AppLocalizations.of(context)!.deleteCar,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Text(
-          'Are you sure you want to delete ${car['name']}? This action cannot be undone.',
+          AppLocalizations.of(context)!.deleteCarConfirmation,
           style: const TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () {
@@ -844,16 +520,17 @@ class _CarManagementScreenState extends State<CarManagementScreen>
               });
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('${car['name']} deleted'),
+                  content: Text(AppLocalizations.of(context)!.carDeletedSuccess),
                   backgroundColor: AppColors.error,
                 ),
               );
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context)!.deleteCar),
           ),
         ],
       ),
     );
   }
 }
+

@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
           return BlocBuilder<LocaleCubit, LocaleState>(
             builder: (context, localeState) {
               return MaterialApp(
-                title: 'Car Rental Agency',
+                onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
                 debugShowCheckedModeBanner: false,
                 theme: themeState.lightTheme,
                 darkTheme: themeState.darkTheme,
