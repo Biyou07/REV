@@ -13,7 +13,9 @@ class CheckoutScreen extends StatefulWidget {
   final String heroTag;
   final String provider;
   final double rating;
-  final int carId; // Car ID for rental creation
+  final String carId; // Car ID for rental creation
+  final List<String> availablePickupLocations;
+  final List<String> availableReturnLocations;
 
   const CheckoutScreen({
     super.key,
@@ -24,6 +26,8 @@ class CheckoutScreen extends StatefulWidget {
     this.provider = 'Provider',
     this.rating = 0.0,
     required this.carId,
+    this.availablePickupLocations = const [],
+    this.availableReturnLocations = const [],
   });
 
   @override
@@ -36,17 +40,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _pickupLocation;
   String? _returnLocation;
   bool _isProcessing = false;
-
-  final List<String> _locations = [
-    'Algiers Airport',
-    'Oran City Center',
-    'Constantine Downtown',
-    'Annaba Marina',
-    'Tlemcen Station',
-    'Bejaia Port',
-    'Setif Center',
-    'Mostaganem Beach',
-  ];
 
   int get _numberOfDays {
     if (_pickupDate == null || _returnDate == null) return 0;
@@ -198,9 +191,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Expanded(
                 child: ListView.builder(
                   shrinkWrap: true,
-                  itemCount: _locations.length,
+                  itemCount: isPickup
+                      ? widget.availablePickupLocations.length
+                      : widget.availableReturnLocations.length,
                   itemBuilder: (context, index) {
-                    final location = _locations[index];
+                    final location = isPickup
+                        ? widget.availablePickupLocations[index]
+                        : widget.availableReturnLocations[index];
                     final isSelected = isPickup
                         ? _pickupLocation == location
                         : _returnLocation == location;

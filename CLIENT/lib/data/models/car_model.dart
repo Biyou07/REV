@@ -2,7 +2,7 @@ import 'dart:convert';
 
 /// Car Preview Model - lightweight model for home screen listings
 class CarPreview {
-  final int id;
+  final String id;
   final String brand;
   final String model;
   final int year;
@@ -46,7 +46,7 @@ class CarPreview {
     }
 
     return CarPreview(
-      id: row['id'] as int,
+      id: row['id'].toString(),
       brand: row['brand'] as String,
       model: row['model'] as String,
       year: row['year'] as int,
@@ -58,12 +58,28 @@ class CarPreview {
       numReviews: row['reviews_count'] as int,
     );
   }
+
+  /// Factory constructor to create from API JSON response
+  factory CarPreview.fromJson(Map<String, dynamic> json) {
+    return CarPreview(
+      id: json['id'] as String,
+      brand: json['brand'] as String,
+      model: json['model'] as String,
+      year: (json['year'] as num?)?.toInt() ?? 0,
+      category: json['category'] as String,
+      mainImage: json['main_image'] as String?,
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      numOfDays: (json['numOfDays'] as num?)?.toInt() ?? 1,
+      avgRating: (json['average_rating'] as num?)?.toDouble() ?? 0.0,
+      numReviews: (json['reviews_count'] as num?)?.toInt() ?? 0,
+    );
+  }
 }
 
 /// Car Details Model - full details from the database
 class CarDetails {
-  final int id;
-  final int agencyId;
+  final String id;
+  final String agencyId;
   final String mainImage;
   final String agencyName;
   final String category;
@@ -85,6 +101,10 @@ class CarDetails {
   final double averageRating;
   final int reviewsCount;
 
+  /// Location fields
+  final List<String> availablePickupLocations;
+  final List<String> availableReturnLocations;
+
   CarDetails({
     required this.id,
     required this.agencyId,
@@ -105,6 +125,8 @@ class CarDetails {
     this.description,
     required this.averageRating,
     required this.reviewsCount,
+    this.availablePickupLocations = const [],
+    this.availableReturnLocations = const [],
   });
 
   /// Factory constructor to create from a database row
@@ -126,8 +148,8 @@ class CarDetails {
     }
 
     return CarDetails(
-      id: row['id'] as int,
-      agencyId: row['agency_id'] as int,
+      id: row['id'].toString(),
+      agencyId: row['agency_id'].toString(),
       mainImage: row['main_image'] as String? ?? '',
       agencyName: row['agency_name'] as String? ?? 'Unknown Agency',
       category: row['category'] as String,
@@ -145,6 +167,49 @@ class CarDetails {
       description: row['description'] as String?,
       averageRating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: row['reviews_count'] as int? ?? 0,
+    );
+  }
+
+  /// Factory constructor to create from API JSON response
+  factory CarDetails.fromJson(Map<String, dynamic> json) {
+    // Parse location arrays from JSONB
+    List<String> pickupLocations = [];
+    List<String> returnLocations = [];
+
+    if (json['available_pickup_locations'] != null) {
+      pickupLocations = (json['available_pickup_locations'] as List<dynamic>)
+          .map((e) => e.toString())
+          .toList();
+    }
+
+    if (json['available_return_locations'] != null) {
+      returnLocations = (json['available_return_locations'] as List<dynamic>)
+          .map((e) => e.toString())
+          .toList();
+    }
+
+    return CarDetails(
+      id: json['id'] as String,
+      agencyId: json['agency_id'] as String,
+      mainImage: json['main_image'] as String? ?? '',
+      agencyName: json['agency_name'] as String? ?? 'Unknown Agency',
+      category: json['category'] as String,
+      type: json['type'] as String?,
+      brand: json['brand'] as String,
+      model: json['model'] as String,
+      year: (json['year'] as num?)?.toInt(),
+      transmission: json['transmission'] as String?,
+      fuelType: json['fuel_type'] as String?,
+      seats: (json['seats'] as num?)?.toInt(),
+      doors: (json['doors'] as num?)?.toInt(),
+      color: json['color'] as String?,
+      numOfDays: (json['numOfDays'] as num?)?.toInt() ?? 1,
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      description: json['description'] as String?,
+      averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0.0,
+      reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,
+      availablePickupLocations: pickupLocations,
+      availableReturnLocations: returnLocations,
     );
   }
 }

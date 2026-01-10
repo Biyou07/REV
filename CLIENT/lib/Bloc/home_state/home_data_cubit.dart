@@ -1,18 +1,22 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'home_data_state.dart';
-import '../../data/repos/car_repository.dart';
+import '../../data/repos/api/cars_repository_api.dart';
 import '../../data/models/car_model.dart';
 
 class HomeDataCubit extends Cubit<HomeDataState> {
-  final CarRepository carRepository;
+  final CarsRepositoryApi carsRepository;
 
-  HomeDataCubit({required this.carRepository}) : super(HomeDataState.initial());
+  HomeDataCubit({required this.carsRepository})
+      : super(HomeDataState.initial());
 
   /// Load cars for a specific category
   /// [category] required category name
   Future<void> loadCars({
     required String category,
   }) async {
+    print('\n🎯 CUBIT: HomeDataCubit.loadCars() called');
+    print('📂 Category: $category');
+
     emit(state.copyWithCategory(
       category,
       isLoading: true,
@@ -20,9 +24,11 @@ class HomeDataCubit extends Cubit<HomeDataState> {
     ));
 
     try {
-      final cars = await carRepository.getCarsForHome(
+      print('📞 Calling carsRepository.getCars(category: $category)...');
+      final cars = await carsRepository.getCars(
         category: category,
       );
+      print('✅ CUBIT: Received ${cars.length} cars from repository');
 
       emit(state.copyWithCategory(
         category,
@@ -31,6 +37,9 @@ class HomeDataCubit extends Cubit<HomeDataState> {
         hasError: false,
       ));
     } catch (error) {
+      print('❌ CUBIT ERROR: Failed to load cars - $error');
+      print('Stack trace: ${StackTrace.current}');
+
       emit(state.copyWithCategory(
         category,
         isLoading: false,
@@ -41,7 +50,8 @@ class HomeDataCubit extends Cubit<HomeDataState> {
 
   /// Load initial cars for all categories (when selectedCategory is 'all')
   Future<void> loadAllCategories() async {
-    final categories = CarRepository.homeCategories;
+    print('\n🎯 CUBIT: HomeDataCubit.loadAllCategories() called');
+    final categories = CarsRepositoryApi.homeCategories;
     for (final category in categories) {
       await loadCars(category: category);
     }

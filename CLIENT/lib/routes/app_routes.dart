@@ -69,7 +69,7 @@ class AppRoutes {
 
       case carDetails:
         final args = settings.arguments;
-        if (args is int) {
+        if (args is String) {
           return MaterialPageRoute(
             builder: (_) => CarDetailsScreen(
               carId: args,
@@ -78,7 +78,14 @@ class AppRoutes {
             settings: settings,
           );
         }
-        throw ArgumentError('Car ID (int) required for car details');
+        // Fallback for backward compatibility - shouldn't happen with UUIDs
+        return MaterialPageRoute(
+          builder: (_) => CarDetailsScreen(
+            carId: args.toString(),
+            heroTag: 'car',
+          ),
+          settings: settings,
+        );
 
       case myFavorites:
         return MaterialPageRoute(

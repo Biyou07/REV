@@ -36,18 +36,62 @@ class FavoritesRepository {
     }
   }
 
-  // Get all favorite car IDs for a user
+  // Get all favorite cars with full details for a user
   async getFavorites(userId) {
     const query = `
-      SELECT car_id, created_at
-      FROM favorites
-      WHERE user_id = $1
-      ORDER BY created_at DESC
+      SELECT 
+        f.car_id,
+        f.created_at,
+        c.id,
+        c.brand,
+        c.model,
+        c.year,
+        c.category,
+        c.pricing,
+        c.average_rating,
+        c.reviews_count,
+        (
+          SELECT ci.image_url
+          FROM car_images ci
+          WHERE ci.car_id = c.id AND ci.is_main = true
+          LIMIT 1
+        ) as main_image
+      FROM favorites f
+      JOIN cars c ON f.car_id = c.id
+      WHERE f.user_id = $1
+      ORDER BY f.created_at DESC
     `;
 
     try {
       const result = await pool.query(query, [userId]);
-      return result.rows;
+
+      // Transform data to match frontend expectations
+      return result.rows.map((row) => {
+        // Parse pricing (JSONB automatically parsed by PostgreSQL)
+        let numOfDays = 1;
+        let price = 0.0;
+
+        if (row.pricing) {
+          const pricing = row.pricing;
+          numOfDays = pricing.numOfDays || 1;
+          price = pricing.price || 0.0;
+        }
+
+        return {
+          car_id: row.car_id,
+          created_at: row.created_at,
+          id: row.id,
+          brand: row.brand,
+          model: row.model,
+          year: row.year,
+          category: row.category,
+          numOfDays,
+          price,
+          average_rating: row.average_rating || 0,
+          reviews_count: row.reviews_count || 0,
+          main_image: row.main_image,
+        };
+      });
     } catch (error) {
       throw error;
     }

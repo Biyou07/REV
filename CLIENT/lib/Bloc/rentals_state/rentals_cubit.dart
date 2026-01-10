@@ -41,7 +41,7 @@ class RentalsCubit extends Cubit<RentalsState> {
 
   /// Add a new rental
   Future<void> addRental({
-    required int carId,
+    required String carId,
     required DateTime startDate,
     required DateTime endDate,
     required double price,
@@ -73,7 +73,7 @@ class RentalsCubit extends Cubit<RentalsState> {
   }
 
   /// Delete a rental
-  Future<void> deleteRental(int rentalId) async {
+  Future<void> deleteRental(String rentalId) async {
     try {
       await rentalsRepository.deleteRental(rentalId);
 
@@ -87,7 +87,7 @@ class RentalsCubit extends Cubit<RentalsState> {
   }
 
   /// Update rental status
-  Future<void> updateRentalStatus(int rentalId, RentalStatus status) async {
+  Future<void> updateRentalStatus(String rentalId, RentalStatus status) async {
     try {
       final statusString = Rental.statusToString(status);
       await rentalsRepository.updateRentalStatus(rentalId, statusString);
@@ -102,12 +102,12 @@ class RentalsCubit extends Cubit<RentalsState> {
   }
 
   /// Complete a rental (change status to completed)
-  Future<void> completeRental(int rentalId) async {
+  Future<void> completeRental(String rentalId) async {
     await updateRentalStatus(rentalId, RentalStatus.completed);
   }
 
   /// Cancel a rental (change status to cancelled)
-  Future<void> cancelRental(int rentalId) async {
+  Future<void> cancelRental(String rentalId) async {
     await updateRentalStatus(rentalId, RentalStatus.cancelled);
   }
 

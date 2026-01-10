@@ -12,9 +12,14 @@ class RentalsController {
         end_date,
         total_price,
         pickup_location,
-        dropoff_location,
+        return_location,
       } = req.body;
       const customerId = req.user.id; // From JWT token
+
+      console.log(`🚗 CREATE RENTAL - userId: ${customerId}, carId: ${car_id}`);
+      console.log(`📅 Dates: ${start_date} to ${end_date}`);
+      console.log(`💰 Total Price: ${total_price}`);
+      console.log(`📍 Pickup: ${pickup_location}, Return: ${return_location}`);
 
       // Validate required fields
       if (!car_id || !start_date || !end_date || !total_price) {
@@ -30,10 +35,12 @@ class RentalsController {
         startDate: start_date,
         endDate: end_date,
         totalPrice: total_price,
-        status: "active",
+        status: "pending_approval",
         pickupLocation: pickup_location,
-        dropoffLocation: dropoff_location,
+        returnLocation: return_location,
       });
+
+      console.log(`✅ RENTAL CREATED:`, rental);
 
       res.status(201).json({
         success: true,
@@ -41,6 +48,7 @@ class RentalsController {
         rental,
       });
     } catch (error) {
+      console.error("❌ ERROR creating rental:", error);
       next(error);
     }
   }
@@ -51,13 +59,18 @@ class RentalsController {
     try {
       const userId = req.user.id;
 
+      console.log(`📋 GET RENTALS - userId: ${userId}`);
+
       const rentals = await rentalsRepository.getRentalsByUserId(userId);
+
+      console.log(`✅ FOUND ${rentals.length} RENTALS`);
 
       res.status(200).json({
         success: true,
         rentals,
       });
     } catch (error) {
+      console.error("❌ ERROR getting rentals:", error);
       next(error);
     }
   }
@@ -68,9 +81,12 @@ class RentalsController {
     try {
       const { id } = req.params;
 
+      console.log(`🔍 GET RENTAL BY ID - rentalId: ${id}`);
+
       const rental = await rentalsRepository.getRentalById(id);
 
       if (!rental) {
+        console.log("⚠️ RENTAL NOT FOUND");
         return res.status(404).json({
           success: false,
           message: "Rental not found",
@@ -79,17 +95,21 @@ class RentalsController {
 
       // Verify ownership
       if (rental.customer_id !== req.user.id) {
+        console.log("⚠️ ACCESS DENIED - User does not own this rental");
         return res.status(403).json({
           success: false,
           message: "Access denied",
         });
       }
 
+      console.log(`✅ RENTAL LOADED:`, rental);
+
       res.status(200).json({
         success: true,
         rental,
       });
     } catch (error) {
+      console.error("❌ ERROR getting rental:", error);
       next(error);
     }
   }
@@ -101,6 +121,10 @@ class RentalsController {
       const { id } = req.params;
       const { status } = req.body;
 
+      console.log(
+        `🔄 UPDATE RENTAL STATUS - rentalId: ${id}, newStatus: ${status}`
+      );
+
       if (!status) {
         return res.status(400).json({
           success: false,
@@ -111,6 +135,7 @@ class RentalsController {
       // Get rental to verify ownership
       const rental = await rentalsRepository.getRentalById(id);
       if (!rental) {
+        console.log("⚠️ RENTAL NOT FOUND");
         return res.status(404).json({
           success: false,
           message: "Rental not found",
@@ -118,6 +143,7 @@ class RentalsController {
       }
 
       if (rental.customer_id !== req.user.id) {
+        console.log("⚠️ ACCESS DENIED - User does not own this rental");
         return res.status(403).json({
           success: false,
           message: "Access denied",
@@ -126,12 +152,15 @@ class RentalsController {
 
       const updated = await rentalsRepository.updateRentalStatus(id, status);
 
+      console.log(`✅ RENTAL STATUS UPDATED:`, updated);
+
       res.status(200).json({
         success: true,
         message: "Rental status updated",
         rental: updated,
       });
     } catch (error) {
+      console.error("❌ ERROR updating rental status:", error);
       next(error);
     }
   }
@@ -149,6 +178,46 @@ class RentalsController {
         rentals,
       });
     } catch (error) {
+      next(error);
+    }
+  }
+
+  // DELETE /api/client/rentals/:id
+  // Delete a rental
+  async deleteRental(req, res, next) {
+    try {
+      const { id } = req.params;
+
+      console.log(`🗑️ DELETE RENTAL - rentalId: ${id}`);
+
+      // Get rental to verify ownership
+      const rental = await rentalsRepository.getRentalById(id);
+      if (!rental) {
+        console.log("⚠️ RENTAL NOT FOUND");
+        return res.status(404).json({
+          success: false,
+          message: "Rental not found",
+        });
+      }
+
+      if (rental.customer_id !== req.user.id) {
+        console.log("⚠️ ACCESS DENIED - User does not own this rental");
+        return res.status(403).json({
+          success: false,
+          message: "Access denied",
+        });
+      }
+
+      await rentalsRepository.deleteRental(id);
+
+      console.log(`✅ RENTAL DELETED: ${id}`);
+
+      res.status(200).json({
+        success: true,
+        message: "Rental deleted successfully",
+      });
+    } catch (error) {
+      console.error("❌ ERROR deleting rental:", error);
       next(error);
     }
   }

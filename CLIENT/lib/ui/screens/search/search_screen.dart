@@ -5,7 +5,7 @@ import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../Bloc/home_state/home_data_state.dart';
 import '../../../Bloc/search_cubit/search_cubit.dart';
 import '../../../Bloc/search_cubit/search_state.dart';
-import '../../../data/datasources/local/database_service.dart';
+import '../../../data/repos/api/cars_repository_api.dart';
 import '../../controllers/home_controllers/home_car_card_controller.dart';
 import 'widgets/search_input.dart';
 import 'widgets/filters_section.dart';
@@ -48,9 +48,7 @@ class _SearchScreenState extends State<SearchScreen> {
       providers: [
         BlocProvider(
           create: (context) {
-            final dbService = DatabaseService();
-            dbService.initialize();
-            return HomeDataCubit(carRepository: dbService.cars)
+            return HomeDataCubit(carsRepository: CarsRepositoryApi())
               ..loadAllCategories();
           },
         ),
