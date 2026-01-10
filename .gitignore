@@ -39,14 +39,15 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Platform-specific build directories at root level
-# These are NOT part of CLIENT or AGENCY apps
-/android/
-/ios/
-/linux/
-/macos/
-/windows/
-/web/
+# Platform-specific directories (ignored everywhere)
+android/
+ios/
+linux/
+macos/
+windows/
+web/
+
+# Root level ignores
 /lib/
 
 # Android build artifacts (for CLIENT and AGENCY)
