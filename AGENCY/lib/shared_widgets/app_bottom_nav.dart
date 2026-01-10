@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../routes/app_routes.dart';
+import '../../generated/l10n/app_localizations.dart';
 import 'nav_item.dart';
 
 class AppBottomNavBar extends StatelessWidget {
@@ -33,6 +34,7 @@ class AppBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color:
@@ -54,13 +56,13 @@ class AppBottomNavBar extends StatelessWidget {
             children: [
               NavItem(
                 icon: Icons.home, // or Icons.home_outlined for unselected
-                label: 'home',
+                label: l10n.home,
                 isSelected: currentIndex == 0,
                 onTap: () => _navigate(context, 0),
               ),
               NavItem(
                 icon: Icons.dashboard, // or Icons.dashboard_outlined
-                label: 'dashboard',
+                label: l10n.dashboard,
                 isSelected: currentIndex == 1,
                 onTap: () => _navigate(context, 1),
               ),
@@ -72,13 +74,13 @@ class AppBottomNavBar extends StatelessWidget {
                 // OR: currentIndex == 2 ? Icons.request_page : Icons.request_page_outlined
                 // OR: currentIndex == 2 ? Icons.description : Icons.description_outlined
                 // OR: currentIndex == 2 ? Icons.assignment : Icons.assignment_outlined
-                label: 'requests',
+                label: l10n.requests,
                 isSelected: currentIndex == 2,
                 onTap: () => _navigate(context, 2),
               ),
               NavItem(
                 icon: Icons.person, // or Icons.person_outlined
-                label: 'profile',
+                label: l10n.profile,
                 isSelected: currentIndex == 3,
                 onTap: () => _navigate(context, 3),
               ),

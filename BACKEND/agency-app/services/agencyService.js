@@ -48,7 +48,7 @@ const updateAgencyProfile = async (userId, data) => {
   const { first_name, last_name, email, phone, agency_name, address } = data;
 
   // Start transaction
-  const client = await db.pool.connect();
+  const client = await db.connect();
 
   try {
     await client.query("BEGIN");

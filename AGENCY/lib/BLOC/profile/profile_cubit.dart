@@ -26,14 +26,36 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  void toggleEdit() {
-    emit(state.copyWith(isEditing: !state.isEditing));
+  void startEditing() {
+    emit(state.copyWith(isEditing: true));
   }
 
-  Future<void> updateProfile(AgencyProfile updatedProfile) async {
+  void cancelEditing() {
+    emit(state.copyWith(isEditing: false));
+  }
+
+  Future<void> updateProfile({
+    String? firstName,
+    String? lastName,
+    String? agencyName,
+    String? email,
+    String? phone,
+    String? address,
+  }) async {
+    if (state.profile == null) return;
+
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
+      final updatedProfile = state.profile!.copyWith(
+        firstName: firstName,
+        lastName: lastName,
+        agencyName: agencyName,
+        email: email,
+        phone: phone,
+        address: address,
+      );
+
       final profile = await _repository.updateAgencyProfile(updatedProfile);
 
       emit(
@@ -53,10 +75,24 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(state.copyWith(isChangingPassword: !state.isChangingPassword));
   }
 
-  Future<void> changePassword({
+  void startChangingPassword() {
+    emit(state.copyWith(isChangingPassword: true));
+  }
+
+  void cancelChangingPassword() {
+    emit(state.copyWith(isChangingPassword: false));
+  }
+
+  Future<bool> changePassword({
     required String currentPassword,
     required String newPassword,
+    required String confirmPassword,
   }) async {
+    if (newPassword != confirmPassword) {
+      emit(state.copyWith(error: "Passwords do not match"));
+      return false;
+    }
+
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
@@ -72,6 +108,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           passwordData: {'success': true},
         ),
       );
+      return true;
     } catch (e) {
       emit(
         state.copyWith(
@@ -80,6 +117,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           passwordData: {'success': false},
         ),
       );
+      return false;
     }
   }
 }

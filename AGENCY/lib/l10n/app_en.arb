@@ -126,6 +126,7 @@
     "agencyDetails": "Agency Details",
     "license": "License",
     "statistics": "Statistics",
+    "averageRating": "Average Rating",
     "reviews": "Reviews",
     "security": "Security",
     "changePassword": "Change Password",
@@ -155,6 +156,7 @@
     "followSystemSetting": "Follow system setting",
     
     "@_COMMON": {},
+    "home": "Home",
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",
@@ -172,6 +174,7 @@
     "filter": "Filter",
     "sort": "Sort",
     "noDataAvailable": "No data available",
+    "fieldRequired": "This field is required",
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again"
 }

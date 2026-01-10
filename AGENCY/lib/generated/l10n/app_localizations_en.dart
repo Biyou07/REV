@@ -337,6 +337,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statistics => 'Statistics';
 
   @override
+  String get averageRating => 'Average Rating';
+
+  @override
   String get reviews => 'Reviews';
 
   @override
@@ -412,6 +415,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followSystemSetting => 'Follow system setting';
 
   @override
+  String get home => 'Home';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
@@ -461,6 +467,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noDataAvailable => 'No data available';
+
+  @override
+  String get fieldRequired => 'This field is required';
 
   @override
   String get somethingWentWrong => 'Something went wrong';

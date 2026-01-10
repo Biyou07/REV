@@ -718,6 +718,12 @@ abstract class AppLocalizations {
   /// **'Statistics'**
   String get statistics;
 
+  /// No description provided for @averageRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Rating'**
+  String get averageRating;
+
   /// No description provided for @reviews.
   ///
   /// In en, this message translates to:
@@ -868,6 +874,12 @@ abstract class AppLocalizations {
   /// **'Follow system setting'**
   String get followSystemSetting;
 
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
@@ -969,6 +981,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No data available'**
   String get noDataAvailable;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get fieldRequired;
 
   /// No description provided for @somethingWentWrong.
   ///

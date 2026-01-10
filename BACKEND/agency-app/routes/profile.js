@@ -2,10 +2,10 @@
 const express = require("express");
 const router = express.Router();
 const agencyController = require("../controllers/agencyController");
-const authMiddleware = require("../middlewares/authMiddleware");
+const { authenticate } = require("../middlewares/auth");
 
 // All routes require authentication
-router.use(authMiddleware);
+router.use(authenticate);
 
 // GET /api/agency/profile - Get current agency profile
 router.get("/", agencyController.getProfile);

@@ -337,6 +337,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statistics => 'Statistiques';
 
   @override
+  String get averageRating => 'Note moyenne';
+
+  @override
   String get reviews => 'Avis';
 
   @override
@@ -414,6 +417,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get followSystemSetting => 'Suivre les paramètres du système';
 
   @override
+  String get home => 'Accueil';
+
+  @override
   String get cancel => 'Annuler';
 
   @override
@@ -463,6 +469,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noDataAvailable => 'Aucune donnée disponible';
+
+  @override
+  String get fieldRequired => 'Ce champ est requis';
 
   @override
   String get somethingWentWrong => 'Quelque chose s\'est mal passé';

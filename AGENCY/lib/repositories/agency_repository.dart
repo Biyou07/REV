@@ -31,14 +31,14 @@ class MockAgencyRepository implements AgencyRepository {
   // Mock data
   AgencyProfile _currentProfile = AgencyProfile(
     id: 'agency-123',
-    name: 'Luxury Car Rentals',
+    firstName: 'Ahmed',
+    lastName: 'Benali',
+    agencyName: 'Luxury Car Rentals',
     email: 'info@luxuryrentals.com',
     phone: '+213 555 123 456',
     address: '123 Didouche Mourad St, Algiers',
     averageRating: 4.8,
     reviewsCount: 156,
-    imageUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400',
-    licenseNumber: 'AG-2024-001',
   );
 
   @override
@@ -49,10 +49,11 @@ class MockAgencyRepository implements AgencyRepository {
   }
 
   @override
-  Future<void> updateAgencyProfile(AgencyProfile profile) async {
+  Future<AgencyProfile> updateAgencyProfile(AgencyProfile profile) async {
     await Future.delayed(const Duration(milliseconds: 1000));
     _currentProfile = profile;
     // In a real app, we would send the update to the backend here
+    return _currentProfile;
   }
 
   @override

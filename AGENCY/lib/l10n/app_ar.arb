@@ -126,6 +126,7 @@
     "agencyDetails": "تفاصيل الوكالة",
     "license": "الترخيص",
     "statistics": "الإحصائيات",
+    "averageRating": "متوسط التقييم",
     "reviews": "التقييمات",
     "security": "الأمان",
     "changePassword": "تغيير كلمة المرور",
@@ -155,6 +156,7 @@
     "followSystemSetting": "اتبع إعدادات النظام",
     
     "@_COMMON": {},
+    "home": "الرئيسية",
     "cancel": "إلغاء",
     "save": "حفظ",
     "edit": "تعديل",
@@ -172,6 +174,7 @@
     "filter": "تصفية",
     "sort": "ترتيب",
     "noDataAvailable": "لا توجد بيانات متاحة",
+    "fieldRequired": "هذا الحقل مطلوب",
     "somethingWentWrong": "حدث خطأ ما",
     "tryAgain": "حاول مرة أخرى"
 }

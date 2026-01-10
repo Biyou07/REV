@@ -336,6 +336,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statistics => 'الإحصائيات';
 
   @override
+  String get averageRating => 'متوسط التقييم';
+
+  @override
   String get reviews => 'التقييمات';
 
   @override
@@ -412,6 +415,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get followSystemSetting => 'اتبع إعدادات النظام';
 
   @override
+  String get home => 'الرئيسية';
+
+  @override
   String get cancel => 'إلغاء';
 
   @override
@@ -461,6 +467,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noDataAvailable => 'لا توجد بيانات متاحة';
+
+  @override
+  String get fieldRequired => 'هذا الحقل مطلوب';
 
   @override
   String get somethingWentWrong => 'حدث خطأ ما';

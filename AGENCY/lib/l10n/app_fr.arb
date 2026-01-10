@@ -126,6 +126,7 @@
     "agencyDetails": "Détails de l'agence",
     "license": "Licence",
     "statistics": "Statistiques",
+    "averageRating": "Note moyenne",
     "reviews": "Avis",
     "security": "Sécurité",
     "changePassword": "Changer le mot de passe",
@@ -155,6 +156,7 @@
     "followSystemSetting": "Suivre les paramètres du système",
     
     "@_COMMON": {},
+    "home": "Accueil",
     "cancel": "Annuler",
     "save": "Enregistrer",
     "edit": "Modifier",
@@ -172,6 +174,7 @@
     "filter": "Filtrer",
     "sort": "Trier",
     "noDataAvailable": "Aucune donnée disponible",
+    "fieldRequired": "Ce champ est requis",
     "somethingWentWrong": "Quelque chose s'est mal passé",
     "tryAgain": "Réessayer"
 }

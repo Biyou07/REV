@@ -1,25 +1,23 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../core/session_manager.dart';
+import '../services/session_service.dart';
 import '../../entities/agency_profile.dart';
+import '../../repositories/agency_repository.dart';
 
 /// Implementation of Agency Repository that connects to backend API
-class AgencyRepositoryImpl {
+class AgencyRepositoryImpl implements AgencyRepository {
   final String baseUrl;
 
   AgencyRepositoryImpl({required this.baseUrl});
 
-  /// Get agency profile from backend
+  @override
   Future<AgencyProfile> getAgencyProfile() async {
     print('🌐 REPOSITORY: Fetching agency profile');
 
-    final token = SessionManager.getToken();
+    final token = SessionService.getToken();
     if (token == null) {
       throw Exception('No authentication token found');
     }
-
-    final userId = SessionManager.getUserId();
-    print('👤 User ID: $userId');
 
     final response = await http.get(
       Uri.parse('$baseUrl/api/agency/profile'),
@@ -58,15 +56,11 @@ class AgencyRepositoryImpl {
     }
   }
 
-  /// Update agency profile in backend
+  @override
   Future<AgencyProfile> updateAgencyProfile(AgencyProfile profile) async {
     print('🌐 REPOSITORY: Updating agency profile');
 
-    final token = SessionManager.getToken();
-    if (token == null) {
-      throw Exception('No authentication token found');
-    }
-
+    final token = SessionService.getToken();
     final requestBody = {
       'first_name': profile.firstName,
       'last_name': profile.lastName,
@@ -116,20 +110,20 @@ class AgencyRepositoryImpl {
     }
   }
 
-  /// Change password
+  @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
     print('🌐 REPOSITORY: Changing password');
 
-    final token = SessionManager.getToken();
-    if (token == null) {
-      throw Exception('No authentication token found');
-    }
+    final token = SessionService.getToken();
+    final url = Uri.parse(
+      'http://localhost:3000/api/agency/profile/change-password',
+    );
 
     final response = await http.post(
-      Uri.parse('$baseUrl/api/agency/profile/change-password'),
+      url,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
