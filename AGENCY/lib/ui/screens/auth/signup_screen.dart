@@ -5,6 +5,7 @@ import '../../../shared_widgets/custom_button.dart';
 import '../../../BLOC/auth/sign_up_cubit.dart';
 import '../../../BLOC/auth/sign_up_state.dart';
 import '../../../core/constants.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
@@ -67,9 +68,9 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
             elevation: 0,
             backgroundColor: Colors.transparent,
             foregroundColor: AppColors.textPrimary,
-            title: const Text(
-              'Sign Up',
-              style: TextStyle(color: AppColors.textPrimary),
+            title: Text(
+              AppLocalizations.of(context)!.signUp,
+              style: const TextStyle(color: AppColors.textPrimary),
             ),
             centerTitle: false,
             bottom: PreferredSize(
@@ -154,8 +155,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         validator: cubit.validateFirstName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateFirstName,
-                        decoration: const InputDecoration(
-                          labelText: 'First Name',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)!.firstName,
                           prefixIcon: Icon(
                             Icons.person_outline,
                             color: AppColors.textPrimary,
@@ -169,8 +170,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         validator: cubit.validateLastName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateLastName,
-                        decoration: const InputDecoration(
-                          labelText: 'Last Name',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)!.lastName,
                           prefixIcon: Icon(
                             Icons.person_outline,
                             color: AppColors.textPrimary,
@@ -190,8 +191,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                             textInputAction: TextInputAction.next,
                             onChanged: cubit.updateEmail,
                             decoration: InputDecoration(
-                              labelText: 'Email',
-                              helperText: 'Use your business email address',
+                              labelText: AppLocalizations.of(context)!.email,
+                              helperText: AppLocalizations.of(context)!.emailHelper,
                               prefixIcon: const Icon(
                                 Icons.email_outlined,
                                 color: AppColors.textPrimary,
@@ -209,9 +210,9 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateAgencyName,
                         decoration: InputDecoration(
-                          labelText: 'Agency Name',
-                          hintText: 'e.g. Atlas Rent Cars',
-                          helperText: 'This name will be visible to customers.',
+                          labelText: AppLocalizations.of(context)!.agencyName,
+                          hintText: AppLocalizations.of(context)!.agencyNameHint,
+                          helperText: AppLocalizations.of(context)!.agencyNameHelper,
                           prefixIcon: Icon(
                             Icons.business_outlined,
                             color: AppColors.textPrimary.withOpacity(0.7),
@@ -261,7 +262,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updatePassword,
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: AppLocalizations.of(context)!.password,
                           prefixIcon: Icon(
                             Icons.lock_outline,
                             color: AppColors.textPrimary.withOpacity(0.7),
@@ -288,7 +289,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         onChanged: cubit.updateConfirmPassword,
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: 'Confirm Password',
+                          labelText: AppLocalizations.of(context)!.confirmPassword,
                           prefixIcon: Icon(
                             Icons.lock_outline,
                             color: AppColors.textPrimary.withOpacity(0.7),
@@ -317,8 +318,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing * 1.5),
                       CustomButton(
                         label: state.isSubmitting
-                            ? 'Creating…'
-                            : 'Create account',
+                            ? AppLocalizations.of(context)!.creatingAccount
+                            : AppLocalizations.of(context)!.createAccount,
                         onPressed: state.isSubmitting ? null : _submit,
                         isPrimary: true,
                       ),

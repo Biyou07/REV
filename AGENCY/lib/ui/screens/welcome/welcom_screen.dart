@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/constants.dart';
+import '../../core/constants.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 const double spacing = 16.0; // Define spacing as a constant
 const double buttonHeight = 48.0; // Define button height as a constant
@@ -67,7 +68,7 @@ class WelcomeScreen extends StatelessWidget {
                           elevation: 0,
                         ),
                         onPressed: onSignUp,
-                        child: const Text('Sign Up'),
+                        child: Text(AppLocalizations.of(context)!.signUp),
                       ),
                     ),
                     const SizedBox(height: spacing),
@@ -81,7 +82,7 @@ class WelcomeScreen extends StatelessWidget {
                           elevation: 0,
                         ),
                         onPressed: onLogin,
-                        child: const Text('Log In'),
+                        child: Text(AppLocalizations.of(context)!.logIn),
                       ),
                     ),
                   ],

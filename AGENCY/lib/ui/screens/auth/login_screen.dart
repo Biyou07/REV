@@ -5,6 +5,7 @@ import '../../../shared_widgets/custom_button.dart';
 import '../../../BLOC/auth/login_cubit.dart';
 import '../../../BLOC/auth/login_state.dart';
 import '../../../core/constants.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -40,9 +41,9 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
-        title: const Text(
-          'Log In',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          AppLocalizations.of(context)!.logIn,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         centerTitle: false,
         bottom: PreferredSize(
@@ -148,7 +149,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           textInputAction: TextInputAction.next,
                           onChanged: cubit.updateEmail,
                           decoration: InputDecoration(
-                            labelText: 'Email',
+                            labelText: AppLocalizations.of(context)!.email,
                             prefixIcon: const Icon(
                               Icons.email_outlined,
                               color: AppColors.textPrimary,
@@ -173,7 +174,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           onChanged: cubit.updatePassword,
                           onFieldSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: AppLocalizations.of(context)!.password,
                             prefixIcon: Icon(
                               Icons.lock_outline,
                               color: AppColors.textPrimary.withOpacity(0.7),
@@ -210,13 +211,13 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                         ),
                         SizedBox(height: spacing * 1.5),
                         CustomButton(
-                          label: state.isSubmitting ? 'Signing in…' : 'Sign in',
+                          label: state.isSubmitting ? AppLocalizations.of(context)!.signingIn : AppLocalizations.of(context)!.logIn,
                           onPressed: state.isSubmitting ? null : _submit,
                           isPrimary: true,
                         ),
                         SizedBox(height: spacing),
                         CustomButton(
-                          label: 'Create account',
+                          label: AppLocalizations.of(context)!.createAccount,
                           onPressed: () =>
                               Navigator.of(context).pushNamed('/signup'),
                           isPrimary: false,
