@@ -5,10 +5,12 @@ import '../../data/services/session_service.dart';
 import 'sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> formKey;
   final UserRepository _userRepository;
 
-  SignUpCubit(this._userRepository) : super(SignUpState.initial());
+  SignUpCubit(this._userRepository, {GlobalKey<FormState>? formKey})
+    : formKey = formKey ?? GlobalKey<FormState>(),
+      super(SignUpState.initial());
 
   /// ----------------------------
   /// Update Fields
