@@ -10,23 +10,33 @@ class StatisticsSection extends StatelessWidget {
   int _getTotalRentals() => rentals.length;
 
   int _getActiveRentals() {
+    // Active = reserved, rented, or pending_approval
     return rentals
         .where((r) =>
-            r.status == RentalStatus.pendingApproval ||
             r.status == RentalStatus.reserved ||
-            r.status == RentalStatus.rented)
+            r.status == RentalStatus.rented ||
+            r.status == RentalStatus.pendingApproval)
         .length;
   }
 
+  int _getCompletedRentals() {
+    return rentals.where((r) => r.status == RentalStatus.completed).length;
+  }
+
+  int _getOverdueRentals() {
+    // Overdue status from database
+    return rentals.where((r) => r.status == RentalStatus.overdue).length;
+  }
+
   int _getCancelledRentals() {
+    // Only cancelled status
     return rentals.where((r) => r.status == RentalStatus.cancelled).length;
   }
 
-  int _getLateRentals() {
-    final now = DateTime.now();
-    return rentals.where((r) {
-      return r.status == RentalStatus.rented && r.endDate.isBefore(now);
-    }).length;
+  double _getTotalSpent() {
+    return rentals
+        .where((r) => r.status == RentalStatus.completed)
+        .fold(0.0, (sum, rental) => sum + rental.price);
   }
 
   @override
@@ -77,6 +87,7 @@ class StatisticsSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
+          // Row 1: Total & Active
           Row(
             children: [
               Expanded(
@@ -93,7 +104,7 @@ class StatisticsSection extends StatelessWidget {
                 child: StatCard(
                   label: AppLocalizations.of(context)!.active,
                   value: _getActiveRentals().toString(),
-                  icon: Icons.check_circle,
+                  icon: Icons.pending_actions,
                   color: const Color(0xFF2ECC71),
                   subtitle: AppLocalizations.of(context)!.ongoing,
                 ),
@@ -101,6 +112,32 @@ class StatisticsSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          // Row 2: Completed & Overdue
+          Row(
+            children: [
+              Expanded(
+                child: StatCard(
+                  label: 'Completed',
+                  value: _getCompletedRentals().toString(),
+                  icon: Icons.check_circle,
+                  color: const Color(0xFF3498DB),
+                  subtitle: AppLocalizations.of(context)!.rentals,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: StatCard(
+                  label: AppLocalizations.of(context)!.overdue,
+                  value: _getOverdueRentals().toString(),
+                  icon: Icons.warning_amber_rounded,
+                  color: const Color(0xFFFFA500),
+                  subtitle: AppLocalizations.of(context)!.rentals,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Row 3: Cancelled & Total Spent
           Row(
             children: [
               Expanded(
@@ -115,11 +152,11 @@ class StatisticsSection extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: StatCard(
-                  label: AppLocalizations.of(context)!.late,
-                  value: _getLateRentals().toString(),
-                  icon: Icons.warning_amber_rounded,
-                  color: const Color(0xFFFFA500),
-                  subtitle: AppLocalizations.of(context)!.overdue,
+                  label: 'Total Spent',
+                  value: '${_getTotalSpent().toStringAsFixed(0)}',
+                  icon: Icons.account_balance_wallet,
+                  color: const Color(0xFF9B59B6),
+                  subtitle: 'DZD',
                 ),
               ),
             ],

@@ -395,6 +395,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transmission => 'Transmission';
 
   @override
+  String get year => 'Year';
+
+  @override
   String get fuelTypeAttr => 'Fuel Type';
 
   @override
@@ -441,4 +444,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agency => 'Agency';
+
+  @override
+  String get bodyType => 'Body Type';
+
+  @override
+  String get color => 'Color';
 }

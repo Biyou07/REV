@@ -21,8 +21,14 @@ class RentalsController {
       console.log(`💰 Total Price: ${total_price}`);
       console.log(`📍 Pickup: ${pickup_location}, Return: ${return_location}`);
 
-      // Validate required fields
-      if (!car_id || !start_date || !end_date || !total_price) {
+      // Validate required fields (check for undefined/null, not falsy values)
+      if (
+        !car_id ||
+        !start_date ||
+        !end_date ||
+        total_price === undefined ||
+        total_price === null
+      ) {
         return res.status(400).json({
           success: false,
           message: "car_id, start_date, end_date, and total_price are required",

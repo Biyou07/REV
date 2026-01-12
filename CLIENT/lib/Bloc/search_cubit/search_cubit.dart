@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../home_state/home_data_state.dart';
 import '../../data/models/car_model.dart';
+import '../../data/repos/api/cars_repository_api.dart';
 import 'search_state.dart';
 
 class SearchCubit extends Cubit<SearchState> {
+  final CarsRepositoryApi _carsRepository = CarsRepositoryApi();
+
   SearchCubit() : super(SearchState.initial());
 
   void updateSearchQuery(String query) {
@@ -23,8 +26,16 @@ class SearchCubit extends Cubit<SearchState> {
     emit(state.copyWith(yearRange: range));
   }
 
+  void updateTransmission(String? transmission) {
+    emit(state.copyWith(selectedTransmission: transmission));
+  }
+
   void updateFuelType(String? fuelType) {
     emit(state.copyWith(selectedFuelType: fuelType));
+  }
+
+  void updateBodyType(String? bodyType) {
+    emit(state.copyWith(selectedBodyType: bodyType));
   }
 
   void updateSeatsRange(RangeValues range) {
@@ -54,13 +65,36 @@ class SearchCubit extends Cubit<SearchState> {
       selectedBrand: null,
       selectedModel: null,
       yearRange: RangeValues(1990, currentYear.toDouble()),
+      selectedTransmission: null,
       selectedFuelType: null,
+      selectedBodyType: null,
       seatsRange: const RangeValues(2, 9),
       priceRange: const RangeValues(0, 1000),
       selectedCategory: null,
       selectedAgency: null,
       showFilters: state.showFilters,
     ));
+  }
+
+  /// Search cars using backend API with filters
+  Future<List<CarPreview>> searchCarsWithFilters() async {
+    try {
+      return await _carsRepository.searchCars(
+        query: state.searchQuery.isEmpty ? null : state.searchQuery,
+        category: state.selectedCategory,
+        transmission: state.selectedTransmission,
+        fuelType: state.selectedFuelType,
+        bodyType: state.selectedBodyType,
+        minYear: state.yearRange.start.toInt(),
+        maxYear: state.yearRange.end.toInt(),
+        minSeats: state.seatsRange.start.toInt(),
+        maxSeats: state.seatsRange.end.toInt(),
+        agency: state.selectedAgency,
+      );
+    } catch (e) {
+      print('Error searching cars: $e');
+      return [];
+    }
   }
 
   List<CarPreview> getFilteredCars(HomeDataState homeState) {
@@ -98,8 +132,8 @@ class SearchCubit extends Cubit<SearchState> {
 
     // Year range filter
     cars = cars.where((car) {
-      return car.year >= state.yearRange.start.toInt() && 
-             car.year <= state.yearRange.end.toInt();
+      return car.year >= state.yearRange.start.toInt() &&
+          car.year <= state.yearRange.end.toInt();
     }).toList();
 
     // Fuel type filter - Note: CarPreview doesn't have fuel_type, skipping for now
@@ -111,7 +145,7 @@ class SearchCubit extends Cubit<SearchState> {
     // Price range filter
     cars = cars.where((car) {
       return car.price >= state.priceRange.start &&
-             car.price <= state.priceRange.end;
+          car.price <= state.priceRange.end;
     }).toList();
 
     // Category filter
@@ -132,13 +166,13 @@ class SearchCubit extends Cubit<SearchState> {
     }
 
     // Agency filter
-    if (state.selectedAgency != null && state.selectedAgency != 'all') {
+    if (state.selectedAgency != null) {
       cars = cars.where((car) {
-        return car.agencyName.toLowerCase() == state.selectedAgency!.toLowerCase();
+        return car.agencyName.toLowerCase() ==
+            state.selectedAgency!.toLowerCase();
       }).toList();
     }
 
     return cars;
   }
 }
-

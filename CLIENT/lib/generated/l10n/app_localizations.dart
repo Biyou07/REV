@@ -784,13 +784,13 @@ abstract class AppLocalizations {
   /// **'for'**
   String get forText;
 
-  /// Day singular
+  /// Day (singular) for pricing
   ///
   /// In en, this message translates to:
   /// **'day'**
   String get day;
 
-  /// Days plural
+  /// Days (plural) for pricing
   ///
   /// In en, this message translates to:
   /// **'days'**
@@ -861,6 +861,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transmission'**
   String get transmission;
+
+  /// Year attribute label
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get year;
 
   /// Fuel type attribute label
   ///
@@ -957,6 +963,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agency'**
   String get agency;
+
+  /// Body type label
+  ///
+  /// In en, this message translates to:
+  /// **'Body Type'**
+  String get bodyType;
+
+  /// Color label
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
 }
 
 class _AppLocalizationsDelegate

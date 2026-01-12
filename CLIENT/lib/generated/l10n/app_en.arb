@@ -553,6 +553,10 @@
   "@transmission": {
     "description": "Transmission attribute label"
   },
+  "year": "Year",
+  "@year": {
+    "description": "Year attribute label"
+  },
   "seats": "Seats",
   "@seats": {
     "description": "Seats attribute label"
@@ -620,6 +624,22 @@
   "agency": "Agency",
   "@agency": {
     "description": "Agency label"
+  },
+  "bodyType": "Body Type",
+  "@bodyType": {
+    "description": "Body type label"
+  },
+  "color": "Color",
+  "@color": {
+    "description": "Color label"
+  },
+  "day": "day",
+  "@day": {
+    "description": "Day (singular) for pricing"
+  },
+  "days": "days",
+  "@days": {
+    "description": "Days (plural) for pricing"
   }
 }
 

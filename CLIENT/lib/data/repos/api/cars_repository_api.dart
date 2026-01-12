@@ -130,11 +130,31 @@ class CarsRepositoryApi {
     }
   }
 
-  /// Search cars by brand, model, or category
-  Future<List<CarPreview>> searchCars(String query) async {
+  /// Search cars with filters
+  Future<List<CarPreview>> searchCars({
+    String? query,
+    String? category,
+    String? transmission,
+    String? fuelType,
+    String? bodyType,
+    int? minYear,
+    int? maxYear,
+    int? minSeats,
+    int? maxSeats,
+    String? agency,
+  }) async {
     print('\n═══════════════════════════════════════════════════════════');
-    print('🔵 API REQUEST: Search Cars');
-    print('🔍 Query: "$query"');
+    print('🔵 API REQUEST: Search Cars with Filters');
+    if (query != null) print('🔍 Query: "$query"');
+    if (category != null) print('📂 Category: $category');
+    if (transmission != null) print('⚙️  Transmission: $transmission');
+    if (fuelType != null) print('⛽ Fuel Type: $fuelType');
+    if (bodyType != null) print('🚗 Body Type: $bodyType');
+    if (minYear != null || maxYear != null)
+      print('📅 Year: $minYear - $maxYear');
+    if (minSeats != null || maxSeats != null)
+      print('💺 Seats: $minSeats - $maxSeats');
+    if (agency != null) print('🏢 Agency: $agency');
     print('═══════════════════════════════════════════════════════════');
 
     try {
@@ -143,12 +163,31 @@ class CarsRepositoryApi {
         throw Exception('No authentication token found');
       }
 
-      final url = '$baseUrl/search?q=${Uri.encodeComponent(query)}';
+      // Build query parameters
+      final params = <String, String>{};
+      if (query != null && query.isNotEmpty) params['q'] = query;
+      if (category != null && category.isNotEmpty)
+        params['category'] = category;
+      if (transmission != null && transmission.isNotEmpty)
+        params['transmission'] = transmission;
+      if (fuelType != null && fuelType.isNotEmpty)
+        params['fuelType'] = fuelType;
+      if (bodyType != null && bodyType.isNotEmpty)
+        params['bodyType'] = bodyType;
+      if (minYear != null) params['minYear'] = minYear.toString();
+      if (maxYear != null) params['maxYear'] = maxYear.toString();
+      if (minSeats != null) params['minSeats'] = minSeats.toString();
+      if (maxSeats != null) params['maxSeats'] = maxSeats.toString();
+      if (agency != null && agency.isNotEmpty) params['agency'] = agency;
+
+      final uri = Uri.parse('$baseUrl/search').replace(queryParameters: params);
+      final url = uri.toString();
+
       print('📡 URL: $url');
       print('🔑 Using Bearer Token: ${token.substring(0, 20)}...');
 
       final response = await http.get(
-        Uri.parse(url),
+        uri,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -166,7 +205,7 @@ class CarsRepositoryApi {
               .map((json) => CarPreview.fromJson(json))
               .toList();
 
-          print('✅ SUCCESS: Found ${carsList.length} cars matching "$query"');
+          print('✅ SUCCESS: Found ${carsList.length} cars');
           print(
               '═══════════════════════════════════════════════════════════\n');
           return carsList;
@@ -252,4 +291,60 @@ class CarsRepositoryApi {
     'luxury / vip',
     'daily commute',
   ];
+
+  /// Get all registered agencies
+  Future<List<String>> getAgencies() async {
+    print('\n═══════════════════════════════════════════════════════════');
+    print('🏢 AGENCIES: GET ALL AGENCIES');
+    print('═══════════════════════════════════════════════════════════');
+
+    try {
+      final token = SessionService.getToken();
+
+      if (token == null) {
+        print('❌ FAILED: No token found');
+        print('═══════════════════════════════════════════════════════════\n');
+        throw Exception('Authentication required');
+      }
+
+      final url = '$baseUrl/agencies';
+      print('📡 URL: $url');
+
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('📥 Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+
+        if (data['success'] == true) {
+          final agencies = (data['agencies'] as List)
+              .map((agency) => agency['name'] as String)
+              .toList();
+
+          print('✅ SUCCESS: Loaded ${agencies.length} agencies');
+          print('📋 Agencies: ${agencies.join(", ")}');
+          print(
+              '═══════════════════════════════════════════════════════════\n');
+          return agencies;
+        } else {
+          throw Exception(data['error'] ?? 'Failed to load agencies');
+        }
+      } else {
+        print('❌ FAILED: Status ${response.statusCode}');
+        print('═══════════════════════════════════════════════════════════\n');
+        throw Exception('Failed to load agencies: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('❌ ERROR: $e');
+      print('═══════════════════════════════════════════════════════════\n');
+      rethrow;
+    }
+  }
 }

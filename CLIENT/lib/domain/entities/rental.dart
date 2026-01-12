@@ -54,8 +54,8 @@ class Rental {
       imageAsset: row['main_image'] as String? ?? '',
       provider: row['agency_name'] as String? ?? 'Unknown Provider',
       rating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
-      pickupLocation: row['pickup_location'] as String? ?? 'Pickup Location',
-      dropoffLocation: row['return_location'] as String? ?? 'Return Location',
+      pickupLocation: row['pickup_location'] as String? ?? 'Not specified',
+      dropoffLocation: row['return_location'] as String? ?? 'Not specified',
     );
   }
 

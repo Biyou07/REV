@@ -11,7 +11,9 @@ import 'widgets/search_input.dart';
 import 'widgets/filters_section.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final String? initialAgency;
+
+  const SearchScreen({super.key, this.initialAgency});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -26,6 +28,13 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.requestFocus();
+
+      // Apply initial agency filter if provided
+      if (widget.initialAgency != null) {
+        context.read<SearchCubit>().updateAgency(widget.initialAgency);
+        // Open filters to show the applied filter
+        context.read<SearchCubit>().toggleFilters();
+      }
     });
   }
 
@@ -148,7 +157,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 return BlocBuilder<SearchCubit, SearchState>(
                   builder: (context, searchState) {
                     final searchCubit = context.read<SearchCubit>();
-                    final filteredCars = searchCubit.getFilteredCars(homeState);
 
                     return Column(
                       children: [
@@ -178,10 +186,51 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                           ),
 
-                        // Results Section
+                        // Results Section - Use backend search with filters
                         Expanded(
-                          child: filteredCars.isEmpty
-                              ? Center(
+                          child: FutureBuilder<List<dynamic>>(
+                            key: ValueKey(
+                                searchState), // Rebuild when state changes
+                            future: searchCubit.searchCarsWithFilters(),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return Center(
+                                  child: CircularProgressIndicator(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                );
+                              }
+
+                              if (snapshot.hasError) {
+                                return Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.error_outline,
+                                        color: theme.colorScheme.error,
+                                        size: 64,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        'Error: ${snapshot.error}',
+                                        style: TextStyle(
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.8),
+                                          fontSize: 16,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              final filteredCars = snapshot.data ?? [];
+
+                              if (filteredCars.isEmpty) {
+                                return Center(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -212,22 +261,25 @@ class _SearchScreenState extends State<SearchScreen> {
                                       ),
                                     ],
                                   ),
-                                )
-                              : ListView.builder(
-                                  padding: const EdgeInsets.all(16),
-                                  itemCount: filteredCars.length,
-                                  itemBuilder: (context, index) {
-                                    final car = filteredCars[index];
-                                    return Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 16),
-                                      child: HomeCarCardController.buildCarCard(
-                                        context,
-                                        car,
-                                      ),
-                                    );
-                                  },
-                                ),
+                                );
+                              }
+
+                              return ListView.builder(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: filteredCars.length,
+                                itemBuilder: (context, index) {
+                                  final car = filteredCars[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: HomeCarCardController.buildCarCard(
+                                      context,
+                                      car,
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ],
                     );

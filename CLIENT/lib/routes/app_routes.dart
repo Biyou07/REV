@@ -100,8 +100,9 @@ class AppRoutes {
         );
 
       case search:
+        final String? initialAgency = settings.arguments as String?;
         return MaterialPageRoute(
-          builder: (_) => const SearchScreen(),
+          builder: (_) => SearchScreen(initialAgency: initialAgency),
           settings: settings,
         );
 

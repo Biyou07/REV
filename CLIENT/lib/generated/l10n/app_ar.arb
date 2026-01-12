@@ -364,6 +364,7 @@
   "removedFromFavorites": "تمت الإزالة من المفضلة",
   "description": "الوصف",
   "transmission": "ناقل الحركة",
+  "year": "السنة",
   "seats": "المقاعد",
   "fuelTypeAttr": "نوع الوقود",
   "doors": "الأبواب",
@@ -380,5 +381,21 @@
   "phone": "هاتف",
   "license": "رقم الرخصة",
   "editProfile": "تعديل الملف الشخصي",
-  "agency": "وكالة"
+  "agency": "وكالة",
+  "bodyType": "نوع الهيكل",
+  "@bodyType": {
+    "description": "Body type label"
+  },
+  "color": "اللون",
+  "@color": {
+    "description": "Color label"
+  },
+  "day": "يوم",
+  "@day": {
+    "description": "Day (singular) for pricing"
+  },
+  "days": "أيام",
+  "@days": {
+    "description": "Days (plural) for pricing"
+  }
 }

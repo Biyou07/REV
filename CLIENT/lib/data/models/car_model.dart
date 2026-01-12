@@ -101,6 +101,7 @@ class CarDetails {
   /// Parsed pricing fields
   final int numOfDays;
   final double price;
+  final Map<String, dynamic>? pricingTiers; // All pricing tiers from database
 
   final String? description;
   final double averageRating;
@@ -128,6 +129,7 @@ class CarDetails {
     this.color,
     required this.numOfDays,
     required this.price,
+    this.pricingTiers,
     this.description,
     required this.averageRating,
     required this.reviewsCount,
@@ -165,8 +167,7 @@ class CarDetails {
     final imagesJson = row['images'] as String?;
     if (imagesJson != null) {
       try {
-        imagesList =
-            List<String>.from(jsonDecode(imagesJson) as List<dynamic>);
+        imagesList = List<String>.from(jsonDecode(imagesJson) as List<dynamic>);
       } catch (_) {
         imagesList = [];
       }
@@ -242,6 +243,7 @@ class CarDetails {
       color: json['color'] as String?,
       numOfDays: (json['numOfDays'] as num?)?.toInt() ?? 1,
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      pricingTiers: json['pricing_tiers'] as Map<String, dynamic>?,
       description: json['description'] as String?,
       averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,

@@ -53,12 +53,29 @@ class HomeDataCubit extends Cubit<HomeDataState> {
     print('\n🎯 CUBIT: HomeDataCubit.loadAllCategories() called');
     final categories = CarsRepositoryApi.homeCategories;
 
-    // Load all categories in parallel instead of sequentially
-    print('⚡ Loading ${categories.length} categories in parallel...');
-    await Future.wait(
-      categories.map((category) => loadCars(category: category)),
-    );
-    print('✅ All categories loaded');
+    // Load all categories and agencies in parallel
+    print(
+        '⚡ Loading ${categories.length} categories and agencies in parallel...');
+
+    final results = await Future.wait([
+      ...categories.map((category) => loadCars(category: category)),
+      loadAgencies(),
+    ]);
+
+    print('✅ All categories and agencies loaded');
+  }
+
+  /// Load all registered agencies from the backend
+  Future<void> loadAgencies() async {
+    print('\n🏢 CUBIT: Loading agencies...');
+    try {
+      final agencies = await carsRepository.getAgencies();
+      print('✅ CUBIT: Received ${agencies.length} agencies');
+
+      emit(state.copyWith(availableAgencies: agencies.toSet()));
+    } catch (error) {
+      print('❌ CUBIT ERROR: Failed to load agencies - $error');
+    }
   }
 
   /// Select a category and load cars for that category only

@@ -56,24 +56,16 @@ class HomeDataState {
   }
 
   /// Copy with updates for a single category (used in Cubit)
-  HomeDataState copyWithCategory(String category, {
+  HomeDataState copyWithCategory(
+    String category, {
     List<CarPreview>? cars,
     bool? isLoading,
     bool? hasError,
   }) {
-    final updatedCarsByCategory = Map<String, List<CarPreview>>.from(carsByCategory);
+    final updatedCarsByCategory =
+        Map<String, List<CarPreview>>.from(carsByCategory);
     if (cars != null) {
       updatedCarsByCategory[category] = cars;
-      // Extract unique agencies from cars
-      final agencies = cars.map((car) => car.agencyName).toSet();
-      return HomeDataState(
-        selectedCategory: selectedCategory,
-        selectedAgency: selectedAgency,
-        carsByCategory: updatedCarsByCategory,
-        isLoadingByCategory: _updateMap(isLoadingByCategory, category, isLoading),
-        hasErrorByCategory: _updateMap(hasErrorByCategory, category, hasError),
-        availableAgencies: {...availableAgencies, ...agencies},
-      );
     }
 
     return HomeDataState(
@@ -86,7 +78,8 @@ class HomeDataState {
     );
   }
 
-  static Map<String, bool> _updateMap(Map<String, bool> map, String key, bool? value) {
+  static Map<String, bool> _updateMap(
+      Map<String, bool> map, String key, bool? value) {
     if (value == null) return map;
     final updated = Map<String, bool>.from(map);
     updated[key] = value;
@@ -123,7 +116,8 @@ class HomeDataState {
         other.selectedCategory == selectedCategory &&
         other.selectedAgency == selectedAgency &&
         other.carsByCategory.toString() == carsByCategory.toString() &&
-        other.isLoadingByCategory.toString() == isLoadingByCategory.toString() &&
+        other.isLoadingByCategory.toString() ==
+            isLoadingByCategory.toString() &&
         other.hasErrorByCategory.toString() == hasErrorByCategory.toString() &&
         other.availableAgencies == availableAgencies;
   }

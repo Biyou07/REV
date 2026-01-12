@@ -13,6 +13,7 @@ class CarSpecsGrid extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<CarDetailsCubit>();
         final specs = cubit.getCarSpecs();
+        final car = state.carDetails;
 
         return Container(
           padding: const EdgeInsets.all(20),
@@ -22,25 +23,57 @@ class CarSpecsGrid extends StatelessWidget {
           ),
           child: Column(
             children: [
+              // Row 1: Year & Category
               _buildSpecRow(
                 context,
-                Icons.settings,
-                AppLocalizations.of(context)!.transmission,
-                specs['Transmission'] ??
+                Icons.calendar_today,
+                AppLocalizations.of(context)!.year,
+                car?.year?.toString() ??
                     AppLocalizations.of(context)!.notAvailable,
-                Icons.event_seat,
-                AppLocalizations.of(context)!.seats,
-                specs['Seats'] ?? AppLocalizations.of(context)!.notAvailable,
+                Icons.category,
+                AppLocalizations.of(context)!.category,
+                car?.category ?? AppLocalizations.of(context)!.notAvailable,
               ),
               const SizedBox(height: 16),
               Container(height: 1, color: const Color(0xFF7A3BE6)),
               const SizedBox(height: 16),
+
+              // Row 2: Body Type & Transmission
+              _buildSpecRow(
+                context,
+                Icons.directions_car,
+                AppLocalizations.of(context)!.bodyType,
+                car?.type ?? AppLocalizations.of(context)!.notAvailable,
+                Icons.settings,
+                AppLocalizations.of(context)!.transmission,
+                specs['Transmission'] ??
+                    AppLocalizations.of(context)!.notAvailable,
+              ),
+              const SizedBox(height: 16),
+              Container(height: 1, color: const Color(0xFF7A3BE6)),
+              const SizedBox(height: 16),
+
+              // Row 3: Fuel Type & Color
               _buildSpecRow(
                 context,
                 Icons.local_gas_station,
                 AppLocalizations.of(context)!.fuelTypeAttr,
                 specs['Fuel Type'] ??
                     AppLocalizations.of(context)!.notAvailable,
+                Icons.palette,
+                AppLocalizations.of(context)!.color,
+                specs['Color'] ?? AppLocalizations.of(context)!.notAvailable,
+              ),
+              const SizedBox(height: 16),
+              Container(height: 1, color: const Color(0xFF7A3BE6)),
+              const SizedBox(height: 16),
+
+              // Row 4: Seats & Doors
+              _buildSpecRow(
+                context,
+                Icons.event_seat,
+                AppLocalizations.of(context)!.seats,
+                specs['Seats'] ?? AppLocalizations.of(context)!.notAvailable,
                 Icons.door_front_door,
                 AppLocalizations.of(context)!.doors,
                 specs['Doors'] ?? AppLocalizations.of(context)!.notAvailable,

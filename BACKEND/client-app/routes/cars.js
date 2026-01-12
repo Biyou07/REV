@@ -9,6 +9,9 @@ const { authenticate } = require("../middlewares/auth");
 // All car routes require authentication
 router.use(authenticate);
 
+// GET /api/client/agencies
+router.get("/agencies", carsController.getAllAgencies);
+
 // GET /api/client/cars?category=event (optional)
 router.get("/", carsController.getCars);
 

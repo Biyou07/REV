@@ -351,8 +351,8 @@ class RentalsRepositoryApi {
         endDate: endDate,
         price: price,
         status: status,
-        pickupLocation: 'Pickup Location', // Default as not in database
-        dropoffLocation: 'Dropoff Location', // Default as not in database
+        pickupLocation: json['pickup_location'] as String? ?? 'Not specified',
+        dropoffLocation: json['return_location'] as String? ?? 'Not specified',
         imageAsset: json['main_image'] as String? ?? '',
         provider: json['agency_name'] as String? ?? 'Unknown Provider',
         rating: rating,
@@ -423,6 +423,24 @@ class RentalsRepositoryApi {
       print('❌ EXCEPTION: $e');
       print('═══════════════════════════════════════\n');
       return 0;
+    }
+  }
+
+  /// Get car details including available locations
+  Future<Map<String, dynamic>> getCarDetails(String carId) async {
+    try {
+      final url = Uri.parse('$baseUrl/api/client/cars/$carId');
+      final response = await http.get(url, headers: _authHeaders);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['car'] ?? {};
+      } else {
+        throw Exception('Failed to load car details');
+      }
+    } catch (e) {
+      print('❌ Error loading car details: $e');
+      rethrow;
     }
   }
 }

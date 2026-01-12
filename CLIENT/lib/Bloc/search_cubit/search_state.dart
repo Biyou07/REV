@@ -6,7 +6,9 @@ class SearchState extends Equatable {
   final String? selectedBrand;
   final String? selectedModel;
   final RangeValues yearRange;
+  final String? selectedTransmission;
   final String? selectedFuelType;
+  final String? selectedBodyType;
   final RangeValues seatsRange;
   final RangeValues priceRange;
   final String? selectedCategory;
@@ -18,7 +20,9 @@ class SearchState extends Equatable {
     this.selectedBrand,
     this.selectedModel,
     required this.yearRange,
+    this.selectedTransmission,
     this.selectedFuelType,
+    this.selectedBodyType,
     required this.seatsRange,
     required this.priceRange,
     this.selectedCategory,
@@ -31,7 +35,9 @@ class SearchState extends Equatable {
     String? selectedBrand,
     String? selectedModel,
     RangeValues? yearRange,
+    String? selectedTransmission,
     String? selectedFuelType,
+    String? selectedBodyType,
     RangeValues? seatsRange,
     RangeValues? priceRange,
     String? selectedCategory,
@@ -43,7 +49,9 @@ class SearchState extends Equatable {
       selectedBrand: selectedBrand,
       selectedModel: selectedModel,
       yearRange: yearRange ?? this.yearRange,
+      selectedTransmission: selectedTransmission,
       selectedFuelType: selectedFuelType,
+      selectedBodyType: selectedBodyType,
       seatsRange: seatsRange ?? this.seatsRange,
       priceRange: priceRange ?? this.priceRange,
       selectedCategory: selectedCategory,
@@ -59,7 +67,9 @@ class SearchState extends Equatable {
       selectedBrand: null,
       selectedModel: null,
       yearRange: RangeValues(1990, currentYear.toDouble()),
+      selectedTransmission: null,
       selectedFuelType: null,
+      selectedBodyType: null,
       seatsRange: const RangeValues(2, 9),
       priceRange: const RangeValues(0, 1000),
       selectedCategory: null,
@@ -74,7 +84,9 @@ class SearchState extends Equatable {
         selectedBrand,
         selectedModel,
         yearRange,
+        selectedTransmission,
         selectedFuelType,
+        selectedBodyType,
         seatsRange,
         priceRange,
         selectedCategory,
@@ -82,4 +94,3 @@ class SearchState extends Equatable {
         showFilters,
       ];
 }
-

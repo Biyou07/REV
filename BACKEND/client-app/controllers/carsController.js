@@ -93,31 +93,71 @@ const getCarsByCategory = async (req, res, next) => {
 
 /**
  * Search cars by brand, model, or category
+ * Also supports advanced filtering
  */
 const searchCars = async (req, res, next) => {
   try {
-    const { q } = req.query;
+    const {
+      q,
+      category,
+      transmission,
+      fuelType,
+      bodyType,
+      minYear,
+      maxYear,
+      minSeats,
+      maxSeats,
+      agency,
+    } = req.query;
 
-    if (!q || q.trim().length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: "Search query is required",
-      });
-    }
+    // Build filters object
+    const filters = {
+      searchQuery: q,
+      category,
+      transmission,
+      fuelType,
+      bodyType,
+      minYear: minYear ? parseInt(minYear) : null,
+      maxYear: maxYear ? parseInt(maxYear) : null,
+      minSeats: minSeats ? parseInt(minSeats) : null,
+      maxSeats: maxSeats ? parseInt(maxSeats) : null,
+      agency,
+    };
 
-    console.log(`🔍 Searching cars for: "${q}"`);
+    console.log(`🔍 Searching cars with filters:`, filters);
 
-    const cars = await carsService.searchCars(q);
+    const cars = await carsService.searchCars(filters);
 
-    console.log(`✅ Found ${cars.length} cars matching: "${q}"`);
+    console.log(`✅ Found ${cars.length} cars matching filters`);
 
     res.json({
       success: true,
-      query: q,
+      filters,
       cars,
     });
   } catch (error) {
     console.error("❌ Error searching cars:", error);
+    next(error);
+  }
+};
+
+/**
+ * Get all registered agencies
+ */
+const getAllAgencies = async (req, res, next) => {
+  try {
+    console.log("🏢 GET /agencies - Fetching all agencies");
+
+    const agencies = await carsService.getAllAgencies();
+
+    console.log(`✅ Found ${agencies.length} agencies`);
+
+    res.json({
+      success: true,
+      agencies,
+    });
+  } catch (error) {
+    console.error("❌ Error fetching agencies:", error);
     next(error);
   }
 };
@@ -127,4 +167,5 @@ module.exports = {
   getCarById,
   getCarsByCategory,
   searchCars,
+  getAllAgencies,
 };

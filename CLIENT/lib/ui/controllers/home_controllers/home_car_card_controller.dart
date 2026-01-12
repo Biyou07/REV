@@ -124,6 +124,12 @@ class HomeCarCardController {
                   const SizedBox(height: 6),
                   Row(
                     children: [
+                      Icon(
+                        Icons.star,
+                        color: theme.colorScheme.primary,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 4),
                       Text(
                         car.avgRating.toStringAsFixed(1),
                         style: TextStyle(
@@ -133,23 +139,26 @@ class HomeCarCardController {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
-                        Icons.star,
-                        color: theme.colorScheme.primary,
-                        size: 16,
-                      ),
-                      if (car.numReviews > 0) ...[
-                        const SizedBox(width: 4),
-                        Text(
-                          '(${car.numReviews})',
-                          style: TextStyle(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.6),
-                            fontSize: 12,
-                          ),
+                      Text(
+                        '(${car.numReviews})',
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6),
+                          fontSize: 12,
                         ),
-                      ],
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    car.agencyName,
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                      fontSize: 11,
+                      fontStyle: FontStyle.italic,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

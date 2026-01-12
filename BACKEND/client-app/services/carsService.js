@@ -18,6 +18,7 @@ const getCars = async (category = null) => {
         c.pricing,
         c.average_rating,
         c.reviews_count,
+        a.name as agency_name,
         (
           SELECT ci.image_url
           FROM car_images ci
@@ -25,6 +26,7 @@ const getCars = async (category = null) => {
           LIMIT 1
         ) as main_image
       FROM cars c
+      LEFT JOIN agencies a ON c.agency_id = a.id
     `;
 
     const params = [];
@@ -41,15 +43,42 @@ const getCars = async (category = null) => {
 
     // Transform data to match expected format
     const cars = result.rows.map((car) => {
-      // Parse pricing (JSONB automatically parsed by PostgreSQL)
-      let numOfDays = 1;
+      // Parse pricing - Expected format: { "1": 50.0, "3": 135.0, "7": 280.0, "30": 1200.0 }
+      // Keys are number of days, values are total price for that duration
+      let numOfDays = 1; // Default to 1 day for preview
       let price = 0.0;
 
       if (car.pricing) {
-        // JSONB is already an object, no need to parse
         const pricing = car.pricing;
-        numOfDays = pricing.numOfDays || 1;
-        price = pricing.price || 0.0;
+
+        console.log(
+          `🏷️  Car ${car.brand} ${car.model} pricing:`,
+          JSON.stringify(pricing)
+        );
+
+        // Get 1-day price for preview (keys can be strings or numbers)
+        const oneDayPrice = pricing["1"] || pricing[1];
+
+        if (oneDayPrice !== undefined) {
+          price = parseFloat(oneDayPrice) || 0.0;
+          numOfDays = 1;
+          console.log(`   → Preview: ${price} for 1 day`);
+
+          // Log all available durations
+          const durations = Object.keys(pricing).sort(
+            (a, b) => parseInt(a) - parseInt(b)
+          );
+          console.log(`   → Available durations: ${durations.join(", ")} days`);
+        } else {
+          console.warn(
+            `⚠️  No 1-day pricing found for car ${car.id}. Available keys:`,
+            Object.keys(pricing)
+          );
+        }
+      } else {
+        console.warn(
+          `⚠️  No pricing data for car ${car.id} (${car.brand} ${car.model})`
+        );
       }
 
       return {
@@ -63,6 +92,7 @@ const getCars = async (category = null) => {
         average_rating: car.average_rating || 0,
         reviews_count: car.reviews_count || 0,
         main_image: car.main_image,
+        agency_name: car.agency_name || "Unknown Agency",
       };
     });
 
@@ -121,15 +151,52 @@ const getCarById = async (carId) => {
 
     const car = result.rows[0];
 
-    // Parse pricing (JSONB automatically parsed by PostgreSQL)
-    let numOfDays = 1;
+    // Parse pricing - Expected format: { "1": 50.0, "3": 135.0, "7": 280.0, "30": 1200.0 }
+    // Keys are number of days, values are total price for that duration
+    let numOfDays = 1; // Default to 1 day
     let price = 0.0;
+    let pricingTiers = {};
 
     if (car.pricing) {
-      // JSONB is already an object
       const pricing = car.pricing;
-      numOfDays = pricing.numOfDays || 1;
-      price = pricing.price || 0.0;
+
+      console.log(
+        `🏷️  Car ${car.brand} ${car.model} (${car.id}) pricing:`,
+        JSON.stringify(pricing)
+      );
+
+      // Store all pricing tiers
+      pricingTiers = pricing;
+
+      // Get 1-day price as default (keys can be strings or numbers)
+      const oneDayPrice = pricing["1"] || pricing[1];
+
+      if (oneDayPrice !== undefined) {
+        price = parseFloat(oneDayPrice) || 0.0;
+        numOfDays = 1;
+
+        // Log all available durations with daily rates
+        const durations = Object.keys(pricing).sort(
+          (a, b) => parseInt(a) - parseInt(b)
+        );
+        console.log(`   → Available pricing tiers:`);
+        durations.forEach((days) => {
+          const totalPrice = parseFloat(pricing[days]) || 0;
+          const dailyRate = totalPrice / parseInt(days);
+          console.log(
+            `      ${days} day(s): ${totalPrice} (${dailyRate.toFixed(2)}/day)`
+          );
+        });
+      } else {
+        console.warn(
+          `⚠️  No 1-day pricing found for car ${car.id}. Available keys:`,
+          Object.keys(pricing)
+        );
+      }
+    } else {
+      console.warn(
+        `⚠️  No pricing data for car ${car.id} (${car.brand} ${car.model})`
+      );
     }
 
     // Transform to match CarDetails.fromJson() expectations
@@ -150,6 +217,7 @@ const getCarById = async (carId) => {
       color: car.color,
       numOfDays,
       price,
+      pricing_tiers: pricingTiers, // Include all pricing tiers for flexibility
       description: car.description,
       average_rating: car.average_rating || 0,
       reviews_count: car.reviews_count || 0,
@@ -163,11 +231,101 @@ const getCarById = async (carId) => {
 };
 
 /**
- * Search cars by brand, model, or category
+ * Search cars by filters
+ * @param {Object} filters - Search filters object
  */
-const searchCars = async (searchQuery) => {
+const searchCars = async (filters) => {
   try {
-    const searchTerm = `%${searchQuery.toLowerCase()}%`;
+    const {
+      searchQuery,
+      category,
+      transmission,
+      fuelType,
+      bodyType,
+      minYear,
+      maxYear,
+      minSeats,
+      maxSeats,
+      agency,
+    } = filters;
+
+    // Build WHERE conditions dynamically
+    const conditions = [];
+    const params = [];
+    let paramIndex = 1;
+
+    // Search query (brand, model, category)
+    if (searchQuery && searchQuery.trim().length > 0) {
+      const searchTerm = `%${searchQuery.toLowerCase()}%`;
+      conditions.push(
+        `(LOWER(c.brand) LIKE $${paramIndex} OR LOWER(c.model) LIKE $${paramIndex} OR LOWER(c.category::text) LIKE $${paramIndex})`
+      );
+      params.push(searchTerm);
+      paramIndex++;
+    }
+
+    // Category filter
+    if (category) {
+      conditions.push(`c.category = $${paramIndex}`);
+      params.push(category);
+      paramIndex++;
+    }
+
+    // Transmission filter
+    if (transmission) {
+      conditions.push(`LOWER(c.transmission) = $${paramIndex}`);
+      params.push(transmission.toLowerCase());
+      paramIndex++;
+    }
+
+    // Fuel type filter
+    if (fuelType) {
+      conditions.push(`LOWER(c.fuel_type) = $${paramIndex}`);
+      params.push(fuelType.toLowerCase());
+      paramIndex++;
+    }
+
+    // Body type filter
+    if (bodyType) {
+      conditions.push(`c.body_type = $${paramIndex}`);
+      params.push(bodyType);
+      paramIndex++;
+    }
+
+    // Year range filter
+    if (minYear) {
+      conditions.push(`c.year >= $${paramIndex}`);
+      params.push(minYear);
+      paramIndex++;
+    }
+    if (maxYear) {
+      conditions.push(`c.year <= $${paramIndex}`);
+      params.push(maxYear);
+      paramIndex++;
+    }
+
+    // Seats range filter
+    if (minSeats) {
+      conditions.push(`c.seats >= $${paramIndex}`);
+      params.push(minSeats);
+      paramIndex++;
+    }
+    if (maxSeats) {
+      conditions.push(`c.seats <= $${paramIndex}`);
+      params.push(maxSeats);
+      paramIndex++;
+    }
+
+    // Agency filter
+    if (agency) {
+      conditions.push(`LOWER(a.name) = $${paramIndex}`);
+      params.push(agency.toLowerCase());
+      paramIndex++;
+    }
+
+    // Build the final WHERE clause
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     const query = `
       SELECT 
@@ -179,6 +337,7 @@ const searchCars = async (searchQuery) => {
         c.pricing,
         c.average_rating,
         c.reviews_count,
+        a.name as agency_name,
         (
           SELECT ci.image_url
           FROM car_images ci
@@ -186,25 +345,52 @@ const searchCars = async (searchQuery) => {
           LIMIT 1
         ) as main_image
       FROM cars c
-      WHERE 
-        LOWER(c.brand) LIKE $1 OR
-        LOWER(c.model) LIKE $1 OR
-        LOWER(c.category::text) LIKE $1
+      LEFT JOIN agencies a ON c.agency_id = a.id
+      ${whereClause}
       ORDER BY c.id ASC
     `;
 
-    const result = await pool.query(query, [searchTerm]);
+    console.log("🔍 Search query:", query);
+    console.log("🔍 Query params:", params);
+
+    const result = await pool.query(query, params);
 
     // Transform data to match expected format
     const cars = result.rows.map((car) => {
-      let numOfDays = 1;
+      // Parse pricing - Expected format: { "1": 50.0, "3": 135.0, "7": 280.0, "30": 1200.0 }
+      // Keys are number of days, values are total price for that duration
+      let numOfDays = 1; // Default to 1 day for preview
       let price = 0.0;
 
       if (car.pricing) {
-        // JSONB is already an object, no need to parse
         const pricing = car.pricing;
-        numOfDays = pricing.numOfDays || 1;
-        price = pricing.price || 0.0;
+
+        console.log(
+          `🏷️  Car ${car.brand} ${car.model} pricing:`,
+          JSON.stringify(pricing)
+        );
+
+        // Get 1-day price for preview (keys can be strings or numbers)
+        const oneDayPrice = pricing["1"] || pricing[1];
+
+        if (oneDayPrice !== undefined) {
+          price = parseFloat(oneDayPrice) || 0.0;
+          numOfDays = 1;
+          console.log(`   → Preview: ${price} for 1 day`);
+
+          // Log all available durations
+          const durations = Object.keys(pricing).sort(
+            (a, b) => parseInt(a) - parseInt(b)
+          );
+          console.log(`   → Available durations: ${durations.join(", ")} days`);
+        } else {
+          console.warn(
+            `⚠️  No 1-day pricing found for car ${car.id}. Available keys:`,
+            Object.keys(pricing)
+          );
+        }
+      } else {
+        console.warn(`⚠️  No pricing data for car ${car.id}`);
       }
 
       return {
@@ -218,6 +404,7 @@ const searchCars = async (searchQuery) => {
         average_rating: car.average_rating || 0,
         reviews_count: car.reviews_count || 0,
         main_image: car.main_image,
+        agency_name: car.agency_name || "Unknown Agency",
       };
     });
 
@@ -228,8 +415,38 @@ const searchCars = async (searchQuery) => {
   }
 };
 
+/**
+ * Get all registered agencies
+ */
+const getAllAgencies = async () => {
+  try {
+    const query = `
+      SELECT 
+        id,
+        name,
+        email,
+        phone
+      FROM agencies
+      ORDER BY name ASC
+    `;
+
+    const result = await pool.query(query);
+
+    return result.rows.map((agency) => ({
+      id: agency.id,
+      name: agency.name,
+      email: agency.email,
+      phone: agency.phone,
+    }));
+  } catch (error) {
+    console.error("Error in getAllAgencies service:", error);
+    throw error;
+  }
+};
+
 module.exports = {
   getCars,
   getCarById,
   searchCars,
+  getAllAgencies,
 };

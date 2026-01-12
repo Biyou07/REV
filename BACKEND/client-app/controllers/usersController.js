@@ -101,13 +101,53 @@ class UsersController {
       const { id } = req.params;
       const { first_name, last_name, phone, license_number } = req.body;
 
-      // TODO: Implement update logic in service
-      // For now, return not implemented
-      res.status(501).json({
-        success: false,
-        message: "Update functionality not yet implemented",
+      console.log("📝 UPDATE: User profile update requested");
+      console.log("👤 User ID:", id);
+      console.log("📦 Data:", { first_name, last_name, phone, license_number });
+
+      // Verify the user is updating their own profile
+      if (req.user.id !== id) {
+        return res.status(403).json({
+          success: false,
+          message: "Unauthorized to update this profile",
+        });
+      }
+
+      // Get userRepository from authService
+      const userRepository = require("../services/usersService");
+
+      // Update user profile
+      const updatedUser = await userRepository.updateUser(id, {
+        first_name,
+        last_name,
+        phone,
+        license_number,
+      });
+
+      if (!updatedUser) {
+        return res.status(404).json({
+          success: false,
+          message: "User not found",
+        });
+      }
+
+      console.log("✅ UPDATE: Profile updated successfully");
+
+      res.status(200).json({
+        success: true,
+        message: "Profile updated successfully",
+        data: {
+          id: updatedUser.id,
+          first_name: updatedUser.first_name,
+          last_name: updatedUser.last_name,
+          email: updatedUser.email,
+          phone: updatedUser.phone,
+          license_number: updatedUser.license_number,
+          role: updatedUser.role,
+        },
       });
     } catch (error) {
+      console.error("❌ UPDATE ERROR:", error.message);
       next(error);
     }
   }

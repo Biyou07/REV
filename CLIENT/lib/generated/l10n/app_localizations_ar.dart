@@ -395,6 +395,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transmission => 'ناقل الحركة';
 
   @override
+  String get year => 'السنة';
+
+  @override
   String get fuelTypeAttr => 'نوع الوقود';
 
   @override
@@ -441,4 +444,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get agency => 'وكالة';
+
+  @override
+  String get bodyType => 'نوع الهيكل';
+
+  @override
+  String get color => 'اللون';
 }

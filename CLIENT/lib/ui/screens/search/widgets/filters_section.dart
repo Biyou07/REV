@@ -32,44 +32,6 @@ class FiltersSection extends StatelessWidget {
                     context, AppLocalizations.of(context)!.filters),
                 const SizedBox(height: 16),
 
-                // Brand Filter
-                DropdownFilter(
-                  label: AppLocalizations.of(context)!.brand,
-                  value: state.selectedBrand,
-                  items: const [
-                    'Toyota',
-                    'Honda',
-                    'BMW',
-                    'Mercedes',
-                    'Audi',
-                    'Volvo',
-                    'Ford',
-                    'Nissan'
-                  ],
-                  onChanged: (value) => cubit.updateBrand(value),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Model Filter
-                DropdownFilter(
-                  label: AppLocalizations.of(context)!.model,
-                  value: state.selectedModel,
-                  items: const [
-                    'Camry',
-                    'Civic',
-                    'X5',
-                    'C-Class',
-                    'A4',
-                    'XC90',
-                    'F-150',
-                    'Altima'
-                  ],
-                  onChanged: (value) => cubit.updateModel(value),
-                ),
-
-                const SizedBox(height: 16),
-
                 // Year Range Filter
                 YearRangeFilter(
                   values: state.yearRange,
@@ -78,11 +40,64 @@ class FiltersSection extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
+                // Category Filter (from database enum)
+                DropdownFilter(
+                  label: AppLocalizations.of(context)!.category,
+                  value: state.selectedCategory,
+                  items: const [
+                    'daily commute',
+                    'family',
+                    'business',
+                    'adventure / off-road',
+                    'vacation',
+                    'luxury / vip',
+                    'event',
+                    'airport transfer',
+                  ],
+                  onChanged: (value) => cubit.updateCategory(value),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Body Type Filter (from database enum)
+                DropdownFilter(
+                  label: 'Body Type',
+                  value: state.selectedBodyType,
+                  items: const [
+                    'sedan',
+                    'SUV',
+                    'hatchback',
+                    'coupe',
+                    'convertible',
+                    'truck',
+                    'van',
+                    'minivan',
+                    'crossover',
+                    'pickup',
+                    'wagon',
+                    'jeep',
+                    'sport',
+                  ],
+                  onChanged: (value) => cubit.updateBodyType(value),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Transmission Filter
+                DropdownFilter(
+                  label: 'Transmission',
+                  value: state.selectedTransmission,
+                  items: const ['automatic', 'manual'],
+                  onChanged: (value) => cubit.updateTransmission(value),
+                ),
+
+                const SizedBox(height: 16),
+
                 // Fuel Type Filter
                 DropdownFilter(
                   label: AppLocalizations.of(context)!.fuelType,
                   value: state.selectedFuelType,
-                  items: const ['Petrol', 'Diesel', 'Electric', 'Hybrid'],
+                  items: const ['petrol', 'diesel', 'electric', 'hybrid'],
                   onChanged: (value) => cubit.updateFuelType(value),
                 ),
 
@@ -104,22 +119,6 @@ class FiltersSection extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                // Category Filter
-                DropdownFilter(
-                  label: AppLocalizations.of(context)!.category,
-                  value: state.selectedCategory,
-                  items: const [
-                    'Economy',
-                    'Luxury',
-                    'Sports',
-                    'Family',
-                    'Business'
-                  ],
-                  onChanged: (value) => cubit.updateCategory(value),
-                ),
-
-                const SizedBox(height: 16),
-
                 // Agency Filter
                 BlocBuilder<HomeDataCubit, HomeDataState>(
                   builder: (context, homeState) {
@@ -130,12 +129,8 @@ class FiltersSection extends StatelessWidget {
                     return DropdownFilter(
                       label: AppLocalizations.of(context)!.agency,
                       value: state.selectedAgency,
-                      items: [
-                        'all',
-                        ...agencies,
-                      ],
-                      onChanged: (value) =>
-                          cubit.updateAgency(value == 'all' ? null : value),
+                      items: agencies,
+                      onChanged: (value) => cubit.updateAgency(value),
                     );
                   },
                 ),

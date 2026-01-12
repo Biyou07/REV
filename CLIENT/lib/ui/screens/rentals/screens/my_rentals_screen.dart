@@ -342,8 +342,8 @@ class _RentalCard extends StatelessWidget {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  RentalDetailsScreen(rental: rental, isViewOnly: true),
+                              builder: (context) => RentalDetailsScreen(
+                                  rental: rental, isViewOnly: true),
                             ),
                           );
                         },
@@ -362,8 +362,10 @@ class _RentalCard extends StatelessWidget {
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    RentalDetailsScreen(rental: rental, isViewOnly: false),
+                                builder: (context) => RentalDetailsScreen(
+                                    rental: rental,
+                                    isViewOnly: false,
+                                    startInEditMode: true),
                               ),
                             );
                           },

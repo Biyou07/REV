@@ -364,6 +364,7 @@
   "removedFromFavorites": "Retiré des favoris",
   "description": "Description",
   "transmission": "Transmission",
+  "year": "Année",
   "seats": "Sièges",
   "fuelTypeAttr": "Type de carburant",
   "doors": "Portes",
@@ -380,5 +381,21 @@
   "phone": "Téléphone",
   "license": "Numéro de permis",
   "editProfile": "Modifier le profil",
-  "agency": "Agence"
+  "agency": "Agence",
+  "bodyType": "Type de carrosserie",
+  "@bodyType": {
+    "description": "Body type label"
+  },
+  "color": "Couleur",
+  "@color": {
+    "description": "Color label"
+  },
+  "day": "jour",
+  "@day": {
+    "description": "Day (singular) for pricing"
+  },
+  "days": "jours",
+  "@days": {
+    "description": "Days (plural) for pricing"
+  }
 }
