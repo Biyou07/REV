@@ -11,6 +11,7 @@ const usersRoutes = require("./client-app/routes/users");
 const favoritesRoutes = require("./client-app/routes/favorites");
 const rentalsRoutes = require("./client-app/routes/rentals");
 const carsRoutes = require("./client-app/routes/cars");
+const reviewsRoutes = require("./client-app/routes/reviews");
 const errorHandler = require("./client-app/middlewares/errorHandler");
 
 // Agency app routes
@@ -59,6 +60,7 @@ app.use(`${config.api.clientPrefix}/users`, usersRoutes);
 app.use(`${config.api.clientPrefix}/favorites`, favoritesRoutes);
 app.use(`${config.api.clientPrefix}/rentals`, rentalsRoutes);
 app.use(`${config.api.clientPrefix}/cars`, carsRoutes);
+app.use(`${config.api.clientPrefix}/reviews`, reviewsRoutes);
 
 // Agency app routes
 app.use(`${config.api.agencyPrefix}/cars`, agencyCarsRoutes);

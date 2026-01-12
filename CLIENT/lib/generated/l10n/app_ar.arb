@@ -397,5 +397,49 @@
   "days": "أيام",
   "@days": {
     "description": "Days (plural) for pricing"
+  },
+  "leaveReview": "اترك تقييم",
+  "@leaveReview": {
+    "description": "Leave a review button"
+  },
+  "editReview": "تعديل التقييم",
+  "@editReview": {
+    "description": "Edit review button"
+  },
+  "reviewTitle": "كيف كانت تجربتك؟",
+  "@reviewTitle": {
+    "description": "Review dialog title"
+  },
+  "rating": "التقييم",
+  "@rating": {
+    "description": "Rating label"
+  },
+  "reviewComment": "تعليق (اختياري)",
+  "@reviewComment": {
+    "description": "Review comment field label"
+  },
+  "submitReview": "إرسال التقييم",
+  "@submitReview": {
+    "description": "Submit review button"
+  },
+  "reviewSubmitted": "تم إرسال التقييم بنجاح",
+  "@reviewSubmitted": {
+    "description": "Review submission success message"
+  },
+  "pleaseSelectRating": "يرجى اختيار تقييم",
+  "@pleaseSelectRating": {
+    "description": "Rating validation message"
+  },
+  "customerReviews": "تقييمات العملاء",
+  "@customerReviews": {
+    "description": "Title for reviews section"
+  },
+  "noReviewsYet": "لا توجد تقييمات بعد",
+  "@noReviewsYet": {
+    "description": "Message when there are no reviews"
+  },
+  "beTheFirst": "كن أول من يقيم هذه السيارة بعد استئجارها!",
+  "@beTheFirst": {
+    "description": "Message encouraging first review"
   }
 }

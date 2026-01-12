@@ -151,6 +151,16 @@ const getCarById = async (carId) => {
 
     const car = result.rows[0];
 
+    // Fetch all images for this car ordered by position
+    const imagesQuery = `
+      SELECT image_url
+      FROM car_images
+      WHERE car_id = $1
+      ORDER BY is_main DESC, position ASC
+    `;
+    const imagesResult = await pool.query(imagesQuery, [carId]);
+    const images = imagesResult.rows.map((row) => row.image_url);
+
     // Parse pricing - Expected format: { "1": 50.0, "3": 135.0, "7": 280.0, "30": 1200.0 }
     // Keys are number of days, values are total price for that duration
     let numOfDays = 1; // Default to 1 day
@@ -204,6 +214,7 @@ const getCarById = async (carId) => {
       id: car.id,
       agency_id: car.agency_id,
       main_image: car.main_image || "",
+      images: images, // All images ordered by position
       agency_name: car.agency_name || "Unknown Agency",
       category: car.category,
       type: car.body_type,

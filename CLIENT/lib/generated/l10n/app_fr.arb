@@ -397,5 +397,49 @@
   "days": "jours",
   "@days": {
     "description": "Days (plural) for pricing"
+  },
+  "leaveReview": "Laisser un avis",
+  "@leaveReview": {
+    "description": "Leave a review button"
+  },
+  "editReview": "Modifier l'avis",
+  "@editReview": {
+    "description": "Edit review button"
+  },
+  "reviewTitle": "Comment était votre expérience?",
+  "@reviewTitle": {
+    "description": "Review dialog title"
+  },
+  "rating": "Note",
+  "@rating": {
+    "description": "Rating label"
+  },
+  "reviewComment": "Commentaire (facultatif)",
+  "@reviewComment": {
+    "description": "Review comment field label"
+  },
+  "submitReview": "Soumettre l'avis",
+  "@submitReview": {
+    "description": "Submit review button"
+  },
+  "reviewSubmitted": "Avis soumis avec succès",
+  "@reviewSubmitted": {
+    "description": "Review submission success message"
+  },
+  "pleaseSelectRating": "Veuillez sélectionner une note",
+  "@pleaseSelectRating": {
+    "description": "Rating validation message"
+  },
+  "customerReviews": "Avis des clients",
+  "@customerReviews": {
+    "description": "Title for reviews section"
+  },
+  "noReviewsYet": "Aucun avis pour le moment",
+  "@noReviewsYet": {
+    "description": "Message when there are no reviews"
+  },
+  "beTheFirst": "Soyez le premier à évaluer cette voiture après l'avoir louée !",
+  "@beTheFirst": {
+    "description": "Message encouraging first review"
   }
 }

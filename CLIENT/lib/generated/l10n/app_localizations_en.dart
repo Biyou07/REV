@@ -450,4 +450,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get color => 'Color';
+
+  @override
+  String get leaveReview => 'Leave a Review';
+
+  @override
+  String get editReview => 'Edit Review';
+
+  @override
+  String get reviewTitle => 'How was your experience?';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get reviewComment => 'Comment (optional)';
+
+  @override
+  String get submitReview => 'Submit Review';
+
+  @override
+  String get reviewSubmitted => 'Review submitted successfully';
+
+  @override
+  String get pleaseSelectRating => 'Please select a rating';
+
+  @override
+  String get customerReviews => 'Customer Reviews';
+
+  @override
+  String get noReviewsYet => 'No reviews yet';
+
+  @override
+  String get beTheFirst => 'Be the first to review this car after renting it!';
 }

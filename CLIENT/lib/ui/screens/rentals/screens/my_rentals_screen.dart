@@ -6,6 +6,7 @@ import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rentals_state/rentals_cubit.dart';
 import '../../../../Bloc/rentals_state/rentals_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
+import '../../../../data/repos/api/reviews_repository_api.dart';
 import 'rental_details_screen.dart';
 
 class MyRentalsScreen extends StatefulWidget {
@@ -189,7 +190,7 @@ class _MyRentalsScreenState extends State<MyRentalsScreen> {
 }
 
 // ... The rest of your _RentalCard, _StatusChip, etc. remain unchanged
-class _RentalCard extends StatelessWidget {
+class _RentalCard extends StatefulWidget {
   final Rental rental;
   final VoidCallback onCancel;
 
@@ -199,15 +200,49 @@ class _RentalCard extends StatelessWidget {
   });
 
   @override
+  State<_RentalCard> createState() => _RentalCardState();
+}
+
+class _RentalCardState extends State<_RentalCard> {
+  final ReviewsRepositoryApi _reviewsRepo = ReviewsRepositoryApi();
+  Review? _existingReview;
+  bool _isLoadingReview = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.rental.status == RentalStatus.completed) {
+      _loadExistingReview();
+    }
+  }
+
+  Future<void> _loadExistingReview() async {
+    setState(() => _isLoadingReview = true);
+    try {
+      final review = await _reviewsRepo.getUserReview(widget.rental.id);
+      if (mounted) {
+        setState(() {
+          _existingReview = review;
+          _isLoadingReview = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoadingReview = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Added safety check for l10n
     final l10n = AppLocalizations.of(context);
 
-    final String title = rental.title;
-    final String imageUrl = rental.imageAsset;
-    final double price = rental.price;
-    final DateTime startDate = rental.startDate;
-    final DateTime endDate = rental.endDate;
+    final String title = widget.rental.title;
+    final String imageUrl = widget.rental.imageAsset;
+    final double price = widget.rental.price;
+    final DateTime startDate = widget.rental.startDate;
+    final DateTime endDate = widget.rental.endDate;
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -270,8 +305,9 @@ class _RentalCard extends StatelessWidget {
                       ),
                     ),
                     _StatusChip(
-                      status: rental.statusText,
-                      color: rental.statusColor ?? const Color(0xFF95A5A6),
+                      status: widget.rental.statusText,
+                      color:
+                          widget.rental.statusColor ?? const Color(0xFF95A5A6),
                     ),
                   ],
                 ),
@@ -303,7 +339,7 @@ class _RentalCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${rental.pickupLocation} → ${rental.dropoffLocation}',
+                        '${widget.rental.pickupLocation} → ${widget.rental.dropoffLocation}',
                         style: TextStyle(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.7),
@@ -343,14 +379,48 @@ class _RentalCard extends StatelessWidget {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => RentalDetailsScreen(
-                                  rental: rental, isViewOnly: true),
+                                  rental: widget.rental, isViewOnly: true),
                             ),
                           );
                         },
                       ),
                     ),
+                    // Leave/Edit Review button - only for completed rentals
+                    if (widget.rental.status == RentalStatus.completed) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _isLoadingReview
+                            ? const SizedBox(
+                                height: 40,
+                                child: Center(
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  ),
+                                ),
+                              )
+                            : _ActionButton(
+                                label: _existingReview != null
+                                    ? (l10n?.editReview ?? 'Edit Review')
+                                    : (l10n?.leaveReview ?? 'Leave a Review'),
+                                icon: Icons.rate_review,
+                                color: theme.colorScheme.primary,
+                                textColor: theme.colorScheme.onPrimary,
+                                isOutlined: false,
+                                onTap: () => _showReviewDialog(
+                                  context,
+                                  widget.rental,
+                                  existingReview: _existingReview,
+                                  onReviewSubmitted: _loadExistingReview,
+                                ),
+                              ),
+                      ),
+                    ],
                     // Modify button - only for pending_approval
-                    if (rental.status == RentalStatus.pendingApproval) ...[
+                    if (widget.rental.status ==
+                        RentalStatus.pendingApproval) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: _ActionButton(
@@ -363,7 +433,7 @@ class _RentalCard extends StatelessWidget {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) => RentalDetailsScreen(
-                                    rental: rental,
+                                    rental: widget.rental,
                                     isViewOnly: false,
                                     startInEditMode: true),
                               ),
@@ -373,8 +443,8 @@ class _RentalCard extends StatelessWidget {
                       ),
                     ],
                     // Cancel button - for pending_approval and reserved
-                    if (rental.status == RentalStatus.pendingApproval ||
-                        rental.status == RentalStatus.reserved) ...[
+                    if (widget.rental.status == RentalStatus.pendingApproval ||
+                        widget.rental.status == RentalStatus.reserved) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: _ActionButton(
@@ -383,7 +453,7 @@ class _RentalCard extends StatelessWidget {
                           color: theme.colorScheme.error,
                           textColor: theme.colorScheme.onError,
                           isOutlined: false,
-                          onTap: onCancel,
+                          onTap: widget.onCancel,
                         ),
                       ),
                     ],
@@ -475,6 +545,286 @@ class _ActionButton extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Show review dialog for completed rentals
+void _showReviewDialog(
+  BuildContext context,
+  Rental rental, {
+  Review? existingReview,
+  VoidCallback? onReviewSubmitted,
+}) {
+  showDialog(
+    context: context,
+    builder: (dialogContext) => _ReviewDialog(
+      rental: rental,
+      existingReview: existingReview,
+      onReviewSubmitted: onReviewSubmitted,
+    ),
+  );
+}
+
+/// Review Dialog Widget
+class _ReviewDialog extends StatefulWidget {
+  final Rental rental;
+  final Review? existingReview;
+  final VoidCallback? onReviewSubmitted;
+
+  const _ReviewDialog({
+    required this.rental,
+    this.existingReview,
+    this.onReviewSubmitted,
+  });
+
+  @override
+  State<_ReviewDialog> createState() => _ReviewDialogState();
+}
+
+class _ReviewDialogState extends State<_ReviewDialog> {
+  int? _rating;
+  final TextEditingController _commentController = TextEditingController();
+  bool _isSubmitting = false;
+  final ReviewsRepositoryApi _reviewsRepo = ReviewsRepositoryApi();
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-fill data if editing
+    if (widget.existingReview != null) {
+      _rating = widget.existingReview!.rating;
+      _commentController.text = widget.existingReview!.comment ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitReview() async {
+    final l10n = AppLocalizations.of(context);
+
+    if (_rating == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n?.pleaseSelectRating ?? 'Please select a rating'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      // Check if editing or creating new review
+      if (widget.existingReview != null) {
+        // Update existing review
+        await _reviewsRepo.updateReview(
+          reviewId: widget.existingReview!.id,
+          rating: _rating!,
+          comment: _commentController.text.trim().isEmpty
+              ? null
+              : _commentController.text.trim(),
+        );
+      } else {
+        // Create new review
+        await _reviewsRepo.submitReview(
+          rentalId: widget.rental.id,
+          carId: widget.rental.carId,
+          rating: _rating!,
+          comment: _commentController.text.trim().isEmpty
+              ? null
+              : _commentController.text.trim(),
+        );
+      }
+
+      if (!mounted) return;
+
+      // Call the callback to refresh review data
+      widget.onReviewSubmitted?.call();
+
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text(l10n?.reviewSubmitted ?? 'Review submitted successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to submit review: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Title
+            Text(
+              l10n?.reviewTitle ?? 'How was your experience?',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              widget.rental.title,
+              style: TextStyle(
+                fontSize: 14,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Star Rating
+            Text(
+              l10n?.rating ?? 'Rating',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (index) {
+                final starValue = index + 1;
+                return IconButton(
+                  iconSize: 40,
+                  icon: Icon(
+                    _rating != null && starValue <= _rating!
+                        ? Icons.star
+                        : Icons.star_border,
+                    color: _rating != null && starValue <= _rating!
+                        ? Colors.amber
+                        : theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                  ),
+                  onPressed: () {
+                    setState(() => _rating = starValue);
+                  },
+                );
+              }),
+            ),
+            const SizedBox(height: 24),
+
+            // Comment TextField
+            Text(
+              l10n?.reviewComment ?? 'Comment (optional)',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _commentController,
+              maxLines: 4,
+              decoration: InputDecoration(
+                hintText: l10n?.reviewComment ?? 'Comment (optional)',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: theme.colorScheme.outline.withValues(alpha: 0.5),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: theme.colorScheme.primary,
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Action Buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed:
+                        _isSubmitting ? null : () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(l10n?.cancel ?? 'Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _isSubmitting ? null : _submitReview,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: _isSubmitting
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          )
+                        : Text(
+                            l10n?.submitReview ?? 'Submit Review',
+                            style:
+                                TextStyle(color: theme.colorScheme.onPrimary),
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

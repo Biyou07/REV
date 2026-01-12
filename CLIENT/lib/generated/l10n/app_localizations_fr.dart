@@ -454,4 +454,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get color => 'Couleur';
+
+  @override
+  String get leaveReview => 'Laisser un avis';
+
+  @override
+  String get editReview => 'Modifier l\'avis';
+
+  @override
+  String get reviewTitle => 'Comment était votre expérience?';
+
+  @override
+  String get rating => 'Note';
+
+  @override
+  String get reviewComment => 'Commentaire (facultatif)';
+
+  @override
+  String get submitReview => 'Soumettre l\'avis';
+
+  @override
+  String get reviewSubmitted => 'Avis soumis avec succès';
+
+  @override
+  String get pleaseSelectRating => 'Veuillez sélectionner une note';
+
+  @override
+  String get customerReviews => 'Avis des clients';
+
+  @override
+  String get noReviewsYet => 'Aucun avis pour le moment';
+
+  @override
+  String get beTheFirst =>
+      'Soyez le premier à évaluer cette voiture après l\'avoir louée !';
 }

@@ -450,4 +450,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get color => 'اللون';
+
+  @override
+  String get leaveReview => 'اترك تقييم';
+
+  @override
+  String get editReview => 'تعديل التقييم';
+
+  @override
+  String get reviewTitle => 'كيف كانت تجربتك؟';
+
+  @override
+  String get rating => 'التقييم';
+
+  @override
+  String get reviewComment => 'تعليق (اختياري)';
+
+  @override
+  String get submitReview => 'إرسال التقييم';
+
+  @override
+  String get reviewSubmitted => 'تم إرسال التقييم بنجاح';
+
+  @override
+  String get pleaseSelectRating => 'يرجى اختيار تقييم';
+
+  @override
+  String get customerReviews => 'تقييمات العملاء';
+
+  @override
+  String get noReviewsYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String get beTheFirst => 'كن أول من يقيم هذه السيارة بعد استئجارها!';
 }
