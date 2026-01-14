@@ -5,6 +5,7 @@ require("dotenv").config();
 module.exports = {
   // Server configuration
   port: process.env.PORT || 3000,
+  host: process.env.HOST || "0.0.0.0", // Listen on all interfaces for network access
   nodeEnv: process.env.NODE_ENV || "development",
 
   // Database configuration

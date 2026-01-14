@@ -179,6 +179,61 @@ class CarsController {
       next(error);
     }
   }
+
+  // POST /api/agency/cars/:id/images
+  // Upload images for a car
+  async uploadCarImages(req, res, next) {
+    try {
+      const { id: carId } = req.params;
+      const agencyId = req.user.agency_id;
+
+      if (!agencyId) {
+        return res.status(403).json({
+          success: false,
+          message: "Agency ID not found in session",
+        });
+      }
+
+      // Check if car belongs to this agency
+      const car = await carsService.getCarById(carId, agencyId);
+      if (!car) {
+        return res.status(404).json({
+          success: false,
+          message: "Car not found or unauthorized",
+        });
+      }
+
+      // Check if files were uploaded OR if existing images are provided (mixed update)
+      const existingImages = req.body.existingImages ? JSON.parse(req.body.existingImages) : [];
+
+      if ((!req.files || req.files.length === 0) && existingImages.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "No images provided",
+        });
+      }
+
+      console.log(`📸 UPLOAD IMAGES - carId: ${carId}, new files: ${req.files ? req.files.length : 0}, existing: ${existingImages.length}`);
+
+      // Upload images to Supabase and save to database
+      const uploadedImages = await carsService.uploadCarImages(
+        carId,
+        req.files || [],
+        existingImages
+      );
+
+      console.log(`✅ ${uploadedImages.length} IMAGES UPLOADED`);
+
+      res.status(200).json({
+        success: true,
+        message: "Images uploaded successfully",
+        images: uploadedImages,
+      });
+    } catch (error) {
+      console.error("❌ ERROR uploading images:", error);
+      next(error);
+    }
+  }
 }
 
 module.exports = new CarsController();

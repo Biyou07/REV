@@ -6,8 +6,8 @@ import '../../../../Bloc/car_details_cubit/car_details_cubit.dart';
 import '../../../../Bloc/car_details_cubit/car_details_state.dart';
 import '../../../../Bloc/favorites_state/favorites_cubit.dart';
 import '../../../../Bloc/favorites_state/favorites_state.dart';
-import '../../../../data/repos/api/cars_repository_api.dart';
-import '../../../../data/repos/api/reviews_repository_api.dart';
+import '../../../../data/repos/cars/cars_repository_impl.dart';
+import '../../../../data/repos/reviews/reviews_repository_impl.dart';
 import '../../../../data/models/car_model.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import 'checkout.dart';
@@ -30,7 +30,7 @@ class CarDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => CarDetailsCubit(
-        carsRepository: CarsRepositoryApi(),
+        carsRepository: CarsRepositoryImpl(),
         favoritesCubit: context.read<FavoritesCubit>(),
       )..loadCarDetails(carId),
       child: BlocBuilder<CarDetailsCubit, CarDetailsState>(
@@ -201,6 +201,9 @@ class CarDetailsScreen extends StatelessWidget {
                           agencyName: car.agencyName,
                           rating: car.averageRating,
                           reviewsCount: car.reviewsCount,
+                          agencyEmail: car.agencyEmail,
+                          agencyPhone: car.agencyPhone,
+                          agencyAddress: car.agencyAddress,
                         ),
                         const SizedBox(height: 24),
 
@@ -289,7 +292,7 @@ class _ReviewsSection extends StatefulWidget {
 }
 
 class _ReviewsSectionState extends State<_ReviewsSection> {
-  final ReviewsRepositoryApi _reviewsRepo = ReviewsRepositoryApi();
+  final _reviewsRepo = ReviewsRepositoryImpl();
   List<dynamic> _reviews = [];
   bool _isLoading = true;
 

@@ -46,16 +46,16 @@ class SearchState extends Equatable {
   }) {
     return SearchState(
       searchQuery: searchQuery ?? this.searchQuery,
-      selectedBrand: selectedBrand,
-      selectedModel: selectedModel,
+      selectedBrand: selectedBrand ?? this.selectedBrand,
+      selectedModel: selectedModel ?? this.selectedModel,
       yearRange: yearRange ?? this.yearRange,
-      selectedTransmission: selectedTransmission,
-      selectedFuelType: selectedFuelType,
-      selectedBodyType: selectedBodyType,
+      selectedTransmission: selectedTransmission ?? this.selectedTransmission,
+      selectedFuelType: selectedFuelType ?? this.selectedFuelType,
+      selectedBodyType: selectedBodyType ?? this.selectedBodyType,
       seatsRange: seatsRange ?? this.seatsRange,
       priceRange: priceRange ?? this.priceRange,
-      selectedCategory: selectedCategory,
-      selectedAgency: selectedAgency,
+      selectedCategory: selectedCategory ?? this.selectedCategory,
+      selectedAgency: selectedAgency ?? this.selectedAgency,
       showFilters: showFilters ?? this.showFilters,
     );
   }

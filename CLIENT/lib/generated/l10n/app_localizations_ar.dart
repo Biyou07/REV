@@ -21,6 +21,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logIn => 'تسجيل الدخول';
 
   @override
+  String get rememberMe => 'تذكرني';
+
+  @override
   String get delete => 'حذف';
 
   @override
@@ -277,6 +280,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retry => 'إعادة المحاولة';
 
   @override
+  String get optional => 'اختياري';
+
+  @override
+  String get creatingAccount => 'جارٍ الإنشاء…';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get markAllRead => 'وضع علامة مقروءة للجميع';
+
+  @override
+  String get noNotifications => 'لا توجد إشعارات';
+
+  @override
+  String get youreAllCaughtUp => 'لقد اطلعت على كل شيء!';
+
+  @override
+  String get markRead => 'وضع علامة مقروء';
+
+  @override
+  String get deleteNotificationTitle => 'حذف الإشعار';
+
+  @override
+  String get deleteNotificationConfirm =>
+      'هل أنت متأكد أنك تريد حذف هذا الإشعار؟';
+
+  @override
+  String get clearAllNotificationsTitle => 'حذف جميع الإشعارات';
+
+  @override
+  String get clearAllNotificationsConfirm =>
+      'هل أنت متأكد أنك تريد حذف جميع الإشعارات؟';
+
+  @override
   String get noCarsFound => 'لم يتم العثور على سيارات';
 
   @override
@@ -339,9 +380,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addCarsToFavorites => 'أضف السيارات إلى المفضلة من تفاصيل السيارة';
-
-  @override
-  String get createAccount => 'إنشاء حساب';
 
   @override
   String get searchAnywhere => 'ابحث في أي مكان';
@@ -483,4 +521,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get beTheFirst => 'كن أول من يقيم هذه السيارة بعد استئجارها!';
+
+  @override
+  String carsFromAgency(String agencyName) {
+    return 'سيارات من $agencyName';
+  }
 }

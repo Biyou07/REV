@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/auth/user_repository.dart';
 import '../../data/services/session_service.dart';
+import '../../data/services/credentials_service.dart';
+import '../../data/services/fcm_notification_service.dart';
 import 'sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final UserRepository _userRepository;
+  final CredentialsService _credentialsService = CredentialsService();
 
   SignUpCubit(this._userRepository) : super(SignUpState.initial());
 
@@ -40,6 +43,10 @@ class SignUpCubit extends Cubit<SignUpState> {
 
   void updateConfirmPassword(String value) {
     emit(state.copyWith({'confirmPassword': value}));
+  }
+
+  void updateRememberMe(bool value) {
+    emit(state.copyWith({'rememberMe': value}));
   }
 
   /// ----------------------------
@@ -164,6 +171,25 @@ class SignUpCubit extends Cubit<SignUpState> {
       // Save the session with UUID
       SessionService.setCurrentUserId(userId);
       SessionService.setCurrentUserEmail(state.email.trim());
+
+      // Update FCM token after successful signup
+      try {
+        await FcmNotificationService().onUserLogin();
+        print('✅ FCM: Token updated after signup');
+      } catch (e) {
+        print('⚠️ FCM: Failed to update token after signup: $e');
+        // Don't fail signup if FCM token update fails
+      }
+
+      // Save credentials if remember me is checked
+      if (state.rememberMe) {
+        await _credentialsService.saveCredentials(
+          email: state.email.trim(),
+          password: state.password.trim(),
+        );
+      } else {
+        await _credentialsService.clearCredentials();
+      }
 
       emit(state.copyWith({
         'isSubmitting': false,

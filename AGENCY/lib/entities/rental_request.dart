@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class RentalRequest {
   final String requestId;
   final RequestStatus status;
@@ -20,6 +22,25 @@ class RentalRequest {
   });
 
   factory RentalRequest.fromJson(Map<String, dynamic> json) {
+    // Determine main image: prefer `car_image`, fallback to `car_images` array
+    String? mainImage;
+    try {
+      if (json['car_image'] != null) {
+        mainImage = json['car_image'] as String?;
+      } else if (json['car_images'] != null) {
+        final imgs = json['car_images'] as List<dynamic>;
+        // Find is_main == true first
+        final main = imgs.firstWhere(
+          (e) => (e['is_main'] == true) || (e['isMain'] == true),
+          orElse: () => imgs.isNotEmpty ? imgs[0] : null,
+        );
+        if (main != null)
+          mainImage = (main['image_url'] ?? main['imageUrl'])?.toString();
+      }
+    } catch (_) {
+      mainImage = null;
+    }
+
     return RentalRequest(
       requestId: json['requestId'] as String,
       status: RequestStatus.values.firstWhere(
@@ -46,6 +67,13 @@ class RentalRequest {
       case 'pending_approval':
         status = RequestStatus.pending;
         break;
+      case 'reserved':
+        status = RequestStatus.reserved;
+        break;
+      case 'rented':
+        status = RequestStatus.rented;
+        break;
+        break;
       case 'approved':
         status = RequestStatus.approved;
         break;
@@ -70,6 +98,24 @@ class RentalRequest {
     final endDate = DateTime.parse(json['end_date'] as String);
     final durationDays = endDate.difference(startDate).inDays + 1;
 
+    // Determine main image for backend payloads (prefer `car_image`, fallback to `car_images` list)
+    String? mainImage;
+    try {
+      if (json['car_image'] != null) {
+        mainImage = json['car_image'] as String?;
+      } else if (json['car_images'] != null) {
+        final imgs = json['car_images'] as List<dynamic>;
+        final main = imgs.firstWhere(
+          (e) => (e['is_main'] == true) || (e['isMain'] == true),
+          orElse: () => imgs.isNotEmpty ? imgs[0] : null,
+        );
+        if (main != null)
+          mainImage = (main['image_url'] ?? main['imageUrl'])?.toString();
+      }
+    } catch (_) {
+      mainImage = null;
+    }
+
     return RentalRequest(
       requestId: json['id'] as String,
       status: status,
@@ -81,6 +127,7 @@ class RentalRequest {
             '${json['customer_first_name']} ${json['customer_last_name']}',
         phone: json['customer_phone'] as String? ?? '',
         email: json['customer_email'] as String?,
+        licenseNumber: json['customer_license_number'] as String?,
         profileImageUrl: null,
       ),
       car: {
@@ -89,13 +136,26 @@ class RentalRequest {
         'type': json['category'],
         'year': json['year'],
         'licensePlate': json['license_plate'],
-        'image': json['car_image'],
+        'image': mainImage ?? json['car_image'],
+        // Provide `imageUrl` key for UI compatibility
+        'imageUrl': mainImage ?? (json['car_image'] as String?),
+        // include raw car_images list if available for later use
+        'images': json['car_images'] ?? null,
       },
       rentalInfo: RentalInfo(
         startDate: startDate,
         endDate: endDate,
         durationDays: durationDays,
-        totalPrice: (json['total_price'] as num).toInt(),
+        totalPrice: (() {
+          final v = json['total_price'];
+          if (v is num) return v.toInt();
+          if (v is String) {
+            final cleaned = v.replaceAll(',', '');
+            final d = double.tryParse(cleaned);
+            if (d != null) return d.toInt();
+          }
+          return 0;
+        })(),
         pickupLocation: json['pickup_location'] as String? ?? 'Not specified',
         dropoffLocation: json['return_location'] as String? ?? 'Not specified',
       ),
@@ -144,6 +204,7 @@ class UserSnapshot {
   final String fullName;
   final String phone;
   final String? email;
+  final String? licenseNumber;
   final String? profileImageUrl;
 
   UserSnapshot({
@@ -151,6 +212,7 @@ class UserSnapshot {
     required this.fullName,
     required this.phone,
     this.email,
+    this.licenseNumber,
     this.profileImageUrl,
   });
 
@@ -160,6 +222,7 @@ class UserSnapshot {
       fullName: json['fullName'] as String,
       phone: json['phone'] as String,
       email: json['email'] as String?,
+      licenseNumber: json['licenseNumber'] as String?,
       profileImageUrl: json['profileImageUrl'] as String?,
     );
   }
@@ -170,6 +233,7 @@ class UserSnapshot {
       'fullName': fullName,
       'phone': phone,
       'email': email,
+      'licenseNumber': licenseNumber,
       'profileImageUrl': profileImageUrl,
     };
   }
@@ -215,7 +279,16 @@ class RentalInfo {
   }
 }
 
-enum RequestStatus { pending, approved, rejected, cancelled, completed, active }
+enum RequestStatus {
+  pending,
+  approved,
+  reserved,
+  rented,
+  rejected,
+  cancelled,
+  completed,
+  active,
+}
 
 extension RequestStatusExtension on RequestStatus {
   String get displayName {
@@ -224,6 +297,10 @@ extension RequestStatusExtension on RequestStatus {
         return 'Pending';
       case RequestStatus.approved:
         return 'Approved';
+      case RequestStatus.reserved:
+        return 'Reserved';
+      case RequestStatus.rented:
+        return 'Rented';
       case RequestStatus.rejected:
         return 'Rejected';
       case RequestStatus.cancelled:
@@ -240,6 +317,9 @@ extension RequestStatusExtension on RequestStatus {
   bool get canCancel =>
       this == RequestStatus.pending ||
       this == RequestStatus.approved ||
-      this == RequestStatus.active;
-  bool get canComplete => this == RequestStatus.active;
+      this == RequestStatus.active ||
+      this == RequestStatus.rented;
+  // Allow completing when rental is active or rented
+  bool get canComplete =>
+      this == RequestStatus.active || this == RequestStatus.rented;
 }

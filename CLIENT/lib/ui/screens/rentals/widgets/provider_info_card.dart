@@ -6,12 +6,18 @@ class ProviderInfoCard extends StatelessWidget {
   final String agencyName;
   final double rating;
   final int? reviewsCount;
+  final String? agencyEmail;
+  final String? agencyPhone;
+  final String? agencyAddress;
 
   const ProviderInfoCard({
     super.key,
     required this.agencyName,
     required this.rating,
     this.reviewsCount,
+    this.agencyEmail,
+    this.agencyPhone,
+    this.agencyAddress,
   });
 
   @override
@@ -58,6 +64,79 @@ class ProviderInfoCard extends StatelessWidget {
                       fontSize: 14,
                     ),
                   ),
+                  if (agencyEmail != null ||
+                      agencyPhone != null ||
+                      agencyAddress != null) ...[
+                    const SizedBox(height: 8),
+                    if (agencyEmail != null)
+                      Row(
+                        children: [
+                          Icon(Icons.email_outlined,
+                              size: 14,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.6)),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              agencyEmail!,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (agencyPhone != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            Icon(Icons.phone_outlined,
+                                size: 14,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.6)),
+                            const SizedBox(width: 6),
+                            Text(
+                              agencyPhone!,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (agencyAddress != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.location_on_outlined,
+                                size: 14,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.6)),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                agencyAddress!,
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.7),
+                                  fontSize: 12,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),

@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/api/cars_repository_api.dart';
+import '../../data/repos/cars/cars_repository.dart';
 import '../../data/models/car_model.dart';
 import '../favorites_state/favorites_cubit.dart';
 import 'car_details_state.dart';
 
 class CarDetailsCubit extends Cubit<CarDetailsState> {
-  final CarsRepositoryApi carsRepository;
+  final CarsRepository carsRepository;
   final FavoritesCubit favoritesCubit;
 
   CarDetailsCubit({

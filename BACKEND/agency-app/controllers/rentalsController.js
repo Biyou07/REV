@@ -95,17 +95,22 @@ class RentalsController {
         });
       }
 
-      // Validate status
+      // Map client-friendly statuses to DB statuses. In our DB schema
+      // there is no `approved` enum; treat `approved` as `reserved`.
+      const mappedStatus = status === "approved" ? "reserved" : status;
+
+      // Validate status (DB-supported values)
       const validStatuses = [
         "pending_approval",
-        "approved",
         "rejected",
+        "reserved",
+        "rented",
         "active",
         "completed",
         "cancelled",
       ];
 
-      if (!validStatuses.includes(status)) {
+      if (!validStatuses.includes(mappedStatus)) {
         return res.status(400).json({
           success: false,
           message: `Invalid status. Must be one of: ${validStatuses.join(
@@ -120,7 +125,7 @@ class RentalsController {
 
       const rental = await rentalsService.updateRentalStatus(
         id,
-        status,
+        mappedStatus,
         agencyId
       );
 

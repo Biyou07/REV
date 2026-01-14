@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/api/rentals_repository_api.dart';
+import '../../data/repos/rentals/rentals_repository.dart';
 import '../../domain/entities/rental.dart';
 import 'rentals_state.dart';
 
 class RentalsCubit extends Cubit<RentalsState> {
-  final RentalsRepositoryApi rentalsRepository;
+  final RentalsRepository rentalsRepository;
   final int userId;
 
   RentalsCubit({

@@ -2,17 +2,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'user_repository.dart';
 import '../../services/session_service.dart';
+import '../../../core/constants/constants.dart';
 
 /// User Repository Implementation
-/// Handles all API communication with the backend for user authentication
-/// Implements the UserRepository interface using HTTP requests
 class UserRepositoryImpl implements UserRepository {
-  // Backend API base URL - configured for macOS/iOS Simulator
-  // For macOS/iOS Simulator: http://localhost:3000/api/client
-  // For physical iOS device: http://172.20.10.2:3000/api/client (your Mac's IP)
+  // Backend API base URL - uses centralized configuration
   final String baseUrl;
 
-  UserRepositoryImpl({this.baseUrl = 'http://localhost:3000/api/client'});
+  UserRepositoryImpl({this.baseUrl = AppConstants.clientApiBaseUrl});
 
   /// Sign up a new user via backend API
   /// POST /users/register
@@ -111,7 +108,7 @@ class UserRepositoryImpl implements UserRepository {
 
   /// Login user via backend API
   /// POST /users/login
-  /// Request body: { email, password }
+  /// Request body: { email, password, role: "customer" }
   /// Response: { success: true, userId: "uuid", token: "jwt_token" }
   @override
   Future<String> login({
@@ -125,6 +122,7 @@ class UserRepositoryImpl implements UserRepository {
       final body = {
         'email': email,
         'password': password,
+        'role': 'customer', // Only allow customer role login
       };
 
       print('⏳ Sending POST request...');

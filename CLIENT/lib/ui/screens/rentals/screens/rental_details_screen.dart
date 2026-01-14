@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../../../domain/entities/rental.dart';
-import '../../../../data/repos/api/rentals_repository_api.dart';
+import '../../../../data/repos/rentals/rentals_repository_impl.dart';
 import '../../../../data/services/session_service.dart';
+import '../../../../core/constants/constants.dart';
+import '../widgets/provider_info_card.dart';
 
 class RentalDetailsScreen extends StatefulWidget {
   final Rental rental;
@@ -51,8 +53,8 @@ class _RentalDetailsScreenState extends State<RentalDetailsScreen> {
   Future<void> _loadCarLocations() async {
     try {
       final sessionService = SessionService();
-      final carsRepository = RentalsRepositoryApi(
-        baseUrl: 'http://localhost:3000',
+      final carsRepository = RentalsRepositoryImpl(
+        baseUrl: AppConstants.backendBaseUrl,
         sessionService: sessionService,
       );
 
@@ -149,8 +151,8 @@ class _RentalDetailsScreenState extends State<RentalDetailsScreen> {
 
     // Call API to update rental
     final sessionService = SessionService();
-    final rentalsRepository = RentalsRepositoryApi(
-      baseUrl: 'http://localhost:3000',
+    final rentalsRepository = RentalsRepositoryImpl(
+      baseUrl: AppConstants.backendBaseUrl,
       sessionService: sessionService,
     );
 
@@ -305,15 +307,6 @@ class _RentalDetailsScreenState extends State<RentalDetailsScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        widget.rental.provider,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.7),
-                          fontSize: 14,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -340,6 +333,18 @@ class _RentalDetailsScreenState extends State<RentalDetailsScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 24),
+
+            // Agency Information Section using ProviderInfoCard
+            ProviderInfoCard(
+              agencyName: widget.rental.provider,
+              rating: widget.rental.rating,
+              reviewsCount: null,
+              agencyEmail: widget.rental.agencyEmail,
+              agencyPhone: widget.rental.agencyPhone,
+              agencyAddress: widget.rental.agencyAddress,
+            ),
+
             const SizedBox(height: 24),
 
             // Rental Dates Section

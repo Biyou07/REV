@@ -20,7 +20,6 @@ class _RequestsScreenState extends State<RequestsScreen>
     with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   String _selectedStatus = 'All';
-  String _selectedCarType = 'All';
   DateTimeRange? _selectedDateRange;
 
   bool _isSearchExpanded = false;
@@ -76,20 +75,13 @@ class _RequestsScreenState extends State<RequestsScreen>
           _selectedStatus == 'All' ||
           request.status.displayName == _selectedStatus;
 
-      // Car type filter
-      final matchesCarType =
-          _selectedCarType == 'All' || request.car['type'] == _selectedCarType;
-
       // Date range filter
       final matchesDateRange =
           _selectedDateRange == null ||
           (request.rentalInfo.startDate.isAfter(_selectedDateRange!.start) &&
               request.rentalInfo.startDate.isBefore(_selectedDateRange!.end));
 
-      return matchesSearch &&
-          matchesStatus &&
-          matchesCarType &&
-          matchesDateRange;
+      return matchesSearch && matchesStatus && matchesDateRange;
     }).toList();
   }
 
@@ -102,9 +94,9 @@ class _RequestsScreenState extends State<RequestsScreen>
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
               primary: AppColors.primary,
-              surface: AppColors.surface,
+              surface: Theme.of(context).colorScheme.surface,
             ),
           ),
           child: child!,
@@ -120,207 +112,224 @@ class _RequestsScreenState extends State<RequestsScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        shadowColor: Colors.transparent,
-        foregroundColor: AppColors.textPrimary,
-        automaticallyImplyLeading: false,
-        toolbarHeight: 70 + (160 * _expandAnimation.value),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: AppColors.textPrimary.withValues(alpha: 0.12),
-          ),
-        ),
-        flexibleSpace: SafeArea(
-          child: Container(
-            color: AppColors.surface,
-            child: Column(
-              children: [
-                // Top Bar
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      const Text(
-                        'Rental Requests',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: Icon(
-                          _isSearchExpanded ? Icons.close : Icons.search,
-                          color: AppColors.primary,
-                        ),
-                        onPressed: _toggleSearch,
-                        tooltip: 'Search',
-                      ),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.refresh,
-                          color: AppColors.primary,
-                        ),
-                        onPressed: () {
-                          context.read<RequestsCubit>().loadRequests();
-                        },
-                        tooltip: 'Refresh',
-                      ),
-                    ],
-                  ),
+      backgroundColor: Theme.of(context).colorScheme.background,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(_isSearchExpanded ? 300 : 70),
+        child: AnimatedBuilder(
+          animation: _expandAnimation,
+          builder: (context, child) {
+            return AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              shadowColor: Colors.transparent,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+              automaticallyImplyLeading: false,
+              toolbarHeight: 70 + (220 * _expandAnimation.value),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Container(
+                  height: 1,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withOpacity(0.12),
                 ),
-
-                // Expandable Search and Filter Section
-                if (_expandAnimation.value > 0)
-                  Opacity(
-                    opacity: _expandAnimation.value,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Column(
-                        children: [
-                          // Search Field
-                          TextField(
-                            controller: _searchController,
-                            onChanged: (_) => setState(() {}),
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'Search by car or user name...',
-                              hintStyle: TextStyle(
-                                color: AppColors.textSecondary.withValues(
-                                  alpha: 0.7,
-                                ),
-                              ),
-                              prefixIcon: const Icon(
-                                Icons.search,
-                                color: AppColors.primary,
-                              ),
-                              suffixIcon: _searchController.text.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(
-                                        Icons.clear,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        setState(() {});
-                                      },
-                                    )
-                                  : null,
-                              filled: true,
-                              fillColor: AppColors.surfaceVariant,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                              ),
-                            ),
+              ),
+              flexibleSpace: SafeArea(
+                child: Container(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: SingleChildScrollView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Column(
+                      children: [
+                        // Top Bar
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
                           ),
-                          const SizedBox(height: 12),
-
-                          // Filters Row 1
-                          Row(
+                          child: Row(
                             children: [
-                              Expanded(
-                                child: _buildFilterChip(
-                                  label: 'Status',
-                                  value: _selectedStatus,
-                                  options: [
-                                    'All',
-                                    'Pending',
-                                    'Approved',
-                                    'Rejected',
-                                    'Cancelled',
-                                    'Completed',
-                                  ],
-                                  onChanged: (value) =>
-                                      setState(() => _selectedStatus = value),
+                              Text(
+                                AppLocalizations.of(context)!.rentalRequests,
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _buildFilterChip(
-                                  label: 'Car Type',
-                                  value: _selectedCarType,
-                                  options: [
-                                    'All',
-                                    'Sedan',
-                                    'SUV',
-                                    'Truck',
-                                    'Van',
-                                  ],
-                                  onChanged: (value) =>
-                                      setState(() => _selectedCarType = value),
+                              const Spacer(),
+                              IconButton(
+                                icon: Icon(
+                                  _isSearchExpanded
+                                      ? Icons.close
+                                      : Icons.search,
+                                  color: AppColors.primary,
                                 ),
+                                onPressed: _toggleSearch,
+                                tooltip: 'Search',
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                        ),
 
-                          // Date Range Filter
-                          InkWell(
-                            onTap: _selectDateRange,
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
+                        // Expandable Search and Filter Section
+                        if (_expandAnimation.value > 0)
+                          Opacity(
+                            opacity: _expandAnimation.value,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: Column(
                                 children: [
-                                  const Icon(
-                                    Icons.date_range,
-                                    color: AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    _selectedDateRange == null
-                                        ? 'Select Date Range'
-                                        : '${DateFormat('MMM d').format(_selectedDateRange!.start)} - ${DateFormat('MMM d, y').format(_selectedDateRange!.end)}',
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
+                                  // Search Field
+                                  TextField(
+                                    controller: _searchController,
+                                    onChanged: (_) => setState(() {}),
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                     ),
-                                  ),
-                                  const Spacer(),
-                                  if (_selectedDateRange != null)
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.clear,
-                                        color: AppColors.textSecondary,
-                                        size: 20,
+                                    decoration: InputDecoration(
+                                      hintText: AppLocalizations.of(
+                                        context,
+                                      )!.searchRequestsHint,
+                                      hintStyle: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant
+                                            .withOpacity(0.7),
                                       ),
-                                      onPressed: () {
-                                        setState(
-                                          () => _selectedDateRange = null,
-                                        );
-                                      },
+                                      // Swapped icons as requested
+                                      suffixIcon: const Icon(
+                                        Icons.search,
+                                        color: AppColors.primary,
+                                      ),
+                                      prefixIcon:
+                                          _searchController.text.isNotEmpty
+                                          ? IconButton(
+                                              icon: Icon(
+                                                Icons.clear,
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant,
+                                              ),
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                setState(() {});
+                                              },
+                                            )
+                                          : null,
+                                      filled: true,
+                                      fillColor: Theme.of(
+                                        context,
+                                      ).colorScheme.surfaceVariant,
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
                                     ),
+                                  ),
+                                  const SizedBox(height: 12),
+
+                                  // Filters Row
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildFilterChip(
+                                          label: AppLocalizations.of(
+                                            context,
+                                          )!.status,
+                                          value: _selectedStatus,
+                                          options: const [
+                                            'All',
+                                            'Pending',
+                                            'Approved',
+                                            'Reserved',
+                                            'Rejected',
+                                            'Cancelled',
+                                            'Completed',
+                                          ],
+                                          onChanged: (value) => setState(
+                                            () => _selectedStatus = value,
+                                          ),
+                                          localizedOptionBuilder: (opt) => opt,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+
+                                  // Date Range Filter
+                                  InkWell(
+                                    onTap: _selectDateRange,
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.surfaceVariant,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.date_range,
+                                            color: AppColors.primary,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Text(
+                                            _selectedDateRange == null
+                                                ? AppLocalizations.of(
+                                                    context,
+                                                  )!.selectDateRange
+                                                : '${DateFormat('MMM d').format(_selectedDateRange!.start)} - ${DateFormat('MMM d, y').format(_selectedDateRange!.end)}',
+                                            style: TextStyle(
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onSurface,
+                                            ),
+                                          ),
+                                          const Spacer(),
+                                          if (_selectedDateRange != null)
+                                            IconButton(
+                                              icon: Icon(
+                                                Icons.clear,
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant,
+                                                size: 20,
+                                              ),
+                                              onPressed: () {
+                                                setState(
+                                                  () =>
+                                                      _selectedDateRange = null,
+                                                );
+                                              },
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
                   ),
-              ],
-            ),
-          ),
+                ),
+              ),
+            ); // End AppBar
+          },
         ),
-      ),
+      ), // End PreferredSize
       body: BlocConsumer<RequestsCubit, RequestsState>(
         listener: (context, state) {
           if (state is RequestActionSuccess) {
@@ -357,8 +366,8 @@ class _RequestsScreenState extends State<RequestsScreen>
                   const SizedBox(height: 16),
                   Text(
                     state.message,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 16,
                     ),
                     textAlign: TextAlign.center,
@@ -389,53 +398,71 @@ class _RequestsScreenState extends State<RequestsScreen>
             requests = _filterRequests(state.requests);
           }
 
-          if (requests.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.inbox_outlined,
-                    size: 80,
-                    color: AppColors.textSecondary.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No requests found',
-                    style: TextStyle(
-                      color: AppColors.textSecondary.withValues(alpha: 0.7),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
+          return RefreshIndicator(
+            onRefresh: () => context.read<RequestsCubit>().loadRequests(),
+            color: AppColors.primary,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                if (requests.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 80,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant.withOpacity(0.5),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            AppLocalizations.of(context)!.noRequestsFound,
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant.withOpacity(0.7),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppLocalizations.of(context)!.tryAdjustFilters,
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.all(16),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final request = requests[index];
+                        final isLoading =
+                            state is RequestActionLoading &&
+                            state.requestId == request.requestId;
+
+                        return _buildRequestCard(request, isLoading);
+                      }, childCount: requests.length),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Try adjusting your filters',
-                    style: TextStyle(
-                      color: AppColors.textSecondary.withValues(alpha: 0.5),
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: requests.length,
-            itemBuilder: (context, index) {
-              final request = requests[index];
-              final isLoading =
-                  state is RequestActionLoading &&
-                  state.requestId == request.requestId;
-
-              return _buildRequestCard(request, isLoading);
-            },
+              ],
+            ),
           );
         },
       ),
-      bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
     );
   }
 
@@ -443,11 +470,11 @@ class _RequestsScreenState extends State<RequestsScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Colors.black.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -463,20 +490,104 @@ class _RequestsScreenState extends State<RequestsScreen>
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(16),
                 ),
-                child: Image.network(
-                  request.car['imageUrl'] as String,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 180,
-                    color: AppColors.surfaceVariant,
-                    child: const Icon(
-                      Icons.directions_car,
-                      size: 64,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
+                child: Builder(
+                  builder: (context) {
+                    String? resolveImage() {
+                      try {
+                        final dynamic primary =
+                            request.car['image'] ??
+                            request.car['imageUrl'] ??
+                            request.car['car_image'];
+                        if (primary is String && primary.isNotEmpty)
+                          return primary;
+
+                        // try images list
+                        final imgs =
+                            request.car['images'] ?? request.car['car_images'];
+                        if (imgs is List && imgs.isNotEmpty) {
+                          // prefer entry where a main flag exists
+                          Map? mainEntry;
+                          for (final e in imgs) {
+                            if (e is Map) {
+                              if ((e['is_main'] == true) ||
+                                  (e['isMain'] == true) ||
+                                  (e['main'] == true) ||
+                                  (e['main_image'] == true) ||
+                                  (e['is_main_image'] == true)) {
+                                mainEntry = e;
+                                break;
+                              }
+                            }
+                          }
+                          mainEntry ??=
+                              imgs.firstWhere(
+                                    (e) => e != null,
+                                    orElse: () => null,
+                                  )
+                                  as Map?;
+                          if (mainEntry != null) {
+                            return (mainEntry['image_url'] ??
+                                    mainEntry['imageUrl'] ??
+                                    mainEntry['url'] ??
+                                    mainEntry['image'])
+                                ?.toString();
+                          }
+                        }
+                      } catch (_) {}
+                      return null;
+                    }
+
+                    final img = resolveImage();
+                    if (img == null || img.isEmpty) {
+                      return Container(
+                        height: 180,
+                        color: Theme.of(context).colorScheme.surfaceVariant,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(AppLocalizations.of(context)!.confirmAndRent),
+                          ],
+                        ),
+                      );
+                    }
+
+                    if (img.startsWith('data:image')) {
+                      try {
+                        final data = Uri.parse(img).data;
+                        if (data != null) {
+                          return Image.memory(
+                            data.contentAsBytes(),
+                            height: 180,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          );
+                        }
+                      } catch (_) {}
+                    }
+
+                    return Image.network(
+                      img,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: 180,
+                        color: Theme.of(context).colorScheme.surfaceVariant,
+                        child: Icon(
+                          Icons.directions_car,
+                          size: 64,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               Positioned(
@@ -511,9 +622,10 @@ class _RequestsScreenState extends State<RequestsScreen>
               children: [
                 // Car Name
                 Text(
-                  request.car['name'] as String,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  (request.car['name'] ?? request.car['model'])?.toString() ??
+                      'Unknown Car',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -531,8 +643,8 @@ class _RequestsScreenState extends State<RequestsScreen>
                     const SizedBox(width: 6),
                     Text(
                       request.user.fullName,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -552,16 +664,16 @@ class _RequestsScreenState extends State<RequestsScreen>
                     const SizedBox(width: 6),
                     Text(
                       '${DateFormat('MMM d').format(request.rentalInfo.startDate)} - ${DateFormat('MMM d, y').format(request.rentalInfo.endDate)}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 13,
                       ),
                     ),
                     const Spacer(),
                     Text(
-                      '${request.rentalInfo.durationDays} days',
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      '${request.rentalInfo.durationDays} ${AppLocalizations.of(context)!.days}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -580,7 +692,7 @@ class _RequestsScreenState extends State<RequestsScreen>
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '\$${request.rentalInfo.totalPrice}',
+                      _formatCurrency(context, request.rentalInfo.totalPrice),
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 16,
@@ -621,6 +733,29 @@ class _RequestsScreenState extends State<RequestsScreen>
                           ),
                         ),
                       ),
+                      // If reservation already approved/reserved, allow confirming rental directly from the preview card
+                      if (request.status == RequestStatus.reserved) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () => _showRentDialog(request),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.max,
+                              children: const [
+                                Icon(Icons.check_circle, size: 16),
+                                SizedBox(width: 8),
+                                Text('Confirm & Rent'),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                       if (request.status.canApprove) ...[
                         const SizedBox(width: 8),
                         Expanded(
@@ -676,14 +811,15 @@ class _RequestsScreenState extends State<RequestsScreen>
     required String value,
     required List<String> options,
     required Function(String) onChanged,
+    String Function(String)? localizedOptionBuilder,
   }) {
     return PopupMenuButton<String>(
       onSelected: onChanged,
-      color: AppColors.surfaceVariant,
+      color: Theme.of(context).colorScheme.surfaceVariant,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
+          color: Theme.of(context).colorScheme.surfaceVariant,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -691,9 +827,9 @@ class _RequestsScreenState extends State<RequestsScreen>
           children: [
             Expanded(
               child: Text(
-                '$label: $value',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                '$label: ${localizedOptionBuilder?.call(value) ?? value}',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 13,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -713,8 +849,10 @@ class _RequestsScreenState extends State<RequestsScreen>
             (option) => PopupMenuItem(
               value: option,
               child: Text(
-                option,
-                style: const TextStyle(color: AppColors.textPrimary),
+                localizedOptionBuilder?.call(option) ?? option,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
           )
@@ -725,32 +863,43 @@ class _RequestsScreenState extends State<RequestsScreen>
   Color _getStatusColor(RequestStatus status) {
     switch (status) {
       case RequestStatus.pending:
-        return Colors.orange;
+        return AppColors.statusPending;
       case RequestStatus.approved:
-        return Colors.blue;
+      case RequestStatus.reserved:
+        return AppColors.statusReserved;
       case RequestStatus.rejected:
-        return AppColors.error;
+        return AppColors.statusRejected;
       case RequestStatus.cancelled:
-        return Colors.grey;
+        return AppColors.statusCancelled;
       case RequestStatus.completed:
-        return Colors.green;
+        return AppColors.statusCompleted;
       case RequestStatus.active:
-        return Colors.blue;
+      case RequestStatus.rented:
+        return AppColors.statusRented;
     }
+  }
+
+  String _formatCurrency(BuildContext context, num price) {
+    final priceStr = price.toStringAsFixed(0);
+    return '$priceStr ${AppLocalizations.of(context)!.dzd}';
   }
 
   void _showApproveDialog(RentalRequest request) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text(
-          'Approve Request',
-          style: TextStyle(color: AppColors.textPrimary),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(
+          AppLocalizations.of(context)!.approveRequest,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Text(
-          'Approve rental request for ${request.car['name']}?\n\nThe car status will be changed to "Rented".',
-          style: const TextStyle(color: AppColors.textSecondary),
+          AppLocalizations.of(context)!.approveRequestConfirm(
+            (request.car['name'] ?? request.car['brand'] ?? '').toString(),
+          ),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         actions: [
           TextButton(
@@ -762,7 +911,11 @@ class _RequestsScreenState extends State<RequestsScreen>
               Navigator.pop(dialogContext);
               context.read<RequestsCubit>().approveRequest(request.requestId);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
             child: Text(AppLocalizations.of(context)!.approve),
           ),
         ],
@@ -776,29 +929,35 @@ class _RequestsScreenState extends State<RequestsScreen>
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text(
-          'Reject Request',
-          style: TextStyle(color: AppColors.textPrimary),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(
+          AppLocalizations.of(context)!.rejectRequest,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Reject rental request for ${request.car['name']}?',
-              style: const TextStyle(color: AppColors.textSecondary),
+              AppLocalizations.of(context)!.rejectRequestConfirm(
+                (request.car['name'] ?? request.car['brand'] ?? '').toString(),
+              ),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: reasonController,
               maxLines: 3,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                labelText: 'Rejection Reason',
-                labelStyle: const TextStyle(color: AppColors.textSecondary),
+                labelText: AppLocalizations.of(context)!.rejectionReason,
+                labelStyle: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 filled: true,
-                fillColor: AppColors.surfaceVariant,
+                fillColor: Theme.of(context).colorScheme.surfaceVariant,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -832,7 +991,11 @@ class _RequestsScreenState extends State<RequestsScreen>
                 reason,
               );
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
             child: Text(AppLocalizations.of(context)!.reject),
           ),
         ],
@@ -844,14 +1007,18 @@ class _RequestsScreenState extends State<RequestsScreen>
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text(
-          'Complete Rental',
-          style: TextStyle(color: AppColors.textPrimary),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(
+          AppLocalizations.of(context)!.completeRental,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Text(
-          'Mark rental as completed for ${request.car['name']}?\n\nThe car status will be changed to "Available".',
-          style: const TextStyle(color: AppColors.textSecondary),
+          AppLocalizations.of(context)!.completeRentalConfirm(
+            (request.car['name'] ?? request.car['brand'] ?? '').toString(),
+          ),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         actions: [
           TextButton(
@@ -863,8 +1030,59 @@ class _RequestsScreenState extends State<RequestsScreen>
               Navigator.pop(dialogContext);
               context.read<RequestsCubit>().completeRequest(request.requestId);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
             child: Text(AppLocalizations.of(context)!.complete),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRentDialog(RentalRequest request) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(
+          AppLocalizations.of(context)!.approveRequest,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
+        content: Text(
+          AppLocalizations.of(context)!.approveRequestConfirm(
+            (request.car['name'] ?? request.car['brand'] ?? '').toString(),
+          ),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(AppLocalizations.of(context)!.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<RequestsCubit>().rentRequest(request.requestId);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.check_circle, size: 16, color: Colors.white),
+                const SizedBox(width: 8),
+                Text(AppLocalizations.of(context)!.confirmAndRent),
+              ],
+            ),
           ),
         ],
       ),

@@ -114,35 +114,53 @@ class _MyFavouritesScreenState extends State<MyFavouritesScreen> {
           final favorites = state.favorites;
 
           return favorites.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.favorite_border,
-                        size: 80 * scale,
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.24),
-                      ),
-                      SizedBox(height: 16 * scale),
-                      Text(
-                        AppLocalizations.of(context)!.noFavoritesYet,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.6),
-                          fontSize: 18 * scale,
+              ? RefreshIndicator(
+                  onRefresh: () =>
+                      context.read<FavoritesCubit>().loadFavorites(),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: SizedBox(
+                      height: MediaQuery.of(context).size.height -
+                          kToolbarHeight -
+                          100,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.favorite_border,
+                              size: 80 * scale,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.24),
+                            ),
+                            SizedBox(height: 16 * scale),
+                            Text(
+                              AppLocalizations.of(context)!.noFavoritesYet,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.6),
+                                fontSize: 18 * scale,
+                              ),
+                            ),
+                            SizedBox(height: 8 * scale),
+                            Text(
+                              Localizations.localeOf(context).languageCode ==
+                                      'fr'
+                                  ? 'ajoutez des voitures ....'
+                                  : AppLocalizations.of(context)!
+                                      .addCarsToFavorites,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.4),
+                                fontSize: 14 * scale,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 8 * scale),
-                      Text(
-                        AppLocalizations.of(context)!.addCarsToFavorites,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.4),
-                          fontSize: 14 * scale,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 )
               : RefreshIndicator(

@@ -7,7 +7,9 @@ import '../../data/services/preferences_service.dart';
 class ThemeCubit extends Cubit<ThemeState> {
   final PreferencesService _preferencesService = PreferencesService();
 
-  ThemeCubit() : super(_createInitialState());
+  ThemeCubit() : super(_createInitialState()) {
+    loadThemePreference();
+  }
 
   static ThemeState _createInitialState() {
     return ThemeState(

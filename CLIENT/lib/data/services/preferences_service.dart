@@ -1,75 +1,44 @@
-import '../repos/user_repository.dart';
-import 'session_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service to manage user preferences (theme and language)
+/// Uses SharedPreferences to persist settings locally on device
 class PreferencesService {
-  final UserRepository _userRepository = UserRepository();
-
-  /// Load user preferences from database
+  /// Load user preferences from SharedPreferences
   /// Returns a map with 'theme' and 'language' keys
-  /// Returns null if no user is logged in
-  Future<Map<String, String>?> loadPreferences() async {
-    final userId = SessionService.getCurrentUserIdAsInt();
-    if (userId == null) return null;
-
-    final user = await _userRepository.getUserById(userId);
-    if (user == null) return null;
+  /// Returns null if no preferences are saved
+  Future<Map<String, dynamic>?> loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    final theme = prefs.getString('theme');
+    final language = prefs.getString('language');
+    
+    if (theme == null && language == null) return null;
 
     return {
-      'theme': user.theme,
-      'language': user.language,
+      if (theme != null) 'theme': theme,
+      if (language != null) 'language': language,
     };
   }
 
-  /// Save theme preference to database
-  /// Returns true if successful
-  Future<bool> saveTheme(String theme) async {
-    final userId = SessionService.getCurrentUserIdAsInt();
-    if (userId == null) return false;
-
-    try {
-      final result = await _userRepository.updateThemeAndLanguage(
-        userId: userId,
-        theme: theme,
-      );
-      return result > 0;
-    } catch (e) {
-      return false;
-    }
+  /// Save theme preference to SharedPreferences
+  Future<void> saveTheme(String theme) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('theme', theme);
   }
 
-  /// Save language preference to database
-  /// Returns true if successful
-  Future<bool> saveLanguage(String language) async {
-    final userId = SessionService.getCurrentUserIdAsInt();
-    if (userId == null) return false;
-
-    try {
-      final result = await _userRepository.updateThemeAndLanguage(
-        userId: userId,
-        language: language,
-      );
-      return result > 0;
-    } catch (e) {
-      return false;
-    }
+  /// Save language preference to SharedPreferences
+  Future<void> saveLanguage(String languageCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('language', languageCode);
   }
 
   /// Save both theme and language preferences at once
-  /// Returns true if successful
-  Future<bool> savePreferences({String? theme, String? language}) async {
-    final userId = SessionService.getCurrentUserIdAsInt();
-    if (userId == null) return false;
-
-    try {
-      final result = await _userRepository.updateThemeAndLanguage(
-        userId: userId,
-        theme: theme,
-        language: language,
-      );
-      return result > 0;
-    } catch (e) {
-      return false;
+  Future<void> savePreferences({String? theme, String? language}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (theme != null) {
+      await prefs.setString('theme', theme);
+    }
+    if (language != null) {
+      await prefs.setString('language', language);
     }
   }
 }

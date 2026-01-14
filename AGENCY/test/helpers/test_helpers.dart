@@ -2,8 +2,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../lib/services/preferences_service.dart';
 import '../../../lib/data/repos/auth/user_repository.dart';
-import '../../../lib/data/repos/cars_repository.dart';
-import '../../../lib/data/repos/rentals_repository.dart';
+import '../../../lib/data/repos/cars/cars_repository.dart';
+import '../../../lib/data/repos/rentals/rentals_repository.dart';
 
 // Mock classes for testing
 class MockPreferencesService extends Mock implements PreferencesService {}
@@ -42,11 +42,7 @@ class TestDataBuilders {
       'doors': 4,
       'transmission': 'Automatic',
       'fuel_type': 'Petrol',
-      'pricing': {
-        '1': 50.0,
-        '3': 140.0,
-        '7': 300.0,
-      },
+      'pricing': {'1': 50.0, '3': 140.0, '7': 300.0},
     };
   }
 

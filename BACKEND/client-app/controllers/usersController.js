@@ -44,10 +44,10 @@ class UsersController {
   // Signin endpoint - Authenticate user
   async login(req, res, next) {
     try {
-      const { email, password } = req.body;
+      const { email, password, role } = req.body;
 
-      // Call service to handle authentication
-      const result = await authService.signin({ email, password });
+      // Call service to handle authentication with role filtering
+      const result = await authService.signin({ email, password, role });
 
       // Send success response (200 OK)
       res.status(200).json(result);
@@ -173,6 +173,69 @@ class UsersController {
       });
     } catch (error) {
       // Pass error to error handling middleware
+      next(error);
+    }
+  }
+
+  // POST /api/client/users/fcm-token
+  // Update FCM token for push notifications
+  async updateFcmToken(req, res, next) {
+    try {
+      console.log('═══════════════════════════════════════════════════════════');
+      console.log('📱 FCM TOKEN UPDATE REQUEST RECEIVED');
+      console.log('═══════════════════════════════════════════════════════════');
+      console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
+      console.log(`🌐 Method: ${req.method}`);
+      console.log(`📍 URL: ${req.originalUrl}`);
+      console.log(`👤 Authenticated User ID: ${req.user?.id || 'NOT FOUND'}`);
+      console.log(`📦 Request Body:`, JSON.stringify(req.body, null, 2));
+      console.log(`🔑 Headers - Authorization: ${req.headers.authorization ? 'Present' : 'Missing'}`);
+      console.log(`🔑 Headers - Content-Type: ${req.headers['content-type'] || 'Missing'}`);
+      
+      const userId = req.user.id;
+      const { fcm_token } = req.body;
+
+      console.log(`\n📋 Processing FCM Token Update:`);
+      console.log(`   User ID: ${userId}`);
+      console.log(`   Token received: ${fcm_token ? `${fcm_token.substring(0, 20)}... (length: ${fcm_token.length})` : 'NULL'}`);
+
+      if (!fcm_token) {
+        console.log('❌ VALIDATION FAILED: FCM token is missing in request body');
+        return res.status(400).json({
+          success: false,
+          message: "FCM token is required",
+        });
+      }
+
+      if (typeof fcm_token !== 'string' || fcm_token.trim().length === 0) {
+        console.log('❌ VALIDATION FAILED: FCM token is invalid (empty or not a string)');
+        return res.status(400).json({
+          success: false,
+          message: "FCM token must be a non-empty string",
+        });
+      }
+
+      console.log(`\n💾 Calling usersService.updateFcmToken...`);
+      const userRepository = require("../services/usersService");
+      const result = await userRepository.updateFcmToken(userId, fcm_token);
+
+      console.log(`\n✅ FCM TOKEN UPDATE SUCCESSFUL`);
+      console.log(`   User ID: ${userId}`);
+      console.log(`   Updated User Email: ${result.email || 'N/A'}`);
+      console.log(`   Token saved: ${result.fcm_token ? 'Yes' : 'No'}`);
+      console.log(`═══════════════════════════════════════════════════════════\n`);
+
+      res.status(200).json({
+        success: true,
+        message: "FCM token updated successfully",
+      });
+    } catch (error) {
+      console.error('\n❌ FCM TOKEN UPDATE ERROR');
+      console.error('═══════════════════════════════════════════════════════════');
+      console.error(`   Error message: ${error.message}`);
+      console.error(`   Error stack: ${error.stack}`);
+      console.error(`   User ID: ${req.user?.id || 'NOT FOUND'}`);
+      console.error(`═══════════════════════════════════════════════════════════\n`);
       next(error);
     }
   }

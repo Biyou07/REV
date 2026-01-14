@@ -45,8 +45,8 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Align(
           alignment: Alignment(0, -0.5), // X=0(center), Y=-0.5(upper half)
           child: Image.asset(
-            'assets/images/volvo_logo.png',
-            width: screenWidth * 0.3,
+            'assets/images/rev_logo.png',
+            width: screenWidth * 0.4,
             fit: BoxFit.contain,
           ),
         ),

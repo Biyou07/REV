@@ -31,10 +31,12 @@ const getCars = async (category = null) => {
 
     const params = [];
 
-    // Filter by category if provided
+    // Filter by category and availability status
     if (category && category.toLowerCase() !== "all") {
-      query += ` WHERE c.category::text = $1`;
+      query += ` WHERE c.category::text = $1 AND c.availability_status = 'available'`;
       params.push(category);
+    } else {
+      query += ` WHERE c.availability_status = 'available'`;
     }
 
     query += ` ORDER BY c.id ASC`;
@@ -216,6 +218,9 @@ const getCarById = async (carId) => {
       main_image: car.main_image || "",
       images: images, // All images ordered by position
       agency_name: car.agency_name || "Unknown Agency",
+      agency_email: car.agency_email,
+      agency_phone: car.agency_phone,
+      agency_address: car.agency_address,
       category: car.category,
       type: car.body_type,
       brand: car.brand,
@@ -261,7 +266,7 @@ const searchCars = async (filters) => {
     } = filters;
 
     // Build WHERE conditions dynamically
-    const conditions = [];
+    const conditions = ["c.availability_status = 'available'"];
     const params = [];
     let paramIndex = 1;
 
@@ -331,6 +336,9 @@ const searchCars = async (filters) => {
     if (agency) {
       conditions.push(`LOWER(a.name) = $${paramIndex}`);
       params.push(agency.toLowerCase());
+      console.log(
+        `🏢 Filtering by agency: "${agency}" (lowercase: "${agency.toLowerCase()}")`
+      );
       paramIndex++;
     }
 

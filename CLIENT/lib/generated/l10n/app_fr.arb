@@ -16,6 +16,10 @@
   "@logIn": {
     "description": "Log in button text"
   },
+  "rememberMe": "Se souvenir de moi",
+  "@rememberMe": {
+    "description": "Remember me checkbox label"
+  },
   "delete": "Supprimer",
   "@delete": {
     "description": "Delete button text"
@@ -233,7 +237,7 @@
   "@language": {
     "description": "Language section title"
   },
-  "changePassword": "Changer le mot de passe",
+  "changePassword": "Changer mot de passe",
   "@changePassword": {
     "description": "Change password section title"
   },
@@ -303,7 +307,7 @@
   },
   "home": "Accueil",
   "favorite": "Favoris",
-  "myRentals": "Mes locations",
+  "myRentals": "Locations",
   "noUserData": "Aucune donnée utilisateur disponible",
   "total": "Total",
   "rentals": "Locations",
@@ -441,5 +445,63 @@
   "beTheFirst": "Soyez le premier à évaluer cette voiture après l'avoir louée !",
   "@beTheFirst": {
     "description": "Message encouraging first review"
+  },
+  "carsFromAgency": "Voitures de {agencyName}",
+  "@carsFromAgency": {
+    "description": "Title showing filtered cars by agency",
+    "placeholders": {
+      "agencyName": {
+        "type": "String"
+      }
+    }
+  }
+,
+  "optional": "Optionnel",
+  "@optional": {
+    "description": "Optional helper text"
+  },
+  "creatingAccount": "Création…",
+  "@creatingAccount": {
+    "description": "Creating account progress text"
+  },
+  "createAccount": "Créer un compte",
+  "@createAccount": {
+    "description": "Create account button text"
+  },
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "Notifications screen title"
+  },
+  "markAllRead": "Tout marquer comme lu",
+  "@markAllRead": {
+    "description": "Mark all notifications as read"
+  },
+  "noNotifications": "Aucune notification",
+  "@noNotifications": {
+    "description": "Empty notifications message"
+  },
+  "youreAllCaughtUp": "Vous êtes à jour !",
+  "@youreAllCaughtUp": {
+    "description": "Empty notifications subtitle"
+  },
+  "markRead": "Marquer lu",
+  "@markRead": {
+    "description": "Mark single notification as read"
+  },
+  "deleteNotificationTitle": "Supprimer la notification",
+  "@deleteNotificationTitle": {
+    "description": "Delete notification dialog title"
+  },
+  "deleteNotificationConfirm": "Êtes-vous sûr de vouloir supprimer cette notification ?",
+  "@deleteNotificationConfirm": {
+    "description": "Delete notification dialog content"
+  },
+  "clearAllNotificationsTitle": "Supprimer toutes les notifications",
+  "@clearAllNotificationsTitle": {
+    "description": "Clear all notifications dialog title"
+  },
+  "clearAllNotificationsConfirm": "Êtes-vous sûr de vouloir supprimer toutes les notifications ?",
+  "@clearAllNotificationsConfirm": {
+    "description": "Clear all notifications dialog content"
   }
 }

@@ -42,6 +42,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lastName => 'اسم العائلة';
 
   @override
+  String get manageFleet => 'إدارة أسطولك';
+
+  @override
   String get createAccount => 'إنشاء حساب';
 
   @override
@@ -70,6 +73,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emailHelper => 'استخدم بريد عملك الإلكتروني';
+
+  @override
+  String get rememberMe => 'تذكرني';
 
   @override
   String get cars => 'السيارات';
@@ -321,6 +327,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recentActivity => 'النشاط الأخير';
 
   @override
+  String get rentalRequested => 'طلب تأجير جديد';
+
+  @override
+  String get rentalApproved => 'تمت الموافقة على الطلب';
+
+  @override
+  String get rentalActivated => 'بدأ التأجير';
+
+  @override
+  String get rentalCompleted => 'تم إنهاء التأجير';
+
+  @override
+  String get rentalCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get rentalModified => 'تم تعديل الطلب';
+
+  @override
+  String get rentalRejected => 'تم رفض الطلب';
+
+  @override
+  String get rentalOverdue => 'تأجير متأخر';
+
+  @override
   String get profile => 'الملف الشخصي';
 
   @override
@@ -340,6 +370,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviews => 'التقييمات';
+
+  @override
+  String get noReviewsYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String get beTheFirst => 'كن أول من يقيم هذه السيارة بعد استئجارها!';
 
   @override
   String get security => 'الأمان';
@@ -418,6 +454,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home => 'الرئيسية';
 
   @override
+  String get optional => 'اختياري';
+
+  @override
+  String get agencyAddress => 'عنوان الوكالة';
+
+  @override
   String get cancel => 'إلغاء';
 
   @override
@@ -476,4 +518,342 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get carsAvailable => 'السيارات المتاحة';
+
+  @override
+  String get carsRented => 'السيارات المؤجرة';
+
+  @override
+  String get carsReserved => 'السيارات المحجوزة';
+
+  @override
+  String get pendingApprovals => 'طلبات في انتظار الموافقة';
+
+  @override
+  String get overdueRentals => 'إيجارات متأخرة';
+
+  @override
+  String get avgRating => 'متوسط التقييم';
+
+  @override
+  String get reviewsCount => 'عدد التقييمات';
+
+  @override
+  String get dzd => 'د.ج';
+
+  @override
+  String get noRecentActivity => 'لا يوجد نشاط أخير';
+
+  @override
+  String get errorLoadingStats => 'خطأ في تحميل الإحصائيات';
+
+  @override
+  String ago(String time, String unit) {
+    return 'قبل $time$unit';
+  }
+
+  @override
+  String get minutesUnit => 'د';
+
+  @override
+  String get hoursUnit => 'سا';
+
+  @override
+  String get actionRequested => 'مطلوب';
+
+  @override
+  String get actionApproved => 'موافق عليه';
+
+  @override
+  String get actionActivated => 'نشط';
+
+  @override
+  String get actionCompleted => 'مكتمل';
+
+  @override
+  String get actionCancelled => 'ملغى';
+
+  @override
+  String get actionModified => 'معدل';
+
+  @override
+  String get actionRejected => 'مرفوض';
+
+  @override
+  String get actionOverdue => 'متأخر';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get addNewCar => 'إضافة سيارة جديدة';
+
+  @override
+  String get basicInformation => 'المعلومات الأساسية';
+
+  @override
+  String get brand => 'العلامة التجارية';
+
+  @override
+  String get model => 'الطراز';
+
+  @override
+  String get brandRequired => 'العلامة التجارية مطلوبة';
+
+  @override
+  String get modelRequired => 'الطراز مطلوب';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String get invalidYear => 'سنة غير صالحة';
+
+  @override
+  String get licensePlateRequired => 'رقم اللوحة مطلوب';
+
+  @override
+  String get categoryType => 'الفئة والنوع';
+
+  @override
+  String get bodyType => 'نوع الهيكل';
+
+  @override
+  String get invalid => 'غير صالح';
+
+  @override
+  String get pricingDzd => 'التسعير (د.ج)';
+
+  @override
+  String get oneDayPrice => 'سعر اليوم الواحد';
+
+  @override
+  String get threeDaysPrice => 'سعر 3 أيام (اختياري)';
+
+  @override
+  String get sevenDaysPrice => 'سعر 7 أيام (اختياري)';
+
+  @override
+  String get leaveEmptyForBase => 'اتركه فارغاً لاستخدام سعر اليوم الواحد';
+
+  @override
+  String get availability => 'التوفر';
+
+  @override
+  String get descriptionOptional => 'الوصف (اختياري)';
+
+  @override
+  String get addDescriptionHint => 'أضف أي تفاصيل إضافية حول السيارة';
+
+  @override
+  String get images => 'الصور';
+
+  @override
+  String get uploadImagesHint =>
+      'قم بتحميل ما يصل إلى 10 صور. ستكون الصورة الأولى هي الغلاف الرئيسي.';
+
+  @override
+  String get addImages => 'إضافة صور';
+
+  @override
+  String get dailyCommute => 'التنقل اليومي';
+
+  @override
+  String get family => 'عائلي';
+
+  @override
+  String get business => 'أعمال';
+
+  @override
+  String get adventureOffRoad => 'مغامرة / طرق وعرة';
+
+  @override
+  String get vacation => 'عطلة';
+
+  @override
+  String get luxuryVip => 'فاخر / كبار الشخصيات';
+
+  @override
+  String get event => 'مناسبة';
+
+  @override
+  String get airportTransfer => 'نقل من المطار';
+
+  @override
+  String get hatchback => 'هاتشباك';
+
+  @override
+  String get coupe => 'كوبيه';
+
+  @override
+  String get convertible => 'كابريوليه';
+
+  @override
+  String get minivan => 'ميني فان';
+
+  @override
+  String get crossover => 'كروس أوفر';
+
+  @override
+  String get pickup => 'بيك أب';
+
+  @override
+  String get wagon => 'واجن';
+
+  @override
+  String get jeep => 'جيب';
+
+  @override
+  String get sport => 'رياضي';
+
+  @override
+  String get microcar => 'سيارة صغيرة جداً';
+
+  @override
+  String get other => 'آخر';
+
+  @override
+  String get gasoline => 'بنزين';
+
+  @override
+  String get color => 'اللون';
+
+  @override
+  String get myFleet => 'أسطولي';
+
+  @override
+  String get searchByBrandModel => 'البحث حسب الماركة أو الطراز...';
+
+  @override
+  String get changeStatus => 'تغيير الحالة';
+
+  @override
+  String changeStatusFor(Object brand, Object model) {
+    return 'تغيير الحالة لـ $brand $model';
+  }
+
+  @override
+  String deleteCarConfirm(Object brand, Object model) {
+    return 'هل أنت متأكد أنك تريد حذف $brand $model؟';
+  }
+
+  @override
+  String statusChangedTo(Object status) {
+    return 'تم تغيير الحالة إلى $status';
+  }
+
+  @override
+  String get noCarsFound => 'لم يتم العثور على سيارات';
+
+  @override
+  String get addFirstCar => 'أضف سيارتك الأولى للبدء';
+
+  @override
+  String get errorLoadingCars => 'خطأ في تحميل السيارات';
+
+  @override
+  String get searchRequestsHint => 'البحث حسب اسم السيارة أو المستخدم...';
+
+  @override
+  String get selectDateRange => 'اختر الفترة الزمنية';
+
+  @override
+  String get noRequestsFound => 'لم يتم العثور على طلبات';
+
+  @override
+  String get tryAdjustFilters => 'حاول تعديل الفلاتر';
+
+  @override
+  String get rejectionReason => 'سبب الرفض';
+
+  @override
+  String get approveRequest => 'الموافقة على الطلب';
+
+  @override
+  String get rejectRequest => 'رفض الطلب';
+
+  @override
+  String get completeRental => 'إكمال التأجير';
+
+  @override
+  String approveRequestConfirm(Object carName) {
+    return 'الموافقة على طلب التأجير لـ $carName؟\n\nسيتم تغيير حالة السيارة إلى \"مؤجرة\".';
+  }
+
+  @override
+  String get confirmAndRent => 'تأكيد وتأجير';
+
+  @override
+  String rejectRequestConfirm(Object carName) {
+    return 'رفض طلب التأجير لـ $carName؟';
+  }
+
+  @override
+  String completeRentalConfirm(Object carName) {
+    return 'وضع علامة مكتمل للتأجير لـ $carName؟\n\nسيتم تغيير حالة السيارة إلى \"متاحة\".';
+  }
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get requestInformation => 'معلومات الطلب';
+
+  @override
+  String get pricingSummary => 'ملخص التسعير';
+
+  @override
+  String get requestIdLabel => 'معرف الطلب';
+
+  @override
+  String get created => 'تم الإنشاء';
+
+  @override
+  String get lastUpdated => 'آخر تحديث';
+
+  @override
+  String get carName => 'اسم السيارة';
+
+  @override
+  String get licensePlate => 'لوحة الترخيص';
+
+  @override
+  String get failedToLoadRequest => 'فشل تحميل تفاصيل الطلب';
+
+  @override
+  String get welcomeToRev => 'مرحبًا بك في Rev Agency';
+
+  @override
+  String get loginToContinue => 'سجل الدخول للمتابعة في إدارة أسطولك';
+
+  @override
+  String get phoneNumber => 'رقم الهاتف';
+
+  @override
+  String get enterCurrentPassword => 'أدخل كلمة المرور الحالية';
+
+  @override
+  String get enterNewPassword => 'أدخل كلمة المرور الجديدة (6 أحرف على الأقل)';
+
+  @override
+  String get reenterNewPassword => 'أعد إدخال كلمة المرور الجديدة';
+
+  @override
+  String get rentalPrice => 'سعر التأجير';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get noDescription => 'لا يوجد وصف متاح.';
+
+  @override
+  String get carReviewed => 'تقييم السيارة';
+
+  @override
+  String reviewDetails(Object rating) {
+    return 'التقييم: $rating/5';
+  }
 }

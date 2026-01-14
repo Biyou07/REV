@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../domain/entities/rental.dart';
 import '../../../../generated/l10n/app_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 
 class StatisticsSection extends StatelessWidget {
   final List<Rental> rentals;
@@ -37,6 +38,12 @@ class StatisticsSection extends StatelessWidget {
     return rentals
         .where((r) => r.status == RentalStatus.completed)
         .fold(0.0, (sum, rental) => sum + rental.price);
+  }
+
+  String _formatMoney(BuildContext context, double amount) {
+    final locale = Localizations.localeOf(context).toString();
+    final compact = intl.NumberFormat.compact(locale: locale).format(amount);
+    return '$compact ${AppLocalizations.of(context)!.da}';
   }
 
   @override
@@ -152,11 +159,11 @@ class StatisticsSection extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: StatCard(
-                  label: 'Total Spent',
-                  value: '${_getTotalSpent().toStringAsFixed(0)}',
+                  label: AppLocalizations.of(context)!.totalPrice,
+                  value: _formatMoney(context, _getTotalSpent()),
                   icon: Icons.account_balance_wallet,
                   color: const Color(0xFF9B59B6),
-                  subtitle: 'DZD',
+                  subtitle: AppLocalizations.of(context)!.da,
                 ),
               ),
             ],

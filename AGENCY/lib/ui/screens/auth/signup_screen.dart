@@ -63,21 +63,21 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
         }
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: Theme.of(context).colorScheme.background,
           appBar: AppBar(
             elevation: 0,
             backgroundColor: Colors.transparent,
-            foregroundColor: AppColors.textPrimary,
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
             title: Text(
               AppLocalizations.of(context)!.signUp,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
             centerTitle: false,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
               child: Container(
                 height: 1,
-                color: AppColors.textPrimary.withValues(alpha: 0.12),
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.12),
               ),
             ),
           ),
@@ -91,29 +91,29 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                 data: Theme.of(context).copyWith(
                   inputDecorationTheme: InputDecorationTheme(
                     filled: true,
-                    fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                    labelStyle: const TextStyle(
-                      color: AppColors.textPrimary,
+                    fillColor: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+                    labelStyle: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 14,
                     ),
                     hintStyle: TextStyle(
-                      color: AppColors.textPrimary.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                       fontSize: 14,
                     ),
-                    helperStyle: const TextStyle(
-                      color: AppColors.textSecondary,
+                    helperStyle: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 11,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide(
-                        color: AppColors.textPrimary.withValues(alpha: 0.2),
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide(
-                        color: AppColors.textPrimary.withValues(alpha: 0.2),
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -151,7 +151,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing * 2),
                       // First Name
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         validator: cubit.validateFirstName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateFirstName,
@@ -159,14 +159,14 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           labelText: AppLocalizations.of(context)!.firstName,
                           prefixIcon: Icon(
                             Icons.person_outline,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       // Last Name
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         validator: cubit.validateLastName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateLastName,
@@ -174,7 +174,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           labelText: AppLocalizations.of(context)!.lastName,
                           prefixIcon: Icon(
                             Icons.person_outline,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -183,8 +183,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       BlocBuilder<SignUpCubit, SignUpState>(
                         builder: (context, state) {
                           return TextFormField(
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                             keyboardType: TextInputType.emailAddress,
                             validator: cubit.validateEmail,
@@ -195,9 +195,9 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                               helperText: AppLocalizations.of(
                                 context,
                               )!.emailHelper,
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.email_outlined,
-                                color: AppColors.textPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                               errorText: state.emailError,
                             ),
@@ -207,7 +207,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing),
                       // Agency Name
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         validator: cubit.validateAgencyName,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateAgencyName,
@@ -221,48 +221,48 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           )!.agencyNameHelper,
                           prefixIcon: Icon(
                             Icons.business_outlined,
-                            color: AppColors.textPrimary.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       // Phone Number
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         keyboardType: TextInputType.phone,
                         validator: cubit.validatePhone,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updatePhone,
                         decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          helperText: 'Optional',
+                          labelText: AppLocalizations.of(context)!.phone,
+                          helperText: AppLocalizations.of(context)!.optional,
                           prefixIcon: Icon(
                             Icons.phone_outlined,
-                            color: AppColors.textPrimary.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       // Address
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         validator: cubit.validateAddress,
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateAddress,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          labelText: 'Address',
-                          helperText: 'Optional - Agency address',
+                          labelText: AppLocalizations.of(context)!.address,
+                          helperText: '${AppLocalizations.of(context)!.optional} - ${AppLocalizations.of(context)!.agencyAddress}',
                           prefixIcon: Icon(
                             Icons.location_on_outlined,
-                            color: AppColors.textPrimary.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                         ),
                       ),
                       SizedBox(height: spacing),
                       // Password
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         obscureText: _obscure,
                         validator: cubit.validatePassword,
                         textInputAction: TextInputAction.next,
@@ -271,7 +271,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           labelText: AppLocalizations.of(context)!.password,
                           prefixIcon: Icon(
                             Icons.lock_outline,
-                            color: AppColors.textPrimary.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                           suffixIcon: IconButton(
                             onPressed: () =>
@@ -280,7 +280,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                               _obscure
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: AppColors.textPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -288,7 +288,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                       SizedBox(height: spacing),
                       // Confirm Password
                       TextFormField(
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                         obscureText: _obscureConfirm,
                         validator: cubit.validateConfirmPassword,
                         textInputAction: TextInputAction.done,
@@ -300,7 +300,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           )!.confirmPassword,
                           prefixIcon: Icon(
                             Icons.lock_outline,
-                            color: AppColors.textPrimary.withOpacity(0.7),
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                           suffixIcon: IconButton(
                             onPressed: () => setState(
@@ -310,10 +310,32 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                               _obscureConfirm
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: AppColors.textPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
+                      ),
+                      SizedBox(height: spacing),
+                      // Remember Me Checkbox
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: state.rememberMe,
+                            onChanged: (value) {
+                              cubit.updateRememberMe(value ?? false);
+                            },
+                            activeColor: AppColors.primary,
+                          ),
+                          Expanded(
+                            child: Text(
+                              AppLocalizations.of(context)!.rememberMe,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       SizedBox(height: spacing * 1.5),
                       Center(

@@ -16,6 +16,10 @@
   "@logIn": {
     "description": "Log in button text"
   },
+  "rememberMe": "Remember me",
+  "@rememberMe": {
+    "description": "Remember me checkbox label"
+  },
   "delete": "Delete",
   "@delete": {
     "description": "Delete button text"
@@ -309,7 +313,7 @@
   "@favorite": {
     "description": "Favorites navigation label"
   },
-  "myRentals": "my rentals",
+  "myRentals": "Rentals",
   "@myRentals": {
     "description": "My rentals navigation label"
   },
@@ -396,6 +400,54 @@
   "retry": "Retry",
   "@retry": {
     "description": "Retry button text"
+  },
+  "optional": "Optional",
+  "@optional": {
+    "description": "Optional helper text"
+  },
+  "creatingAccount": "Creating…",
+  "@creatingAccount": {
+    "description": "Creating account progress text"
+  },
+  "createAccount": "Create an account",
+  "@createAccount": {
+    "description": "Create account button text"
+  },
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "Notifications screen title"
+  },
+  "markAllRead": "Mark all read",
+  "@markAllRead": {
+    "description": "Mark all notifications as read"
+  },
+  "noNotifications": "No notifications",
+  "@noNotifications": {
+    "description": "Empty notifications message"
+  },
+  "youreAllCaughtUp": "You're all caught up!",
+  "@youreAllCaughtUp": {
+    "description": "Empty notifications subtitle"
+  },
+  "markRead": "Mark read",
+  "@markRead": {
+    "description": "Mark single notification as read"
+  },
+  "deleteNotificationTitle": "Delete Notification",
+  "@deleteNotificationTitle": {
+    "description": "Delete notification dialog title"
+  },
+  "deleteNotificationConfirm": "Are you sure you want to delete this notification?",
+  "@deleteNotificationConfirm": {
+    "description": "Delete notification dialog content"
+  },
+  "clearAllNotificationsTitle": "Clear All Notifications",
+  "@clearAllNotificationsTitle": {
+    "description": "Clear all notifications dialog title"
+  },
+  "clearAllNotificationsConfirm": "Are you sure you want to delete all notifications?",
+  "@clearAllNotificationsConfirm": {
+    "description": "Clear all notifications dialog content"
   },
   "noCarsFound": "No cars found",
   "@noCarsFound": {
@@ -684,6 +736,15 @@
   "beTheFirst": "Be the first to review this car after renting it!",
   "@beTheFirst": {
     "description": "Message encouraging first review"
+  },
+  "carsFromAgency": "Cars from {agencyName}",
+  "@carsFromAgency": {
+    "description": "Title showing filtered cars by agency",
+    "placeholders": {
+      "agencyName": {
+        "type": "String"
+      }
+    }
   }
 }
 

@@ -5,11 +5,11 @@ import '../../shared_widgets/app_bottom_nav.dart';
 
 import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../Bloc/home_state/home_data_state.dart';
-import '../../../data/repos/api/cars_repository_api.dart';
+import '../../../data/repos/cars/cars_repository_impl.dart';
 
 import '../../controllers/home_controllers/home_hero_controller.dart';
-import '../../controllers/home_controllers/home_category_controller.dart';
 import '../../controllers/home_controllers/home_content_controller.dart';
+import '../../controllers/home_controllers/home_category_controller.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -18,7 +18,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) {
-        return HomeDataCubit(carsRepository: CarsRepositoryApi())
+        return HomeDataCubit(carsRepository: CarsRepositoryImpl())
           ..loadAllCategories();
       },
       child: const _HomeScreenContent(),
@@ -44,13 +44,26 @@ class _HomeScreenContent extends StatelessWidget {
                 // Hero Section with Car Image and Search Bar
                 HomeHeroController.buildHeroSection(context),
 
-                // Category Filter Section
+                // Category Filter is rendered above the refreshable content
                 HomeCategoryController.buildCategorySection(cubit, state),
-
-                // Content Sections
+                // Content Sections with pull-to-refresh
                 Expanded(
-                  child:
-                      HomeContentController.buildContent(context, cubit, state),
+                  child: RefreshIndicator(
+                    onRefresh: () => cubit.loadAllCategories(),
+                    color: theme.colorScheme.primary,
+                    child: Builder(builder: (context) {
+                      final content = HomeContentController.buildContent(
+                          context, cubit, state);
+                      if (content is ScrollView) return content;
+                      return SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height,
+                          child: content,
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ],
             );

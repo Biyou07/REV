@@ -166,6 +166,12 @@ abstract class AppLocalizations {
   /// **'Last Name'**
   String get lastName;
 
+  /// No description provided for @manageFleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Your Fleet'**
+  String get manageFleet;
+
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:
@@ -225,6 +231,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use your business email address'**
   String get emailHelper;
+
+  /// No description provided for @rememberMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me'**
+  String get rememberMe;
 
   /// No description provided for @cars.
   ///
@@ -688,6 +700,54 @@ abstract class AppLocalizations {
   /// **'Recent Activity'**
   String get recentActivity;
 
+  /// No description provided for @rentalRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Requested'**
+  String get rentalRequested;
+
+  /// No description provided for @rentalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Approved'**
+  String get rentalApproved;
+
+  /// No description provided for @rentalActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Activated'**
+  String get rentalActivated;
+
+  /// No description provided for @rentalCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Completed'**
+  String get rentalCompleted;
+
+  /// No description provided for @rentalCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Cancelled'**
+  String get rentalCancelled;
+
+  /// No description provided for @rentalModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Modified'**
+  String get rentalModified;
+
+  /// No description provided for @rentalRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Rejected'**
+  String get rentalRejected;
+
+  /// No description provided for @rentalOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Overdue'**
+  String get rentalOverdue;
+
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:
@@ -729,6 +789,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reviews'**
   String get reviews;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviewsYet;
+
+  /// No description provided for @beTheFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to review this car after renting it!'**
+  String get beTheFirst;
 
   /// No description provided for @security.
   ///
@@ -880,6 +952,18 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// No description provided for @agencyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency address'**
+  String get agencyAddress;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
@@ -999,6 +1083,648 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get tryAgain;
+
+  /// No description provided for @carsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars Available'**
+  String get carsAvailable;
+
+  /// No description provided for @carsRented.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars Rented'**
+  String get carsRented;
+
+  /// No description provided for @carsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars Reserved'**
+  String get carsReserved;
+
+  /// No description provided for @pendingApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Approvals'**
+  String get pendingApprovals;
+
+  /// No description provided for @overdueRentals.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Rentals'**
+  String get overdueRentals;
+
+  /// No description provided for @avgRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Rating'**
+  String get avgRating;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews Count'**
+  String get reviewsCount;
+
+  /// No description provided for @dzd.
+  ///
+  /// In en, this message translates to:
+  /// **'DZD'**
+  String get dzd;
+
+  /// No description provided for @noRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent activity'**
+  String get noRecentActivity;
+
+  /// No description provided for @errorLoadingStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading stats'**
+  String get errorLoadingStats;
+
+  /// No description provided for @ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}{unit} ago'**
+  String ago(String time, String unit);
+
+  /// No description provided for @minutesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get minutesUnit;
+
+  /// No description provided for @hoursUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get hoursUnit;
+
+  /// No description provided for @actionRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get actionRequested;
+
+  /// No description provided for @actionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get actionApproved;
+
+  /// No description provided for @actionActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Activated'**
+  String get actionActivated;
+
+  /// No description provided for @actionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get actionCompleted;
+
+  /// No description provided for @actionCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get actionCancelled;
+
+  /// No description provided for @actionModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get actionModified;
+
+  /// No description provided for @actionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get actionRejected;
+
+  /// No description provided for @actionOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get actionOverdue;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @addNewCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Car'**
+  String get addNewCar;
+
+  /// No description provided for @basicInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Information'**
+  String get basicInformation;
+
+  /// No description provided for @brand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get brand;
+
+  /// No description provided for @model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get model;
+
+  /// No description provided for @brandRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand is required'**
+  String get brandRequired;
+
+  /// No description provided for @modelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Model is required'**
+  String get modelRequired;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @invalidYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid year'**
+  String get invalidYear;
+
+  /// No description provided for @licensePlateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'License plate is required'**
+  String get licensePlateRequired;
+
+  /// No description provided for @categoryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Category & Type'**
+  String get categoryType;
+
+  /// No description provided for @bodyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Body Type'**
+  String get bodyType;
+
+  /// No description provided for @invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get invalid;
+
+  /// No description provided for @pricingDzd.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing (DZD)'**
+  String get pricingDzd;
+
+  /// No description provided for @oneDayPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Day Price'**
+  String get oneDayPrice;
+
+  /// No description provided for @threeDaysPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Days Price (Optional)'**
+  String get threeDaysPrice;
+
+  /// No description provided for @sevenDaysPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'7 Days Price (Optional)'**
+  String get sevenDaysPrice;
+
+  /// No description provided for @leaveEmptyForBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use 1-day price'**
+  String get leaveEmptyForBase;
+
+  /// No description provided for @availability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get availability;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @addDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add any additional details about the car'**
+  String get addDescriptionHint;
+
+  /// No description provided for @images.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get images;
+
+  /// No description provided for @uploadImagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload up to 10 images. The first image will be the main cover.'**
+  String get uploadImagesHint;
+
+  /// No description provided for @addImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Images'**
+  String get addImages;
+
+  /// No description provided for @dailyCommute.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Commute'**
+  String get dailyCommute;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @business.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get business;
+
+  /// No description provided for @adventureOffRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventure / Off-road'**
+  String get adventureOffRoad;
+
+  /// No description provided for @vacation.
+  ///
+  /// In en, this message translates to:
+  /// **'Vacation'**
+  String get vacation;
+
+  /// No description provided for @luxuryVip.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxury / VIP'**
+  String get luxuryVip;
+
+  /// No description provided for @event.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get event;
+
+  /// No description provided for @airportTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport Transfer'**
+  String get airportTransfer;
+
+  /// No description provided for @hatchback.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatchback'**
+  String get hatchback;
+
+  /// No description provided for @coupe.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupe'**
+  String get coupe;
+
+  /// No description provided for @convertible.
+  ///
+  /// In en, this message translates to:
+  /// **'Convertible'**
+  String get convertible;
+
+  /// No description provided for @minivan.
+  ///
+  /// In en, this message translates to:
+  /// **'Minivan'**
+  String get minivan;
+
+  /// No description provided for @crossover.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover'**
+  String get crossover;
+
+  /// No description provided for @pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickup;
+
+  /// No description provided for @wagon.
+  ///
+  /// In en, this message translates to:
+  /// **'Wagon'**
+  String get wagon;
+
+  /// No description provided for @jeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeep'**
+  String get jeep;
+
+  /// No description provided for @sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get sport;
+
+  /// No description provided for @microcar.
+  ///
+  /// In en, this message translates to:
+  /// **'Microcar'**
+  String get microcar;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @gasoline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gasoline'**
+  String get gasoline;
+
+  /// No description provided for @color.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
+
+  /// No description provided for @myFleet.
+  ///
+  /// In en, this message translates to:
+  /// **'My Fleet'**
+  String get myFleet;
+
+  /// No description provided for @searchByBrandModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by brand or model...'**
+  String get searchByBrandModel;
+
+  /// No description provided for @changeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Status'**
+  String get changeStatus;
+
+  /// No description provided for @changeStatusFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status for {brand} {model}'**
+  String changeStatusFor(Object brand, Object model);
+
+  /// No description provided for @deleteCarConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {brand} {model}?'**
+  String deleteCarConfirm(Object brand, Object model);
+
+  /// No description provided for @statusChangedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Status changed to {status}'**
+  String statusChangedTo(Object status);
+
+  /// No description provided for @noCarsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No cars found'**
+  String get noCarsFound;
+
+  /// No description provided for @addFirstCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first car to get started'**
+  String get addFirstCar;
+
+  /// No description provided for @errorLoadingCars.
+  ///
+  /// In en, this message translates to:
+  /// **'Error Loading Cars'**
+  String get errorLoadingCars;
+
+  /// No description provided for @searchRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by car or user name...'**
+  String get searchRequestsHint;
+
+  /// No description provided for @selectDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date Range'**
+  String get selectDateRange;
+
+  /// No description provided for @noRequestsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests found'**
+  String get noRequestsFound;
+
+  /// No description provided for @tryAdjustFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your filters'**
+  String get tryAdjustFilters;
+
+  /// No description provided for @rejectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection Reason'**
+  String get rejectionReason;
+
+  /// No description provided for @approveRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve Request'**
+  String get approveRequest;
+
+  /// No description provided for @rejectRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject Request'**
+  String get rejectRequest;
+
+  /// No description provided for @completeRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Rental'**
+  String get completeRental;
+
+  /// No description provided for @approveRequestConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve rental request for {carName}?\n\nThe car status will be changed to \"Rented\".'**
+  String approveRequestConfirm(Object carName);
+
+  /// No description provided for @confirmAndRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Rent'**
+  String get confirmAndRent;
+
+  /// No description provided for @rejectRequestConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject rental request for {carName}?'**
+  String rejectRequestConfirm(Object carName);
+
+  /// No description provided for @completeRentalConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark rental as completed for {carName}?\n\nThe car status will be changed to \"Available\".'**
+  String completeRentalConfirm(Object carName);
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @requestInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Information'**
+  String get requestInformation;
+
+  /// No description provided for @pricingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing Summary'**
+  String get pricingSummary;
+
+  /// No description provided for @requestIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request ID'**
+  String get requestIdLabel;
+
+  /// No description provided for @created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get created;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Updated'**
+  String get lastUpdated;
+
+  /// No description provided for @carName.
+  ///
+  /// In en, this message translates to:
+  /// **'Car Name'**
+  String get carName;
+
+  /// No description provided for @licensePlate.
+  ///
+  /// In en, this message translates to:
+  /// **'License Plate'**
+  String get licensePlate;
+
+  /// No description provided for @failedToLoadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load request details'**
+  String get failedToLoadRequest;
+
+  /// No description provided for @welcomeToRev.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Rev Agency'**
+  String get welcomeToRev;
+
+  /// No description provided for @loginToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Login to continue managing your fleet'**
+  String get loginToContinue;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @enterCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get enterCurrentPassword;
+
+  /// No description provided for @enterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your new password (min 6 characters)'**
+  String get enterNewPassword;
+
+  /// No description provided for @reenterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your new password'**
+  String get reenterNewPassword;
+
+  /// No description provided for @rentalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental Price'**
+  String get rentalPrice;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @noDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description available.'**
+  String get noDescription;
+
+  /// No description provided for @carReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Car Reviewed'**
+  String get carReviewed;
+
+  /// No description provided for @reviewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating: {rating}/5'**
+  String reviewDetails(Object rating);
 }
 
 class _AppLocalizationsDelegate

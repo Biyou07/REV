@@ -87,6 +87,9 @@ class CarDetails {
   final String mainImage;
   final List<String> images; // Multiple car images
   final String agencyName;
+  final String? agencyEmail;
+  final String? agencyPhone;
+  final String? agencyAddress;
   final String category;
   final String? type;
   final String brand;
@@ -101,7 +104,8 @@ class CarDetails {
   /// Parsed pricing fields
   final int numOfDays;
   final double price;
-  final Map<String, dynamic>? pricingTiers; // All pricing tiers from database
+  final Map<String, double>?
+      pricingTiers; // All pricing tiers from database (values normalized to double)
 
   final String? description;
   final double averageRating;
@@ -117,6 +121,9 @@ class CarDetails {
     required this.mainImage,
     this.images = const [],
     required this.agencyName,
+    this.agencyEmail,
+    this.agencyPhone,
+    this.agencyAddress,
     required this.category,
     this.type,
     required this.brand,
@@ -231,6 +238,9 @@ class CarDetails {
       mainImage: json['main_image'] as String? ?? '',
       images: imagesList,
       agencyName: json['agency_name'] as String? ?? 'Unknown Agency',
+      agencyEmail: json['agency_email'] as String?,
+      agencyPhone: json['agency_phone'] as String?,
+      agencyAddress: json['agency_address'] as String?,
       category: json['category'] as String,
       type: json['type'] as String?,
       brand: json['brand'] as String,
@@ -243,7 +253,30 @@ class CarDetails {
       color: json['color'] as String?,
       numOfDays: (json['numOfDays'] as num?)?.toInt() ?? 1,
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
-      pricingTiers: json['pricing_tiers'] as Map<String, dynamic>?,
+      pricingTiers: () {
+        if (json['pricing_tiers'] == null) return null;
+        try {
+          final raw = json['pricing_tiers'] as Map<String, dynamic>;
+          final Map<String, double> parsed = {};
+          raw.forEach((key, value) {
+            if (value is num) {
+              parsed[key] = value.toDouble();
+            } else if (value is String) {
+              final d = double.tryParse(value);
+              if (d != null) parsed[key] = d;
+            } else {
+              final s = value?.toString();
+              if (s != null) {
+                final d = double.tryParse(s);
+                if (d != null) parsed[key] = d;
+              }
+            }
+          });
+          return parsed;
+        } catch (_) {
+          return null;
+        }
+      }(),
       description: json['description'] as String?,
       averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,

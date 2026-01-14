@@ -231,7 +231,7 @@ class UserService {
   }
 
   // Signin - Authenticate existing user
-  async signin({ email, password }) {
+  async signin({ email, password, role }) {
     // 1. Validate email and password
     const emailError = this.validateEmail(email);
     if (emailError) {
@@ -247,8 +247,22 @@ class UserService {
       throw error;
     }
 
-    // 2. Find user by email
-    const user = await userRepository.findByEmail(email.trim());
+    // 2. Find user by email and role (if role is provided)
+    let user;
+    if (role) {
+      // Validate role
+      if (!["customer", "agency"].includes(role)) {
+        const error = new Error("Invalid role");
+        error.status = 400;
+        throw error;
+      }
+      // Find user with specific role
+      user = await userRepository.findByEmailAndRole(email.trim(), role);
+    } else {
+      // Find user without role filter (backward compatibility)
+      user = await userRepository.findByEmail(email.trim());
+    }
+
     if (!user) {
       const error = new Error("Invalid email or password");
       error.status = 401; // Unauthorized

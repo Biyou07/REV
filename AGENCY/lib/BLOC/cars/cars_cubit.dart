@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'cars_state.dart';
-import '../../data/repos/cars_repository.dart';
-import '../../data/repos/cars_repository_impl.dart';
+import '../../data/repos/cars/cars_repository.dart';
+import '../../data/repos/cars/cars_repository_impl.dart';
 
 /// Cars Cubit
 /// Manages the state of car management operations
@@ -39,12 +39,20 @@ class CarsCubit extends Cubit<CarsState> {
   }
 
   /// Create a new car
-  Future<void> createCar(Map<String, dynamic> carData) async {
+  Future<void> createCar(
+    Map<String, dynamic> carData, [
+    List<dynamic>? images,
+  ]) async {
     try {
       emit(const CarCreating());
       print('🔄 CUBIT: Creating car...');
 
       final car = await _carsRepository.createCar(carData);
+
+      if (images != null && images.isNotEmpty) {
+        print('📸 CUBIT: Uploading ${images.length} images...');
+        await _carsRepository.uploadCarImages(car['id'], images);
+      }
 
       print('✅ CUBIT: Car created successfully');
       emit(CarCreated(car));
@@ -58,12 +66,21 @@ class CarsCubit extends Cubit<CarsState> {
   }
 
   /// Update an existing car
-  Future<void> updateCar(String carId, Map<String, dynamic> carData) async {
+  Future<void> updateCar(
+    String carId,
+    Map<String, dynamic> carData, [
+    List<dynamic>? images,
+  ]) async {
     try {
       emit(const CarUpdating());
       print('🔄 CUBIT: Updating car...');
 
       final car = await _carsRepository.updateCar(carId, carData);
+
+      if (images != null && images.isNotEmpty) {
+        print('📸 CUBIT: Uploading ${images.length} updated images...');
+        await _carsRepository.uploadCarImages(carId, images);
+      }
 
       print('✅ CUBIT: Car updated successfully');
       emit(CarUpdated(car));

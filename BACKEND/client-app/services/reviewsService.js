@@ -1,4 +1,5 @@
 const pool = require("../../config/db");
+const loggerService = require("../../services/loggerService");
 
 /**
  * Create a new review for a rental
@@ -26,6 +27,20 @@ const createReview = async (userId, rentalId, carId, rating, comment) => {
     );
 
     console.log(`✅ Review created successfully: ${result.rows[0].id}`);
+
+    // Log the review activity for the agency
+    try {
+      await loggerService.log({
+        userId: userId,
+        action: "CAR_REVIEWED",
+        entityType: "car",
+        entityId: carId,
+        details: `Rating: ${rating}/5${comment ? ' - ' + (comment.length > 50 ? comment.substring(0, 50) + '...' : comment) : ''}`,
+      });
+    } catch (logError) {
+      console.error("Failed to log review activity:", logError);
+    }
+
     return result.rows[0];
   } catch (error) {
     console.error("❌ Error in createReview service:", error);

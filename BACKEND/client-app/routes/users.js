@@ -25,4 +25,7 @@ router.put("/:id", authenticate, usersController.updateUser);
 // PUT /api/client/users/:id/password - Change password
 router.put("/:id/password", authenticate, usersController.changePassword);
 
+// POST /api/client/users/fcm-token - Update FCM token
+router.post("/fcm-token", authenticate, usersController.updateFcmToken);
+
 module.exports = router;

@@ -7,6 +7,7 @@ class LoginState extends Equatable {
   final bool ok;
   final String errorMessage;
   final String? passwordError;
+  final bool rememberMe;
 
   const LoginState({
     required this.email,
@@ -15,6 +16,7 @@ class LoginState extends Equatable {
     required this.ok,
     required this.errorMessage,
     this.passwordError,
+    this.rememberMe = false,
   });
 
   @override
@@ -25,6 +27,7 @@ class LoginState extends Equatable {
         ok,
         errorMessage,
         passwordError,
+        rememberMe,
       ];
 
   factory LoginState.initial() {
@@ -35,6 +38,7 @@ class LoginState extends Equatable {
       ok: false,
       errorMessage: '',
       passwordError: null,
+      rememberMe: false,
     );
   }
 
@@ -48,6 +52,7 @@ class LoginState extends Equatable {
       passwordError: updates.containsKey('passwordError')
           ? updates['passwordError']
           : passwordError,
+      rememberMe: updates['rememberMe'] ?? rememberMe,
     );
   }
 }

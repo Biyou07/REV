@@ -21,6 +21,10 @@ router.get("/:id", carsController.getCarById);
 // PUT /api/agency/cars/:id
 router.put("/:id", carsController.updateCar);
 
+// POST /api/agency/cars/:id/images
+const upload = require("../../shared/middleware/upload");
+router.post("/:id/images", upload.array("images", 10), carsController.uploadCarImages);
+
 // DELETE /api/agency/cars/:id
 router.delete("/:id", carsController.deleteCar);
 

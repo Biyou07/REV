@@ -26,6 +26,7 @@ class ThemeCubit extends Cubit<ThemeState> {
       primaryColor: const Color(0xFF7A3BE6),
       scaffoldBackgroundColor: Colors.white,
       cardColor: const Color(0xFFF5F5F5),
+      fontFamily: GoogleFonts.montserrat().fontFamily,
       textTheme: GoogleFonts.montserratTextTheme(),
       colorScheme: const ColorScheme.light(
         primary: Color(0xFF7A3BE6),
@@ -92,6 +93,7 @@ class ThemeCubit extends Cubit<ThemeState> {
       primaryColor: const Color(0xFF7A3BE6),
       scaffoldBackgroundColor: const Color(0xFF0B0B0D),
       cardColor: const Color(0xFF121216),
+      fontFamily: GoogleFonts.montserrat().fontFamily,
       textTheme: GoogleFonts.montserratTextTheme(ThemeData.dark().textTheme),
       colorScheme: const ColorScheme.dark(
         primary: Color(0xFF7A3BE6),

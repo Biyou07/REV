@@ -16,6 +16,10 @@
   "@logIn": {
     "description": "Log in button text"
   },
+  "rememberMe": "تذكرني",
+  "@rememberMe": {
+    "description": "Remember me checkbox label"
+  },
   "delete": "حذف",
   "@delete": {
     "description": "Delete button text"
@@ -441,5 +445,63 @@
   "beTheFirst": "كن أول من يقيم هذه السيارة بعد استئجارها!",
   "@beTheFirst": {
     "description": "Message encouraging first review"
+  },
+  "carsFromAgency": "سيارات من {agencyName}",
+  "@carsFromAgency": {
+    "description": "Title showing filtered cars by agency",
+    "placeholders": {
+      "agencyName": {
+        "type": "String"
+      }
+    }
+  }
+,
+  "optional": "اختياري",
+  "@optional": {
+    "description": "Optional helper text"
+  },
+  "creatingAccount": "جارٍ الإنشاء…",
+  "@creatingAccount": {
+    "description": "Creating account progress text"
+  },
+  "createAccount": "إنشاء حساب",
+  "@createAccount": {
+    "description": "Create account button text"
+  },
+  "notifications": "الإشعارات",
+  "@notifications": {
+    "description": "Notifications screen title"
+  },
+  "markAllRead": "وضع علامة مقروءة للجميع",
+  "@markAllRead": {
+    "description": "Mark all notifications as read"
+  },
+  "noNotifications": "لا توجد إشعارات",
+  "@noNotifications": {
+    "description": "Empty notifications message"
+  },
+  "youreAllCaughtUp": "لقد اطلعت على كل شيء!",
+  "@youreAllCaughtUp": {
+    "description": "Empty notifications subtitle"
+  },
+  "markRead": "وضع علامة مقروء",
+  "@markRead": {
+    "description": "Mark single notification as read"
+  },
+  "deleteNotificationTitle": "حذف الإشعار",
+  "@deleteNotificationTitle": {
+    "description": "Delete notification dialog title"
+  },
+  "deleteNotificationConfirm": "هل أنت متأكد أنك تريد حذف هذا الإشعار؟",
+  "@deleteNotificationConfirm": {
+    "description": "Delete notification dialog content"
+  },
+  "clearAllNotificationsTitle": "حذف جميع الإشعارات",
+  "@clearAllNotificationsTitle": {
+    "description": "Clear all notifications dialog title"
+  },
+  "clearAllNotificationsConfirm": "هل أنت متأكد أنك تريد حذف جميع الإشعارات؟",
+  "@clearAllNotificationsConfirm": {
+    "description": "Clear all notifications dialog content"
   }
 }

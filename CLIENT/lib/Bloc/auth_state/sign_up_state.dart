@@ -15,6 +15,7 @@ class SignUpState {
   bool get isSubmitting => data['isSubmitting'] ?? false;
   bool get ok => data['ok'] ?? false;
   String? get emailError => data['emailError'];
+  bool get rememberMe => data['rememberMe'] ?? false;
 
   // CopyWith
   SignUpState copyWith(Map<String, dynamic> newData) {
@@ -37,6 +38,7 @@ class SignUpState {
         'isSubmitting': false,
         'ok': false,
         'emailError': null,
+        'rememberMe': false,
       },
     );
   }

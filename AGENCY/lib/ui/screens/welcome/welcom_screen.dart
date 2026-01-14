@@ -38,8 +38,8 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 60),
                 Center(
                   child: Image.asset(
-                    'assets/images/volvo_logo.png',
-                    width: 120,
+                    'assets/images/rev_logo.png',
+                    width: 160,
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -49,7 +49,7 @@ class WelcomeScreen extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      'Manage Your Fleet',
+                      AppLocalizations.of(context)!.manageFleet,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 32,
@@ -63,7 +63,9 @@ class WelcomeScreen extends StatelessWidget {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.textOnPrimary,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
                           shape: const StadiumBorder(),
                           elevation: 0,
                         ),
@@ -76,8 +78,12 @@ class WelcomeScreen extends StatelessWidget {
                       height: buttonHeight,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surface.withOpacity(0.85),
-                          foregroundColor: AppColors.pureWhite,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.surface.withOpacity(0.85),
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface,
                           shape: const StadiumBorder(),
                           elevation: 0,
                         ),

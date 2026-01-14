@@ -15,6 +15,7 @@ class LoginState {
   String? get errorMessage => data['errorMessage'];
   String? get passwordError => data['passwordError'];
   UserModel? get user => data['user'];
+  bool get rememberMe => data['rememberMe'] ?? false;
 
   // CopyWith
   LoginState copyWith(Map<String, dynamic> newData) {
@@ -34,6 +35,7 @@ class LoginState {
         'errorMessage': '',
         'passwordError': null,
         'user': null,
+        'rememberMe': false,
       },
     );
   }

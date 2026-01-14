@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 enum RentalStatus {
   pendingApproval,
+  rejected,
   reserved,
   rented,
   completed,
@@ -24,6 +25,10 @@ class Rental {
   final String provider;
   final double rating;
 
+  final String? agencyAddress;
+  final String? agencyPhone;
+  final String? agencyEmail;
+
   Rental({
     required this.id,
     required this.userId,
@@ -38,10 +43,20 @@ class Rental {
     required this.imageAsset,
     required this.provider,
     required this.rating,
+    this.agencyAddress,
+    this.agencyPhone,
+    this.agencyEmail,
   });
 
   /// Factory constructor to create from database row
   factory Rental.fromMap(Map<String, dynamic> row) {
+    double _parseDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is num) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
     return Rental(
       id: row['id'] as String,
       userId: row['customer_id'] as String,
@@ -49,11 +64,14 @@ class Rental {
       title: '${row['brand']} ${row['model']} ${row['year'] ?? ''}',
       startDate: DateTime.parse(row['start_date'] as String),
       endDate: DateTime.parse(row['end_date'] as String),
-      price: (row['total_price'] as num).toDouble(),
+      price: _parseDouble(row['total_price']),
       status: _parseStatus(row['status'] as String?),
       imageAsset: row['main_image'] as String? ?? '',
       provider: row['agency_name'] as String? ?? 'Unknown Provider',
-      rating: (row['average_rating'] as num?)?.toDouble() ?? 0.0,
+      agencyAddress: row['agency_address'] as String?,
+      agencyPhone: row['agency_phone'] as String?,
+      agencyEmail: row['agency_email'] as String?,
+      rating: _parseDouble(row['average_rating']),
       pickupLocation: row['pickup_location'] as String? ?? 'Not specified',
       dropoffLocation: row['return_location'] as String? ?? 'Not specified',
     );
@@ -64,6 +82,8 @@ class Rental {
     switch (status?.toLowerCase()) {
       case 'pending_approval':
         return RentalStatus.pendingApproval;
+      case 'rejected':
+        return RentalStatus.rejected;
       case 'reserved':
         return RentalStatus.reserved;
       case 'rented':
@@ -84,6 +104,8 @@ class Rental {
     switch (status) {
       case RentalStatus.pendingApproval:
         return 'pending_approval';
+      case RentalStatus.rejected:
+        return 'rejected';
       case RentalStatus.reserved:
         return 'reserved';
       case RentalStatus.rented:
@@ -101,6 +123,8 @@ class Rental {
     switch (status) {
       case RentalStatus.pendingApproval:
         return 'Pending Approval';
+      case RentalStatus.rejected:
+        return 'Rejected';
       case RentalStatus.reserved:
         return 'Reserved';
       case RentalStatus.rented:
@@ -118,6 +142,8 @@ class Rental {
     switch (status) {
       case RentalStatus.pendingApproval:
         return const Color(0xFFF39C12); // Orange - awaiting approval
+      case RentalStatus.rejected:
+        return const Color(0xFFE74C3C); // Red - rejected
       case RentalStatus.reserved:
         return const Color(0xFF3498DB); // Blue - reserved
       case RentalStatus.rented:

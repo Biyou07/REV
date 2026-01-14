@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/auth/user_repository.dart';
 import '../../data/services/session_service.dart';
+import '../../data/services/credentials_service.dart';
 import 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
   final GlobalKey<FormState> formKey;
   final UserRepository _userRepository;
+  final CredentialsService _credentialsService = CredentialsService();
 
   LoginCubit(this._userRepository, {GlobalKey<FormState>? formKey})
     : formKey = formKey ?? GlobalKey<FormState>(),
-      super(LoginState.initial());
+      super(LoginState.initial()) {
+    _loadSavedCredentials();
+  }
 
   /// ----------------------------
   /// Update Fields
@@ -21,6 +25,22 @@ class LoginCubit extends Cubit<LoginState> {
 
   void updatePassword(String value) {
     emit(state.copyWith({'password': value, 'passwordError': null}));
+  }
+
+  void updateRememberMe(bool value) {
+    emit(state.copyWith({'rememberMe': value}));
+  }
+
+  /// Load saved credentials if remember me was enabled
+  Future<void> _loadSavedCredentials() async {
+    final credentials = await _credentialsService.loadCredentials();
+    if (credentials != null) {
+      emit(state.copyWith({
+        'email': credentials['email'] ?? '',
+        'password': credentials['password'] ?? '',
+        'rememberMe': true,
+      }));
+    }
   }
 
   /// ----------------------------
@@ -98,6 +118,16 @@ class LoginCubit extends Cubit<LoginState> {
       // Save the session with UUID
       SessionService.setCurrentUserId(userId);
       SessionService.setCurrentUserEmail(email);
+
+      // Save credentials if remember me is checked
+      if (state.rememberMe) {
+        await _credentialsService.saveCredentials(
+          email: email,
+          password: password,
+        );
+      } else {
+        await _credentialsService.clearCredentials();
+      }
 
       emit(
         state.copyWith({

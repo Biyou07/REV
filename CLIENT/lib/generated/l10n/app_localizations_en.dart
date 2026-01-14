@@ -21,6 +21,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logIn => 'Log In';
 
   @override
+  String get rememberMe => 'Remember me';
+
+  @override
   String get delete => 'Delete';
 
   @override
@@ -241,7 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favorite => 'favorite';
 
   @override
-  String get myRentals => 'my rentals';
+  String get myRentals => 'Rentals';
 
   @override
   String get noUserData => 'No user data available';
@@ -275,6 +278,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get creatingAccount => 'Creating…';
+
+  @override
+  String get createAccount => 'Create an account';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get noNotifications => 'No notifications';
+
+  @override
+  String get youreAllCaughtUp => 'You\'re all caught up!';
+
+  @override
+  String get markRead => 'Mark read';
+
+  @override
+  String get deleteNotificationTitle => 'Delete Notification';
+
+  @override
+  String get deleteNotificationConfirm =>
+      'Are you sure you want to delete this notification?';
+
+  @override
+  String get clearAllNotificationsTitle => 'Clear All Notifications';
+
+  @override
+  String get clearAllNotificationsConfirm =>
+      'Are you sure you want to delete all notifications?';
 
   @override
   String get noCarsFound => 'No cars found';
@@ -339,9 +380,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addCarsToFavorites => 'Add cars to favorites from car details';
-
-  @override
-  String get createAccount => 'Create an account';
 
   @override
   String get searchAnywhere => 'search anywhere';
@@ -483,4 +521,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beTheFirst => 'Be the first to review this car after renting it!';
+
+  @override
+  String carsFromAgency(String agencyName) {
+    return 'Cars from $agencyName';
+  }
 }

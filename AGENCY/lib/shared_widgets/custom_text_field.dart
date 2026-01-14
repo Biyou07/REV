@@ -93,14 +93,14 @@ class CustomTextField extends StatelessWidget {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFE74C3C),
+              borderSide: BorderSide(
+                color: theme.colorScheme.error,
                 width: 1.5,
               ),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 2),
+              borderSide: BorderSide(color: theme.colorScheme.error, width: 2),
             ),
             filled: true,
             fillColor: isDark
@@ -110,7 +110,7 @@ class CustomTextField extends StatelessWidget {
               horizontal: 16,
               vertical: 16,
             ),
-            errorStyle: const TextStyle(color: Color(0xFFE74C3C), fontSize: 12),
+            errorStyle: TextStyle(color: theme.colorScheme.error, fontSize: 12),
           ),
         ),
       ],

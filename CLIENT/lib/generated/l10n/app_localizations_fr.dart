@@ -21,6 +21,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logIn => 'Se connecter';
 
   @override
+  String get rememberMe => 'Se souvenir de moi';
+
+  @override
   String get delete => 'Supprimer';
 
   @override
@@ -185,7 +188,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get language => 'Langue';
 
   @override
-  String get changePassword => 'Changer le mot de passe';
+  String get changePassword => 'Changer mot de passe';
 
   @override
   String get currentPassword => 'Mot de passe actuel';
@@ -242,7 +245,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get favorite => 'Favoris';
 
   @override
-  String get myRentals => 'Mes locations';
+  String get myRentals => 'Locations';
 
   @override
   String get noUserData => 'Aucune donnée utilisateur disponible';
@@ -276,6 +279,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get retry => 'Réessayer';
+
+  @override
+  String get optional => 'Optionnel';
+
+  @override
+  String get creatingAccount => 'Création…';
+
+  @override
+  String get createAccount => 'Créer un compte';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Tout marquer comme lu';
+
+  @override
+  String get noNotifications => 'Aucune notification';
+
+  @override
+  String get youreAllCaughtUp => 'Vous êtes à jour !';
+
+  @override
+  String get markRead => 'Marquer lu';
+
+  @override
+  String get deleteNotificationTitle => 'Supprimer la notification';
+
+  @override
+  String get deleteNotificationConfirm =>
+      'Êtes-vous sûr de vouloir supprimer cette notification ?';
+
+  @override
+  String get clearAllNotificationsTitle => 'Supprimer toutes les notifications';
+
+  @override
+  String get clearAllNotificationsConfirm =>
+      'Êtes-vous sûr de vouloir supprimer toutes les notifications ?';
 
   @override
   String get noCarsFound => 'Aucune voiture trouvée';
@@ -342,9 +383,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get addCarsToFavorites =>
       'Ajoutez des voitures aux favoris depuis les détails de la voiture';
-
-  @override
-  String get createAccount => 'Créer un compte';
 
   @override
   String get searchAnywhere => 'rechercher n\'importe où';
@@ -488,4 +526,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get beTheFirst =>
       'Soyez le premier à évaluer cette voiture après l\'avoir louée !';
+
+  @override
+  String carsFromAgency(String agencyName) {
+    return 'Voitures de $agencyName';
+  }
 }

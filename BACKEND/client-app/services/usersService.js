@@ -62,6 +62,22 @@ class UserRepository {
     }
   }
 
+  // Find user by email and role
+  // Used for role-based login authentication
+  async findByEmailAndRole(email, role) {
+    const query = "SELECT * FROM users WHERE email = $1 AND role = $2";
+
+    try {
+      const result = await pool.query(query, [email, role]);
+      if (result.rows.length === 0) {
+        return null;
+      }
+      return new User(result.rows[0]);
+    } catch (error) {
+      throw error;
+    }
+  }
+
   // Find user by ID
   // Used for profile retrieval and authentication
   async findById(id) {
@@ -157,6 +173,45 @@ class UserRepository {
       }
       return true;
     } catch (error) {
+      throw error;
+    }
+  }
+
+  // Update FCM token for push notifications
+  // Used when user logs in or token refreshes
+  async updateFcmToken(userId, fcmToken) {
+    const query = `
+      UPDATE users
+      SET fcm_token = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+      RETURNING id, email, fcm_token
+    `;
+
+    try {
+      console.log(`\n💾 DATABASE: Updating FCM token`);
+      console.log(`   User ID: ${userId}`);
+      console.log(`   Token: ${fcmToken.substring(0, 20)}... (length: ${fcmToken.length})`);
+      console.log(`   Executing SQL query...`);
+      
+      const result = await pool.query(query, [fcmToken, userId]);
+      
+      if (result.rows.length === 0) {
+        console.log(`❌ DATABASE ERROR: User not found in database: ${userId}`);
+        throw new Error("User not found");
+      }
+      
+      console.log(`✅ DATABASE: FCM token updated successfully`);
+      console.log(`   Updated user: ${result.rows[0].email}`);
+      console.log(`   Token saved: ${result.rows[0].fcm_token ? 'Yes' : 'No'}`);
+      console.log(`   Saved token (first 20): ${result.rows[0].fcm_token?.substring(0, 20)}...`);
+      console.log(`   Full token length: ${result.rows[0].fcm_token?.length || 0}\n`);
+      
+      return result.rows[0];
+    } catch (error) {
+      console.error(`\n❌ DATABASE ERROR: Failed to update FCM token`);
+      console.error(`   Error message: ${error.message}`);
+      console.error(`   Error code: ${error.code}`);
+      console.error(`   Error stack: ${error.stack}\n`);
       throw error;
     }
   }

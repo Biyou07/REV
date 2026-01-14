@@ -10,9 +10,12 @@ import '../ui/screens/rentals/screens/my_favourites.dart';
 import '../ui/screens/rentals/screens/my_rentals_screen.dart';
 import '../ui/screens/profile/profile_screen.dart';
 import '../ui/screens/search/search_screen.dart';
+import '../ui/screens/notifications/notifications_screen.dart';
 import '../Bloc/prefrences_state/theme_cubit.dart';
 import '../Bloc/prefrences_state/locale_cubit.dart';
 import '../data/services/session_service.dart';
+import '../data/services/credentials_service.dart';
+import '../data/repos/auth/user_repository_impl.dart';
 
 /// Centralized route configuration class for scalable routing
 class AppRoutes {
@@ -25,6 +28,7 @@ class AppRoutes {
   static const String carDetails = '/car-details';
   static const String myFavorites = '/my-favorites';
   static const String myRentals = '/my-rentals';
+  static const String notifications = '/notifications';
   static const String search = '/search';
   static const String userProfile = '/profile';
 
@@ -99,6 +103,12 @@ class AppRoutes {
           settings: settings,
         );
 
+      case notifications:
+        return MaterialPageRoute(
+          builder: (_) => const NotificationsScreen(),
+          settings: settings,
+        );
+
       case search:
         final String? initialAgency = settings.arguments as String?;
         return MaterialPageRoute(
@@ -122,20 +132,49 @@ class SplashScreenWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     return SplashScreen(
       onFinished: () async {
-        // Check if user is logged in
-        final userId = SessionService.getCurrentUserId();
-
-        if (userId != null) {
+        // Check if user is already logged in
+        if (SessionService.isLoggedIn()) {
           // User is logged in, load their preferences
           await context.read<ThemeCubit>().loadThemePreference();
           await context.read<LocaleCubit>().loadLocalePreference();
 
           // Navigate to home
           Navigator.of(context).pushReplacementNamed(AppRoutes.home);
-        } else {
-          // User not logged in, go to welcome screen with defaults (dark + english)
-          Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
+          return;
         }
+
+        // Check for saved credentials and auto-login
+        final credentialsService = CredentialsService();
+        final credentials = await credentialsService.loadCredentials();
+        
+        if (credentials != null) {
+          // Try to auto-login with saved credentials
+          try {
+            final userRepository = UserRepositoryImpl();
+            final userId = await userRepository.login(
+              email: credentials['email']!,
+              password: credentials['password']!,
+            );
+            
+            // Save session
+            SessionService.setCurrentUserId(userId);
+            SessionService.setCurrentUserEmail(credentials['email']!);
+            
+            // Load user preferences
+            await context.read<ThemeCubit>().loadThemePreference();
+            await context.read<LocaleCubit>().loadLocalePreference();
+            
+            // Navigate to home
+            Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+            return;
+          } catch (e) {
+            // Auto-login failed, clear saved credentials
+            await credentialsService.clearCredentials();
+          }
+        }
+
+        // No saved credentials or auto-login failed, go to welcome screen
+        Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
       },
       transitionDelay: const Duration(seconds: 2),
     );

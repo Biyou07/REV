@@ -78,11 +78,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       body: BlocConsumer<ProfileCubit, ProfileState>(
         listener: (context, state) {
-          if (state.error != null) {
+          if (state.error != null && state.currentPasswordError == null) {
+            // General error (like profile update success/failure)
+            final isSuccess =
+                state.error?.contains('success') == true ||
+                state.passwordData['success'] == true;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.error!),
-                backgroundColor: theme.colorScheme.error,
+                backgroundColor: isSuccess
+                    ? const Color(0xFF2ECC71)
+                    : theme.colorScheme.error,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             );
           }
@@ -250,8 +260,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
             child: Text(
               AppLocalizations.of(context)!.logOut,
-              style: const TextStyle(
-                color: Color(0xFFE74C3C),
+              style: TextStyle(
+                color: theme.colorScheme.error,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -689,7 +699,6 @@ class _ChangePasswordSectionState extends State<_ChangePasswordSection> {
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  bool _success = false;
 
   @override
   void dispose() {
@@ -706,165 +715,253 @@ class _ChangePasswordSectionState extends State<_ChangePasswordSection> {
     final primaryColor = theme.colorScheme.primary;
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: primaryColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.lock_outline,
-                      color: primaryColor,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    AppLocalizations.of(context)!.changePassword,
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+    return BlocConsumer<ProfileCubit, ProfileState>(
+      listener: (context, state) {
+        // Show success snackbar when password is changed successfully
+        if (state.passwordData['success'] == true &&
+            !state.isChangingPassword) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.passwordChangedSuccess),
+              backgroundColor: const Color(0xFF2ECC71),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
-              if (!widget.isChangingPassword)
-                IconButton(
-                  icon: Icon(Icons.edit, color: primaryColor),
-                  onPressed: () {
-                    _success = false;
-                    widget.onStart();
-                  },
-                ),
+            ),
+          );
+          _currentPasswordController.clear();
+          _newPasswordController.clear();
+          _confirmPasswordController.clear();
+        }
+      },
+      builder: (context, state) {
+        final hasError = state.currentPasswordError != null;
+
+        return Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
-          if (widget.isChangingPassword) ...[
-            const SizedBox(height: 24),
-            Form(
-              key: _formKey,
-              child: Column(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CustomTextField(
-                    controller: _currentPasswordController,
-                    label: l10n.currentPassword,
-                    prefixIcon: Icons.lock_outline,
-                    obscureText: true,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.fieldRequired;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextField(
-                    controller: _newPasswordController,
-                    label: l10n.newPassword,
-                    prefixIcon: Icons.lock_outline,
-                    obscureText: true,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.fieldRequired;
-                      }
-                      if (value.length < 6) {
-                        return l10n.passwordMinLength;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextField(
-                    controller: _confirmPasswordController,
-                    label: l10n.confirmNewPassword,
-                    prefixIcon: Icons.lock_outline,
-                    obscureText: true,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.fieldRequired;
-                      }
-                      if (value != _newPasswordController.text) {
-                        return l10n.passwordsDoNotMatch;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 20),
                   Row(
                     children: [
-                      Expanded(
-                        child: CustomButton(
-                          label: AppLocalizations.of(context)!.cancel,
-                          onPressed: () {
-                            _currentPasswordController.clear();
-                            _newPasswordController.clear();
-                            _confirmPasswordController.clear();
-                            widget.onCancel();
-                          },
-                          isPrimary: false,
-                          height: 48,
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: primaryColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.lock_outline,
+                          color: primaryColor,
+                          size: 24,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
-                        child: CustomButton(
-                          label: AppLocalizations.of(context)!.save,
-                          onPressed: () async {
-                            if (_formKey.currentState?.validate() ?? false) {
-                              _success = await widget.onSubmit(
-                                _currentPasswordController.text,
-                                _newPasswordController.text,
-                                _confirmPasswordController.text,
-                              );
-                              if (_success && mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(l10n.passwordChangedSuccess),
-                                    backgroundColor: const Color(0xFF2ECC71),
-                                    behavior: SnackBarBehavior.floating,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                );
-                                _currentPasswordController.clear();
-                                _newPasswordController.clear();
-                                _confirmPasswordController.clear();
-                              }
-                            }
-                          },
-                          height: 48,
+                      Text(
+                        AppLocalizations.of(context)!.changePassword,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
+                  if (!widget.isChangingPassword)
+                    IconButton(
+                      icon: Icon(Icons.edit, color: primaryColor),
+                      onPressed: widget.onStart,
+                    ),
                 ],
               ),
-            ),
-          ],
-        ],
-      ),
+              if (widget.isChangingPassword) ...[
+                const SizedBox(height: 24),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _currentPasswordController,
+                        obscureText: true,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (value) {
+                          if (state.currentPasswordError != null) {
+                            context.read<ProfileCubit>().clearError();
+                          }
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.fieldRequired;
+                          }
+                          if (state.currentPasswordError != null) {
+                            return state.currentPasswordError;
+                          }
+                          return null;
+                        },
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          labelText: l10n.currentPassword,
+                          hintText: l10n.enterCurrentPassword,
+                          prefixIcon: Icon(
+                            Icons.lock_outline,
+                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                          ),
+                          errorText: state.currentPasswordError,
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.error,
+                              width: 1.6,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.error,
+                              width: 1.6,
+                            ),
+                          ),
+                          enabledBorder: hasError
+                              ? OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(
+                                    color: theme.colorScheme.error,
+                                    width: 1.6,
+                                  ),
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _newPasswordController,
+                        obscureText: true,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (value) {
+                          if (state.currentPasswordError != null) {
+                            context.read<ProfileCubit>().clearError();
+                          }
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.fieldRequired;
+                          }
+                          if (value.length < 6) {
+                            return l10n.passwordMinLength;
+                          }
+                          return null;
+                        },
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          labelText: l10n.newPassword,
+                          hintText: l10n.enterNewPassword,
+                          prefixIcon: Icon(
+                            Icons.lock,
+                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _confirmPasswordController,
+                        obscureText: true,
+                        textInputAction: TextInputAction.done,
+                        onChanged: (value) {
+                          if (state.currentPasswordError != null) {
+                            context.read<ProfileCubit>().clearError();
+                          }
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.fieldRequired;
+                          }
+                          if (value != _newPasswordController.text) {
+                            return l10n.passwordsDoNotMatch;
+                          }
+                          return null;
+                        },
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          labelText: l10n.confirmNewPassword,
+                          hintText: l10n.reenterNewPassword,
+                          prefixIcon: Icon(
+                            Icons.lock,
+                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: CustomButton(
+                              label: AppLocalizations.of(context)!.cancel,
+                              onPressed: () {
+                                _currentPasswordController.clear();
+                                _newPasswordController.clear();
+                                _confirmPasswordController.clear();
+                                widget.onCancel();
+                              },
+                              isPrimary: false,
+                              height: 48,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: CustomButton(
+                              label: AppLocalizations.of(context)!.save,
+                              onPressed: () async {
+                                if (_formKey.currentState?.validate() ??
+                                    false) {
+                                  final success = await widget.onSubmit(
+                                    _currentPasswordController.text,
+                                    _newPasswordController.text,
+                                    _confirmPasswordController.text,
+                                  );
+                                  if (success && mounted) {
+                                    _currentPasswordController.clear();
+                                    _newPasswordController.clear();
+                                    _confirmPasswordController.clear();
+                                  }
+                                }
+                              },
+                              height: 48,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'user_repository.dart';
 import '../../services/session_service.dart';
+import '../../../core/constants.dart';
 
 /// User Repository Implementation
 /// Handles all API communication with the backend for agency user authentication
@@ -10,7 +11,7 @@ class UserRepositoryImpl implements UserRepository {
   // Backend API base URL - same endpoint as client app but with role='agency'
   final String baseUrl;
 
-  UserRepositoryImpl({this.baseUrl = 'http://localhost:3000/api/client'});
+  UserRepositoryImpl({this.baseUrl = AppConstants.clientApiBaseUrl});
 
   /// Sign up a new agency user via backend API
   /// POST /users/register
@@ -106,7 +107,7 @@ class UserRepositoryImpl implements UserRepository {
 
   /// Login an existing agency user via backend API
   /// POST /users/login
-  /// Request body: { email, password }
+  /// Request body: { email, password, role: "agency" }
   /// Response: { success: true, userId: "uuid", token: "jwt_token" }
   /// Throws exception on error with appropriate message
   @override
@@ -118,8 +119,12 @@ class UserRepositoryImpl implements UserRepository {
       final url = Uri.parse('$baseUrl/users/login');
       print('🌐 REPOSITORY: Making request to: $url');
 
-      // Prepare request body
-      final body = {'email': email, 'password': password};
+      // Prepare request body with agency role
+      final body = {
+        'email': email,
+        'password': password,
+        'role': 'agency', // Only allow agency role login
+      };
       print('📦 Request body: ${jsonEncode(body).replaceAll(password, "***")}');
 
       // Send POST request to backend

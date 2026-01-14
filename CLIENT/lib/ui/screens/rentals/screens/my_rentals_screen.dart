@@ -6,7 +6,8 @@ import '../../../../../domain/entities/rental.dart';
 import '../../../../Bloc/rentals_state/rentals_cubit.dart';
 import '../../../../Bloc/rentals_state/rentals_state.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
-import '../../../../data/repos/api/reviews_repository_api.dart';
+import '../../../../data/repos/reviews/reviews_repository_impl.dart';
+import '../../../../data/repos/reviews/reviews_repository.dart';
 import 'rental_details_screen.dart';
 
 class MyRentalsScreen extends StatefulWidget {
@@ -57,10 +58,8 @@ class _MyRentalsScreenState extends State<MyRentalsScreen> {
               '📱 SCREEN: RentalsCubit state updated - Loading: ${state.isLoading}, Error: ${state.error}, Rentals count: ${state.rentals.length}');
 
           if (state.isLoading) {
-            return Center(
-              child: CircularProgressIndicator(
-                color: theme.colorScheme.primary,
-              ),
+            return const Center(
+              child: CircularProgressIndicator(),
             );
           }
 
@@ -92,43 +91,58 @@ class _MyRentalsScreenState extends State<MyRentalsScreen> {
           final rentals = state.rentals;
 
           if (rentals.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.directions_car_outlined,
-                    size: 80,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    AppLocalizations.of(context)!.noRentalsYet,
-                    style: TextStyle(
-                      color:
-                          theme.colorScheme.onSurface.withValues(alpha: 0.54),
-                      fontSize: 18,
+            return RefreshIndicator(
+              onRefresh: () => context.read<RentalsCubit>().loadRentals(),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SizedBox(
+                  height:
+                      MediaQuery.of(context).size.height - kToolbarHeight - 100,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.directions_car_outlined,
+                          size: 80,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.24),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          AppLocalizations.of(context)!.noRentalsYet,
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.54),
+                            fontSize: 18,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: rentals.length,
-            itemBuilder: (context, index) {
-              final rental = rentals[index];
-              return _RentalCard(
-                rental: rental,
-                onCancel: () => _showCancelConfirmation(
-                  context,
-                  context.read<RentalsCubit>(),
-                  rental.id,
-                ),
-              );
-            },
+          return RefreshIndicator(
+            onRefresh: () => context.read<RentalsCubit>().loadRentals(),
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              itemCount: rentals.length,
+              itemBuilder: (context, index) {
+                final rental = rentals[index];
+                return _RentalCard(
+                  rental: rental,
+                  onCancel: () => _showCancelConfirmation(
+                    context,
+                    context.read<RentalsCubit>(),
+                    rental.id,
+                  ),
+                );
+              },
+            ),
           );
         },
       ),
@@ -204,7 +218,7 @@ class _RentalCard extends StatefulWidget {
 }
 
 class _RentalCardState extends State<_RentalCard> {
-  final ReviewsRepositoryApi _reviewsRepo = ReviewsRepositoryApi();
+  final _reviewsRepo = ReviewsRepositoryImpl();
   Review? _existingReview;
   bool _isLoadingReview = false;
 
@@ -589,7 +603,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
   int? _rating;
   final TextEditingController _commentController = TextEditingController();
   bool _isSubmitting = false;
-  final ReviewsRepositoryApi _reviewsRepo = ReviewsRepositoryApi();
+  final _reviewsRepo = ReviewsRepositoryImpl();
 
   @override
   void initState() {
@@ -679,153 +693,113 @@ class _ReviewDialogState extends State<_ReviewDialog> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
+    // Build a balanced dialog structure that safely handles keyboard insets
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title
-            Text(
-              l10n?.reviewTitle ?? 'How was your experience?',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-              ),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(20),
             ),
-            const SizedBox(height: 8),
-            Text(
-              widget.rental.title,
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Star Rating
-            Text(
-              l10n?.rating ?? 'Rating',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(5, (index) {
-                final starValue = index + 1;
-                return IconButton(
-                  iconSize: 40,
-                  icon: Icon(
-                    _rating != null && starValue <= _rating!
-                        ? Icons.star
-                        : Icons.star_border,
-                    color: _rating != null && starValue <= _rating!
-                        ? Colors.amber
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.3),
-                  ),
-                  onPressed: () {
-                    setState(() => _rating = starValue);
-                  },
-                );
-              }),
-            ),
-            const SizedBox(height: 24),
-
-            // Comment TextField
-            Text(
-              l10n?.reviewComment ?? 'Comment (optional)',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _commentController,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: l10n?.reviewComment ?? 'Comment (optional)',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: theme.colorScheme.outline,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.5),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: theme.colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Action Buttons
-            Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed:
-                        _isSubmitting ? null : () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(l10n?.cancel ?? 'Cancel'),
+                Text(
+                  l10n?.reviewTitle ?? 'How was your experience?',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _isSubmitting ? null : _submitReview,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 8),
+                Text(
+                  widget.rental.title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Stars
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (index) {
+                    final starValue = index + 1;
+                    final isSelected = _rating != null && starValue <= _rating!;
+                    return IconButton(
+                      iconSize: 36,
+                      icon: Icon(isSelected ? Icons.star : Icons.star_border,
+                          color: isSelected
+                              ? Colors.amber
+                              : theme.colorScheme.onSurface.withOpacity(0.3)),
+                      onPressed: () => setState(() => _rating = starValue),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 12),
+
+                Text(
+                  l10n?.reviewComment ?? 'Comment (optional)',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _commentController,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    hintText: l10n?.reviewComment ?? 'Comment (optional)',
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed:
+                            _isSubmitting ? null : () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14)),
+                        child: Text(l10n?.cancel ?? 'Cancel'),
                       ),
                     ),
-                    child: _isSubmitting
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: theme.colorScheme.onPrimary,
-                            ),
-                          )
-                        : Text(
-                            l10n?.submitReview ?? 'Submit Review',
-                            style:
-                                TextStyle(color: theme.colorScheme.onPrimary),
-                          ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: _isSubmitting ? null : _submitReview,
+                        style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14)),
+                        child: _isSubmitting
+                            ? SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: theme.colorScheme.onPrimary))
+                            : Text(l10n?.submitReview ?? 'Submit Review',
+                                style: TextStyle(
+                                    color: theme.colorScheme.onPrimary)),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

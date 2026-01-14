@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../home_state/home_data_state.dart';
 import '../../data/models/car_model.dart';
-import '../../data/repos/api/cars_repository_api.dart';
+import '../../data/repos/cars/cars_repository_impl.dart';
 import 'search_state.dart';
 
 class SearchCubit extends Cubit<SearchState> {
-  final CarsRepositoryApi _carsRepository = CarsRepositoryApi();
+  final _carsRepository = CarsRepositoryImpl();
 
   SearchCubit() : super(SearchState.initial());
 
@@ -51,7 +51,10 @@ class SearchCubit extends Cubit<SearchState> {
   }
 
   void updateAgency(String? agency) {
+    print('🏢 SearchCubit.updateAgency() called with: "$agency"');
     emit(state.copyWith(selectedAgency: agency));
+    print(
+        '🏢 SearchCubit state after update: selectedAgency = "${state.selectedAgency}"');
   }
 
   void toggleFilters() {

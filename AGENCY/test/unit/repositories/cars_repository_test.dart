@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import '../../../lib/data/repos/cars_repository_impl.dart';
+import '../../../lib/data/repos/cars/cars_repository_impl.dart';
 
 class MockHttpClient extends Mock implements http.Client {}
 
@@ -26,7 +26,7 @@ void main() {
             'year': 2023,
             'category': 'Sedan',
             'availability_status': 'Available',
-          }
+          },
         ];
 
         // Note: This is a simplified test. In reality, you'd need to mock the HTTP client
@@ -38,11 +38,7 @@ void main() {
 
     group('createCar', () {
       test('creates car and returns car data', () async {
-        final carData = {
-          'brand': 'BMW',
-          'model': 'X5',
-          'year': 2024,
-        };
+        final carData = {'brand': 'BMW', 'model': 'X5', 'year': 2024};
 
         expect(carData['brand'], 'BMW');
       });
@@ -50,10 +46,7 @@ void main() {
 
     group('updateCar', () {
       test('updates car successfully', () async {
-        final updatedData = {
-          'brand': 'Tesla',
-          'model': 'Model 3',
-        };
+        final updatedData = {'brand': 'Tesla', 'model': 'Model 3'};
 
         expect(updatedData['brand'], 'Tesla');
       });

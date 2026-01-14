@@ -17,7 +17,7 @@ const getRentalsByAgencyId = async (agencyId) => {
         r.car_id,
         r.start_date,
         r.end_date,
-        r.total_price,
+        r.total_price::double precision as total_price,
         r.status,
         r.pickup_location,
         r.return_location,
@@ -70,7 +70,7 @@ const getRentalById = async (rentalId, agencyId) => {
         r.car_id,
         r.start_date,
         r.end_date,
-        r.total_price,
+        r.total_price::double precision as total_price,
         r.status,
         r.pickup_location,
         r.return_location,
@@ -125,6 +125,8 @@ const getRentalById = async (rentalId, agencyId) => {
   }
 };
 
+const logger = require("../../services/loggerService");
+
 /**
  * Update rental status
  * @param {string} rentalId - The rental UUID
@@ -133,10 +135,12 @@ const getRentalById = async (rentalId, agencyId) => {
  * @returns {Promise<Object>} Updated rental
  */
 const updateRentalStatus = async (rentalId, status, agencyId) => {
+  const fcmService = require("../../shared/services/fcmService");
+  const rentalsRepo = require("../../client-app/services/rentalsService");
   try {
     // First verify the rental belongs to this agency's car
     const verifyQuery = `
-      SELECT r.id
+      SELECT r.id, r.customer_id, r.car_id, c.brand, c.model
       FROM rentals r
       INNER JOIN cars c ON r.car_id = c.id
       WHERE r.id = $1 AND c.agency_id = $2
@@ -147,6 +151,8 @@ const updateRentalStatus = async (rentalId, status, agencyId) => {
       return null;
     }
 
+    const { customer_id: customerId, car_id: carId, brand, model } = verifyResult.rows[0];
+
     // Update the status
     const updateQuery = `
       UPDATE rentals
@@ -154,11 +160,73 @@ const updateRentalStatus = async (rentalId, status, agencyId) => {
         status = $1,
         updated_at = NOW()
       WHERE id = $2
-      RETURNING *
+      RETURNING id, customer_id, car_id, start_date, end_date, total_price::double precision as total_price, status, pickup_location, return_location, created_at, updated_at
     `;
 
     const result = await pool.query(updateQuery, [status, rentalId]);
-    return result.rows[0];
+    const updatedRental = result.rows[0];
+
+    // Log the action
+    let action = "RENTAL_UPDATED";
+    if (status === "reserved") action = "RENTAL_APPROVED";
+    if (status === "rejected") action = "RENTAL_REJECTED";
+    if (status === "rented") action = "RENTAL_ACTIVATED";
+    if (status === "completed") action = "RENTAL_COMPLETED";
+    if (status === "cancelled") action = "RENTAL_CANCELLED";
+    if (status === "overdue") action = "RENTAL_OVERDUE";
+
+    await logger.log({
+      userId: customerId,
+      action: action,
+      entityType: "rental",
+      entityId: rentalId,
+      details: `Rental status for ${brand} ${model} changed to ${status}`
+    });
+
+    // Send FCM notification for status changes
+    console.log(`🔔 Checking if notification needed for status: ${status}`);
+    try {
+      if (status === "reserved") {
+        // Rental approved
+        console.log(`📤 Sending approval notification to user ${customerId}`);
+        const result = await fcmService.sendAndSaveNotification(customerId, {
+          title: "Rental Approved! 🎉",
+          body: `Your rental request for ${brand} ${model} has been approved.`,
+          type: "rental_approved",
+          relatedEntityId: rentalId,
+        });
+        console.log(`✅ Notification result: ${result}`);
+      } else if (status === "rejected") {
+        // Rental rejected
+        console.log(`📤 Sending rejection notification to user ${customerId}`);
+        const result = await fcmService.sendAndSaveNotification(customerId, {
+          title: "Rental Request Rejected",
+          body: `Unfortunately, your rental request for ${brand} ${model} has been rejected.`,
+          type: "rental_rejected",
+          relatedEntityId: rentalId,
+        });
+        console.log(`✅ Notification result: ${result}`);
+      } else if (status === "completed") {
+        // Rental completed - remind to leave review
+        console.log(`📤 Sending completion notification to user ${customerId}`);
+        const result = await fcmService.sendAndSaveNotification(customerId, {
+          title: "Rental Completed",
+          body: `Your rental for ${brand} ${model} is complete. Please leave a review!`,
+          type: "rental_completed",
+          relatedEntityId: rentalId,
+        });
+        console.log(`✅ Notification result: ${result}`);
+      } else {
+        console.log(`ℹ️ No notification configured for status: ${status}`);
+        console.log(`   Supported statuses for notifications: reserved, rejected, completed`);
+      }
+    } catch (notificationError) {
+      console.error("❌ Error sending notification:", notificationError);
+      console.error("   Stack:", notificationError.stack);
+      // Don't fail the status update if notification fails
+    }
+
+    return updatedRental;
   } catch (error) {
     console.error("Error updating rental status:", error);
     throw error;
@@ -178,8 +246,8 @@ const getRentalStats = async (agencyId) => {
         COUNT(*) FILTER (WHERE r.status = 'pending_approval') as pending_requests,
         COUNT(*) FILTER (WHERE r.status = 'active') as active_rentals,
         COUNT(*) FILTER (WHERE r.status = 'completed') as completed_rentals,
-        COALESCE(SUM(r.total_price) FILTER (WHERE r.status = 'completed'), 0) as total_revenue,
-        COALESCE(SUM(r.total_price) FILTER (WHERE r.status IN ('active', 'approved')), 0) as pending_revenue
+        COALESCE(SUM(r.total_price) FILTER (WHERE r.status = 'completed'), 0)::double precision as total_revenue,
+        COALESCE(SUM(r.total_price) FILTER (WHERE r.status IN ('active', 'approved')), 0)::double precision as pending_revenue
       FROM rentals r
       INNER JOIN cars c ON r.car_id = c.id
       WHERE c.agency_id = $1

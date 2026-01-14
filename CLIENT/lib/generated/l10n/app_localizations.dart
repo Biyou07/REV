@@ -124,6 +124,12 @@ abstract class AppLocalizations {
   /// **'Log In'**
   String get logIn;
 
+  /// Remember me checkbox label
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me'**
+  String get rememberMe;
+
   /// Delete button text
   ///
   /// In en, this message translates to:
@@ -559,7 +565,7 @@ abstract class AppLocalizations {
   /// My rentals navigation label
   ///
   /// In en, this message translates to:
-  /// **'my rentals'**
+  /// **'Rentals'**
   String get myRentals;
 
   /// No user data message
@@ -627,6 +633,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// Optional helper text
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// Creating account progress text
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get creatingAccount;
+
+  /// Create account button text
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get createAccount;
+
+  /// Notifications screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// Mark all notifications as read
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// Empty notifications message
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get noNotifications;
+
+  /// Empty notifications subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up!'**
+  String get youreAllCaughtUp;
+
+  /// Mark single notification as read
+  ///
+  /// In en, this message translates to:
+  /// **'Mark read'**
+  String get markRead;
+
+  /// Delete notification dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Notification'**
+  String get deleteNotificationTitle;
+
+  /// Delete notification dialog content
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this notification?'**
+  String get deleteNotificationConfirm;
+
+  /// Clear all notifications dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All Notifications'**
+  String get clearAllNotificationsTitle;
+
+  /// Clear all notifications dialog content
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all notifications?'**
+  String get clearAllNotificationsConfirm;
 
   /// No cars found message
   ///
@@ -753,12 +831,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add cars to favorites from car details'**
   String get addCarsToFavorites;
-
-  /// Create account button text
-  ///
-  /// In en, this message translates to:
-  /// **'Create an account'**
-  String get createAccount;
 
   /// Home search bar hint text
   ///
@@ -1041,6 +1113,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Be the first to review this car after renting it!'**
   String get beTheFirst;
+
+  /// Title showing filtered cars by agency
+  ///
+  /// In en, this message translates to:
+  /// **'Cars from {agencyName}'**
+  String carsFromAgency(String agencyName);
 }
 
 class _AppLocalizationsDelegate

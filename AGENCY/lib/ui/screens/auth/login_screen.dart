@@ -36,21 +36,21 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
     final double spacing = (size.height * 0.02).clamp(12, 20);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         title: Text(
           AppLocalizations.of(context)!.logIn,
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         centerTitle: false,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
             height: 1,
-            color: AppColors.textPrimary.withValues(alpha: 0.12),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.12),
           ),
         ),
       ),
@@ -74,29 +74,37 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
               data: Theme.of(context).copyWith(
                 inputDecorationTheme: InputDecorationTheme(
                   filled: true,
-                  fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                  labelStyle: const TextStyle(
-                    color: AppColors.textPrimary,
+                  fillColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceVariant.withOpacity(0.5),
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 14,
                   ),
                   hintStyle: TextStyle(
-                    color: AppColors.textPrimary.withOpacity(0.7),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.7),
                     fontSize: 14,
                   ),
-                  helperStyle: const TextStyle(
-                    color: AppColors.textSecondary,
+                  helperStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 11,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(
-                      color: AppColors.textPrimary.withValues(alpha: 0.2),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withOpacity(0.2),
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(
-                      color: AppColors.textPrimary.withValues(alpha: 0.2),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withOpacity(0.2),
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
@@ -143,16 +151,18 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                       children: [
                         SizedBox(height: spacing * 2),
                         TextFormField(
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
                           keyboardType: TextInputType.emailAddress,
                           validator: cubit.validateEmail,
                           textInputAction: TextInputAction.next,
                           onChanged: cubit.updateEmail,
                           decoration: InputDecoration(
                             labelText: AppLocalizations.of(context)!.email,
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.email_outlined,
-                              color: AppColors.textPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                             enabledBorder: hasError
                                 ? OutlineInputBorder(
@@ -167,7 +177,9 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                         ),
                         SizedBox(height: spacing),
                         TextFormField(
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
                           obscureText: _obscure,
                           validator: cubit.validatePassword,
                           textInputAction: TextInputAction.done,
@@ -177,7 +189,9 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                             labelText: AppLocalizations.of(context)!.password,
                             prefixIcon: Icon(
                               Icons.lock_outline,
-                              color: AppColors.textPrimary.withOpacity(0.7),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.7),
                             ),
                             suffixIcon: IconButton(
                               onPressed: () =>
@@ -186,7 +200,7 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                                 _obscure
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: AppColors.textPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             errorText: state.passwordError,
@@ -201,12 +215,36 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                                 : null,
                           ),
                         ),
+                        SizedBox(height: spacing),
+                        // Remember Me Checkbox
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: state.rememberMe,
+                              onChanged: (value) {
+                                cubit.updateRememberMe(value ?? false);
+                              },
+                              activeColor: AppColors.primary,
+                            ),
+                            Expanded(
+                              child: Text(
+                                AppLocalizations.of(context)!.rememberMe,
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         SizedBox(height: spacing * 1.5),
                         Center(
-                          child: Icon(
-                            Icons.car_rental,
-                            size: 80,
-                            color: AppColors.primary,
+                          child: Image.asset(
+                            'assets/images/rev_logo.png',
+                            width: (size.width * 0.28).clamp(90, 160),
+                            fit: BoxFit.contain,
                           ),
                         ),
                         SizedBox(height: spacing * 1.5),
@@ -223,8 +261,12 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                           onPressed: () =>
                               Navigator.of(context).pushNamed('/signup'),
                           isPrimary: false,
-                          backgroundColor: AppColors.surfaceVariant,
-                          foregroundColor: AppColors.textPrimary,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceVariant,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface,
                         ),
                       ],
                     ),

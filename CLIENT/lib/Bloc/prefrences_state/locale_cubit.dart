@@ -6,7 +6,9 @@ import '../../data/services/preferences_service.dart';
 class LocaleCubit extends Cubit<LocaleState> {
   final PreferencesService _preferencesService = PreferencesService();
 
-  LocaleCubit() : super(LocaleState.initial());
+  LocaleCubit() : super(LocaleState.initial()) {
+    loadLocalePreference();
+  }
 
   /// Load locale preference from database (called after login)
   Future<void> loadLocalePreference() async {

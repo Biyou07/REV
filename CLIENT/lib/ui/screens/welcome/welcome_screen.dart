@@ -42,8 +42,8 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 60),
                 Center(
                   child: Image.asset(
-                    'lib/assets/images/volvo_logo.png',
-                    width: 120,
+                    'lib/assets/images/rev_logo.png',
+                    width: 160,
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -53,13 +53,14 @@ class WelcomeScreen extends StatelessWidget {
                 Builder(
                   builder: (context) {
                     final l10n = AppLocalizations.of(context)!;
+                    final theme = Theme.of(context);
                     return Column(
                       children: [
                         Text(
                           l10n.findYourDrive,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 32, // Replace with your desired font size
+                            fontSize: 32,
                             color: AppColors.pureWhite,
                             fontWeight: FontWeight.w700,
                           ),
@@ -69,8 +70,8 @@ class WelcomeScreen extends StatelessWidget {
                           height: buttonHeight,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.textOnPrimary,
+                              backgroundColor: theme.colorScheme.primary,
+                              foregroundColor: theme.colorScheme.onPrimary,
                               shape: const StadiumBorder(),
                               elevation: 0,
                             ),
@@ -83,8 +84,9 @@ class WelcomeScreen extends StatelessWidget {
                           height: buttonHeight,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.surface.withOpacity(0.85),
-                              foregroundColor: AppColors.pureWhite,
+                              backgroundColor:
+                                  theme.colorScheme.surface.withOpacity(0.85),
+                              foregroundColor: theme.colorScheme.onSurface,
                               shape: const StadiumBorder(),
                               elevation: 0,
                             ),

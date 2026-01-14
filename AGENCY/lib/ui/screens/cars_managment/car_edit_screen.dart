@@ -6,6 +6,8 @@ import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../BLOC/cars/cars_cubit.dart';
 import '../../../BLOC/cars/cars_state.dart';
+import 'dart:io';
+import '../../../shared_widgets/multi_image_picker_widget.dart';
 
 class CarEditScreen extends StatefulWidget {
   final Map<String, dynamic> car;
@@ -26,7 +28,17 @@ class _CarEditScreenState extends State<CarEditScreen> {
   late TextEditingController _descriptionController;
   late TextEditingController _seatsController;
   late TextEditingController _doorsController;
-  late TextEditingController _imageUrlController;
+
+  final TextEditingController _pickupLocationController =
+      TextEditingController();
+  final TextEditingController _returnLocationController =
+      TextEditingController();
+
+  List<dynamic> _selectedImages = []; // Mixed List<File> and List<String>
+
+  // Location lists
+  late List<String> _pickupLocations;
+  late List<String> _returnLocations;
 
   late String _selectedCategory;
   late String _selectedBodyType;
@@ -61,23 +73,55 @@ class _CarEditScreenState extends State<CarEditScreen> {
       text: '${widget.car['doors'] ?? ''}',
     );
 
-    // Get image URL from images array
-    String imageUrl = '';
+    // Initialize images
     final images = widget.car['images'];
     if (images != null && images is List && images.isNotEmpty) {
-      final mainImage = images.firstWhere(
-        (img) => img['is_main'] == true,
-        orElse: () => images.first,
-      );
-      imageUrl = mainImage['image_url'] ?? '';
-    }
-    _imageUrlController = TextEditingController(text: imageUrl);
+      // Sort by position if available, otherwise native order
+      // Assuming images is List of objects {image_url, position, ...}
+      final sortedImages = List.from(images);
 
-    _selectedCategory = widget.car['category'] ?? 'daily commute';
-    _selectedBodyType = widget.car['body_type'] ?? 'sedan';
-    _selectedStatus = widget.car['availability_status'] ?? 'available';
-    _selectedTransmission = widget.car['transmission'] ?? 'automatic';
-    _selectedFuelType = widget.car['fuel_type'] ?? 'gasoline';
+      // Use helper to safe parse position
+      int getPosition(dynamic img) {
+        if (img is Map && img.containsKey('position')) {
+          return img['position'] is int
+              ? img['position']
+              : int.tryParse('${img['position']}') ?? 999;
+        }
+        return 999;
+      }
+
+      sortedImages.sort((a, b) => getPosition(a).compareTo(getPosition(b)));
+
+      _selectedImages = sortedImages
+          .map((img) {
+            if (img is Map) return img['image_url'] ?? '';
+            return img.toString();
+          })
+          .where((url) => url.isNotEmpty)
+          .toList();
+    }
+
+    _selectedCategory = (widget.car['category'] ?? 'daily commute')
+        .toString()
+        .toLowerCase();
+    _selectedBodyType = (widget.car['body_type'] ?? 'sedan')
+        .toString()
+        .toLowerCase();
+    _selectedStatus = (widget.car['availability_status'] ?? 'available')
+        .toString()
+        .toLowerCase();
+    _selectedTransmission = (widget.car['transmission'] ?? 'automatic')
+        .toString()
+        .toLowerCase();
+    _selectedFuelType = (widget.car['fuel_type'] ?? 'gasoline')
+        .toString()
+        .toLowerCase();
+
+    // Initialize location lists
+    final pickupLocs = widget.car['available_pickup_locations'];
+    _pickupLocations = pickupLocs is List ? List<String>.from(pickupLocs) : [];
+    final returnLocs = widget.car['available_return_locations'];
+    _returnLocations = returnLocs is List ? List<String>.from(returnLocs) : [];
   }
 
   @override
@@ -91,12 +135,14 @@ class _CarEditScreenState extends State<CarEditScreen> {
     _descriptionController.dispose();
     _seatsController.dispose();
     _doorsController.dispose();
-    _imageUrlController.dispose();
+    _pickupLocationController.dispose();
+    _returnLocationController.dispose();
     super.dispose();
   }
 
   void _saveChanges() {
     if (_formKey.currentState!.validate()) {
+      // Build updated car data matching backend schema
       // Build updated car data matching backend schema
       final carData = {
         'category': _selectedCategory,
@@ -113,10 +159,16 @@ class _CarEditScreenState extends State<CarEditScreen> {
         'pricing': {'1': _priceController.text},
         'availabilityStatus': _selectedStatus,
         'description': _descriptionController.text.trim(),
+        'availablePickupLocations': _pickupLocations,
+        'availableReturnLocations': _returnLocations,
       };
 
-      // Call CarsCubit to update the car
-      context.read<CarsCubit>().updateCar(widget.car['id'], carData);
+      // Call CarsCubit to update the car with mixed images
+      context.read<CarsCubit>().updateCar(
+        widget.car['id'],
+        carData,
+        _selectedImages,
+      );
     }
   }
 
@@ -139,18 +191,21 @@ class _CarEditScreenState extends State<CarEditScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).colorScheme.background,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 2,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+            icon: Icon(
+              Icons.arrow_back,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Edit Car',
+          title: Text(
+            AppLocalizations.of(context)!.editCar,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -159,9 +214,9 @@ class _CarEditScreenState extends State<CarEditScreen> {
             TextButton.icon(
               onPressed: _saveChanges,
               icon: const Icon(Icons.check, color: AppColors.primary),
-              label: const Text(
-                'Save',
-                style: TextStyle(
+              label: Text(
+                AppLocalizations.of(context)!.save,
+                style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -178,15 +233,17 @@ class _CarEditScreenState extends State<CarEditScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Basic Information Section
-                _buildSectionTitle('Basic Information'),
+                _buildSectionTitle(
+                  AppLocalizations.of(context)!.basicInformation,
+                ),
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: _brandController,
-                  label: 'Brand',
+                  label: AppLocalizations.of(context)!.brand,
                   icon: Icons.directions_car,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter brand';
+                      return AppLocalizations.of(context)!.brandRequired;
                     }
                     return null;
                   },
@@ -194,11 +251,11 @@ class _CarEditScreenState extends State<CarEditScreen> {
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: _modelController,
-                  label: 'Model',
+                  label: AppLocalizations.of(context)!.model,
                   icon: Icons.car_rental,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter model';
+                      return AppLocalizations.of(context)!.modelRequired;
                     }
                     return null;
                   },
@@ -209,16 +266,16 @@ class _CarEditScreenState extends State<CarEditScreen> {
                     Expanded(
                       child: _buildTextField(
                         controller: _yearController,
-                        label: 'Year',
+                        label: AppLocalizations.of(context)!.year,
                         icon: Icons.calendar_today,
                         keyboardType: TextInputType.number,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Required';
+                            return AppLocalizations.of(context)!.required;
                           }
                           final year = int.tryParse(value);
                           if (year == null || year < 1990 || year > 2030) {
-                            return 'Invalid year';
+                            return AppLocalizations.of(context)!.invalidYear;
                           }
                           return null;
                         },
@@ -228,11 +285,11 @@ class _CarEditScreenState extends State<CarEditScreen> {
                     Expanded(
                       child: _buildTextField(
                         controller: _colorController,
-                        label: 'Color',
+                        label: AppLocalizations.of(context)!.color,
                         icon: Icons.palette,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Required';
+                            return AppLocalizations.of(context)!.required;
                           }
                           return null;
                         },
@@ -243,18 +300,18 @@ class _CarEditScreenState extends State<CarEditScreen> {
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: _licensePlateController,
-                  label: 'License Plate',
+                  label: AppLocalizations.of(context)!.license,
                   icon: Icons.badge,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'License plate is required';
+                      return AppLocalizations.of(context)!.licensePlateRequired;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
                 _buildDropdown(
-                  label: 'Category',
+                  label: AppLocalizations.of(context)!.type,
                   value: _selectedCategory,
                   items: [
                     'daily commute',
@@ -269,14 +326,16 @@ class _CarEditScreenState extends State<CarEditScreen> {
                   onChanged: (value) {
                     setState(() => _selectedCategory = value!);
                   },
+                  localizedItemBuilder: (item) =>
+                      _getLocalizedCategory(context, item),
                 ),
                 const SizedBox(height: 16),
                 _buildDropdown(
-                  label: 'Body Type',
+                  label: AppLocalizations.of(context)!.bodyType,
                   value: _selectedBodyType,
                   items: [
                     'sedan',
-                    'SUV',
+                    'suv',
                     'hatchback',
                     'coupe',
                     'convertible',
@@ -295,32 +354,36 @@ class _CarEditScreenState extends State<CarEditScreen> {
                   onChanged: (value) {
                     setState(() => _selectedBodyType = value!);
                   },
+                  localizedItemBuilder: (item) =>
+                      _getLocalizedBodyType(context, item),
                 ),
                 const SizedBox(height: 16),
                 _buildDropdown(
-                  label: 'Status',
+                  label: AppLocalizations.of(context)!.status,
                   value: _selectedStatus,
                   items: ['available', 'rented', 'maintenance', 'reserved'],
                   onChanged: (value) {
                     setState(() => _selectedStatus = value!);
                   },
+                  localizedItemBuilder: (item) =>
+                      _getLocalizedStatus(context, item),
                 ),
                 const SizedBox(height: 24),
 
                 // Pricing Section
-                _buildSectionTitle('Pricing'),
+                _buildSectionTitle(AppLocalizations.of(context)!.pricingDzd),
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: _priceController,
-                  label: 'Price Per Day (DZD)',
+                  label: AppLocalizations.of(context)!.pricePerDay,
                   icon: Icons.attach_money,
                   keyboardType: TextInputType.number,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter price';
+                      return AppLocalizations.of(context)!.required;
                     }
                     if (int.tryParse(value) == null) {
-                      return 'Invalid price';
+                      return AppLocalizations.of(context)!.invalid;
                     }
                     return null;
                   },
@@ -328,40 +391,100 @@ class _CarEditScreenState extends State<CarEditScreen> {
                 const SizedBox(height: 24),
 
                 // Description Section
-                _buildSectionTitle('Description'),
+                _buildSectionTitle(
+                  AppLocalizations.of(context)!.descriptionOptional,
+                ),
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: _descriptionController,
-                  label: 'Description',
+                  label: AppLocalizations.of(context)!.descriptionOptional,
                   icon: Icons.description,
                   maxLines: 4,
                 ),
                 const SizedBox(height: 24),
 
-                // Image URL Section
-                _buildSectionTitle('Image'),
+                // Pickup Locations
+                _buildSectionTitle(
+                  AppLocalizations.of(context)!.pickupLocation,
+                ),
                 const SizedBox(height: 16),
-                _buildTextField(
-                  controller: _imageUrlController,
-                  label: 'Image URL',
-                  icon: Icons.image,
+                _buildLocationInput(
+                  controller: _pickupLocationController,
+                  locations: _pickupLocations,
+                  onAdd: () {
+                    if (_pickupLocationController.text.trim().isNotEmpty) {
+                      setState(() {
+                        _pickupLocations.add(
+                          _pickupLocationController.text.trim(),
+                        );
+                        _pickupLocationController.clear();
+                      });
+                    }
+                  },
+                  onRemove: (index) {
+                    setState(() => _pickupLocations.removeAt(index));
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // Return Locations
+                _buildSectionTitle(
+                  AppLocalizations.of(context)!.returnLocation,
+                ),
+                const SizedBox(height: 16),
+                _buildLocationInput(
+                  controller: _returnLocationController,
+                  locations: _returnLocations,
+                  onAdd: () {
+                    if (_returnLocationController.text.trim().isNotEmpty) {
+                      setState(() {
+                        _returnLocations.add(
+                          _returnLocationController.text.trim(),
+                        );
+                        _returnLocationController.clear();
+                      });
+                    }
+                  },
+                  onRemove: (index) {
+                    setState(() => _returnLocations.removeAt(index));
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // Image Section
+                _buildSectionTitle(AppLocalizations.of(context)!.images),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context)!.uploadImagesHint,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                const SizedBox(height: 16),
+                MultiImagePickerWidget(
+                  selectedImages: _selectedImages,
+                  onImagesChanged: (images) {
+                    setState(() {
+                      _selectedImages = images;
+                    });
+                  },
                 ),
                 const SizedBox(height: 24),
 
                 // Specifications Section
-                _buildSectionTitle('Specifications'),
+                _buildSectionTitle(
+                  AppLocalizations.of(context)!.specifications,
+                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
                       child: _buildTextField(
                         controller: _seatsController,
-                        label: 'Seats',
+                        label: AppLocalizations.of(context)!.seats,
                         icon: Icons.event_seat,
                         keyboardType: TextInputType.number,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Required';
+                            return AppLocalizations.of(context)!.required;
                           }
                           return null;
                         },
@@ -371,12 +494,12 @@ class _CarEditScreenState extends State<CarEditScreen> {
                     Expanded(
                       child: _buildTextField(
                         controller: _doorsController,
-                        label: 'Doors',
+                        label: AppLocalizations.of(context)!.doors,
                         icon: Icons.door_front_door,
                         keyboardType: TextInputType.number,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Required';
+                            return AppLocalizations.of(context)!.required;
                           }
                           return null;
                         },
@@ -386,23 +509,27 @@ class _CarEditScreenState extends State<CarEditScreen> {
                 ),
                 const SizedBox(height: 16),
                 _buildDropdown(
-                  label: 'Transmission',
+                  label: AppLocalizations.of(context)!.transmission,
                   value: _selectedTransmission,
                   items: ['automatic', 'manual'],
                   onChanged: (value) {
                     setState(() => _selectedTransmission = value!);
                   },
+                  localizedItemBuilder: (item) =>
+                      _getLocalizedTransmission(context, item),
                 ),
                 const SizedBox(height: 16),
                 _buildDropdown(
-                  label: 'Fuel Type',
+                  label: AppLocalizations.of(context)!.fuelType,
                   value: _selectedFuelType,
                   items: ['gasoline', 'diesel', 'electric', 'hybrid'],
                   onChanged: (value) {
                     setState(() => _selectedFuelType = value!);
                   },
+                  localizedItemBuilder: (item) =>
+                      _getLocalizedFuelType(context, item),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -415,8 +542,8 @@ class _CarEditScreenState extends State<CarEditScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 20,
         fontWeight: FontWeight.bold,
       ),
@@ -435,14 +562,16 @@ class _CarEditScreenState extends State<CarEditScreen> {
       controller: controller,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      style: const TextStyle(color: AppColors.textPrimary),
+      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        labelStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         prefixIcon: Icon(icon, color: AppColors.primary),
         filled: true,
-        fillColor: AppColors.surfaceVariant,
+        fillColor: Theme.of(context).colorScheme.surfaceVariant,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -472,14 +601,17 @@ class _CarEditScreenState extends State<CarEditScreen> {
     required String value,
     required List<String> items,
     required void Function(String?) onChanged,
+    String Function(String)? localizedItemBuilder,
   }) {
     return DropdownButtonFormField<String>(
       value: value,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        labelStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         filled: true,
-        fillColor: AppColors.surfaceVariant,
+        fillColor: Theme.of(context).colorScheme.surfaceVariant,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -493,12 +625,101 @@ class _CarEditScreenState extends State<CarEditScreen> {
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
-      dropdownColor: AppColors.surfaceVariant,
-      style: const TextStyle(color: AppColors.textPrimary),
+      dropdownColor: Theme.of(context).colorScheme.surface,
+      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       items: items.map((item) {
-        return DropdownMenuItem(value: item, child: Text(item));
+        return DropdownMenuItem(
+          value: item,
+          child: Text(localizedItemBuilder?.call(item) ?? item),
+        );
       }).toList(),
       onChanged: onChanged,
+    );
+  }
+
+  Widget _buildLocationInput({
+    required TextEditingController controller,
+    required List<String> locations,
+    required VoidCallback onAdd,
+    required Function(int) onRemove,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: controller,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'e.g., Main Office, Airport',
+                  hintStyle: TextStyle(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withOpacity(0.5),
+                    fontSize: 14,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.location_on,
+                    color: AppColors.primary,
+                  ),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surfaceVariant,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: onAdd,
+              icon: const Icon(
+                Icons.add_circle,
+                color: AppColors.primary,
+                size: 32,
+              ),
+            ),
+          ],
+        ),
+        if (locations.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: locations.asMap().entries.map((entry) {
+              return Chip(
+                label: Text(entry.value),
+                labelStyle: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                deleteIcon: Icon(
+                  Icons.close,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                onDeleted: () => onRemove(entry.key),
+              );
+            }).toList(),
+          ),
+        ],
+      ],
     );
   }
 
@@ -512,7 +733,7 @@ class _CarEditScreenState extends State<CarEditScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: Theme.of(context).colorScheme.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -532,8 +753,8 @@ class _CarEditScreenState extends State<CarEditScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -541,8 +762,8 @@ class _CarEditScreenState extends State<CarEditScreen> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -557,5 +778,113 @@ class _CarEditScreenState extends State<CarEditScreen> {
         ],
       ),
     );
+  }
+
+  String _getLocalizedCategory(BuildContext context, String category) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (category.toLowerCase()) {
+      case 'daily commute':
+        return l10n.dailyCommute;
+      case 'family':
+        return l10n.family;
+      case 'business':
+        return l10n.business;
+      case 'adventure / off-road':
+        return l10n.adventureOffRoad;
+      case 'vacation':
+        return l10n.vacation;
+      case 'luxury / vip':
+        return l10n.luxuryVip;
+      case 'event':
+        return l10n.event;
+      case 'airport transfer':
+        return l10n.airportTransfer;
+      default:
+        return category;
+    }
+  }
+
+  String _getLocalizedBodyType(BuildContext context, String bodyType) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (bodyType.toLowerCase()) {
+      case 'sedan':
+        return l10n.sedan;
+      case 'suv':
+        return l10n.suv;
+      case 'hatchback':
+        return l10n.hatchback;
+      case 'coupe':
+        return l10n.coupe;
+      case 'convertible':
+        return l10n.convertible;
+      case 'truck':
+        return l10n.truck;
+      case 'van':
+        return l10n.van;
+      case 'minivan':
+        return l10n.minivan;
+      case 'crossover':
+        return l10n.crossover;
+      case 'pickup':
+        return l10n.pickup;
+      case 'wagon':
+        return l10n.wagon;
+      case 'jeep':
+        return l10n.jeep;
+      case 'sport':
+        return l10n.sport;
+      case 'microcar':
+        return l10n.microcar;
+      case 'electric':
+        return l10n.electric;
+      case 'other':
+        return l10n.other;
+      default:
+        return bodyType;
+    }
+  }
+
+  String _getLocalizedTransmission(BuildContext context, String transmission) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (transmission.toLowerCase()) {
+      case 'automatic':
+        return l10n.automatic;
+      case 'manual':
+        return l10n.manual;
+      default:
+        return transmission;
+    }
+  }
+
+  String _getLocalizedFuelType(BuildContext context, String fuelType) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (fuelType.toLowerCase()) {
+      case 'gasoline':
+        return l10n.gasoline;
+      case 'diesel':
+        return l10n.diesel;
+      case 'electric':
+        return l10n.electric;
+      case 'hybrid':
+        return l10n.hybrid;
+      default:
+        return fuelType;
+    }
+  }
+
+  String _getLocalizedStatus(BuildContext context, String status) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (status.toLowerCase()) {
+      case 'available':
+        return l10n.available;
+      case 'rented':
+        return l10n.rented;
+      case 'reserved':
+        return l10n.reserved;
+      case 'maintenance':
+        return l10n.maintenance;
+      default:
+        return status;
+    }
   }
 }

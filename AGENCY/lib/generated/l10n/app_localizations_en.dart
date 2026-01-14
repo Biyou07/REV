@@ -42,6 +42,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastName => 'Last Name';
 
   @override
+  String get manageFleet => 'Manage Your Fleet';
+
+  @override
   String get createAccount => 'Create Account';
 
   @override
@@ -70,6 +73,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailHelper => 'Use your business email address';
+
+  @override
+  String get rememberMe => 'Remember me';
 
   @override
   String get cars => 'Cars';
@@ -322,6 +328,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentActivity => 'Recent Activity';
 
   @override
+  String get rentalRequested => 'Rental Requested';
+
+  @override
+  String get rentalApproved => 'Rental Approved';
+
+  @override
+  String get rentalActivated => 'Rental Activated';
+
+  @override
+  String get rentalCompleted => 'Rental Completed';
+
+  @override
+  String get rentalCancelled => 'Rental Cancelled';
+
+  @override
+  String get rentalModified => 'Rental Modified';
+
+  @override
+  String get rentalRejected => 'Rental Rejected';
+
+  @override
+  String get rentalOverdue => 'Rental Overdue';
+
+  @override
   String get profile => 'Profile';
 
   @override
@@ -341,6 +371,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviews => 'Reviews';
+
+  @override
+  String get noReviewsYet => 'No reviews yet';
+
+  @override
+  String get beTheFirst => 'Be the first to review this car after renting it!';
 
   @override
   String get security => 'Security';
@@ -418,6 +454,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
+  String get optional => 'Optional';
+
+  @override
+  String get agencyAddress => 'Agency address';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
@@ -476,4 +518,342 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgain => 'Try again';
+
+  @override
+  String get carsAvailable => 'Cars Available';
+
+  @override
+  String get carsRented => 'Cars Rented';
+
+  @override
+  String get carsReserved => 'Cars Reserved';
+
+  @override
+  String get pendingApprovals => 'Pending Approvals';
+
+  @override
+  String get overdueRentals => 'Overdue Rentals';
+
+  @override
+  String get avgRating => 'Avg Rating';
+
+  @override
+  String get reviewsCount => 'Reviews Count';
+
+  @override
+  String get dzd => 'DZD';
+
+  @override
+  String get noRecentActivity => 'No recent activity';
+
+  @override
+  String get errorLoadingStats => 'Error loading stats';
+
+  @override
+  String ago(String time, String unit) {
+    return '$time$unit ago';
+  }
+
+  @override
+  String get minutesUnit => 'm';
+
+  @override
+  String get hoursUnit => 'h';
+
+  @override
+  String get actionRequested => 'Requested';
+
+  @override
+  String get actionApproved => 'Approved';
+
+  @override
+  String get actionActivated => 'Activated';
+
+  @override
+  String get actionCompleted => 'Completed';
+
+  @override
+  String get actionCancelled => 'Cancelled';
+
+  @override
+  String get actionModified => 'Modified';
+
+  @override
+  String get actionRejected => 'Rejected';
+
+  @override
+  String get actionOverdue => 'Overdue';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get addNewCar => 'Add New Car';
+
+  @override
+  String get basicInformation => 'Basic Information';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get brandRequired => 'Brand is required';
+
+  @override
+  String get modelRequired => 'Model is required';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get invalidYear => 'Invalid year';
+
+  @override
+  String get licensePlateRequired => 'License plate is required';
+
+  @override
+  String get categoryType => 'Category & Type';
+
+  @override
+  String get bodyType => 'Body Type';
+
+  @override
+  String get invalid => 'Invalid';
+
+  @override
+  String get pricingDzd => 'Pricing (DZD)';
+
+  @override
+  String get oneDayPrice => '1 Day Price';
+
+  @override
+  String get threeDaysPrice => '3 Days Price (Optional)';
+
+  @override
+  String get sevenDaysPrice => '7 Days Price (Optional)';
+
+  @override
+  String get leaveEmptyForBase => 'Leave empty to use 1-day price';
+
+  @override
+  String get availability => 'Availability';
+
+  @override
+  String get descriptionOptional => 'Description (Optional)';
+
+  @override
+  String get addDescriptionHint => 'Add any additional details about the car';
+
+  @override
+  String get images => 'Images';
+
+  @override
+  String get uploadImagesHint =>
+      'Upload up to 10 images. The first image will be the main cover.';
+
+  @override
+  String get addImages => 'Add Images';
+
+  @override
+  String get dailyCommute => 'Daily Commute';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get business => 'Business';
+
+  @override
+  String get adventureOffRoad => 'Adventure / Off-road';
+
+  @override
+  String get vacation => 'Vacation';
+
+  @override
+  String get luxuryVip => 'Luxury / VIP';
+
+  @override
+  String get event => 'Event';
+
+  @override
+  String get airportTransfer => 'Airport Transfer';
+
+  @override
+  String get hatchback => 'Hatchback';
+
+  @override
+  String get coupe => 'Coupe';
+
+  @override
+  String get convertible => 'Convertible';
+
+  @override
+  String get minivan => 'Minivan';
+
+  @override
+  String get crossover => 'Crossover';
+
+  @override
+  String get pickup => 'Pickup';
+
+  @override
+  String get wagon => 'Wagon';
+
+  @override
+  String get jeep => 'Jeep';
+
+  @override
+  String get sport => 'Sport';
+
+  @override
+  String get microcar => 'Microcar';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get gasoline => 'Gasoline';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get myFleet => 'My Fleet';
+
+  @override
+  String get searchByBrandModel => 'Search by brand or model...';
+
+  @override
+  String get changeStatus => 'Change Status';
+
+  @override
+  String changeStatusFor(Object brand, Object model) {
+    return 'Change status for $brand $model';
+  }
+
+  @override
+  String deleteCarConfirm(Object brand, Object model) {
+    return 'Are you sure you want to delete $brand $model?';
+  }
+
+  @override
+  String statusChangedTo(Object status) {
+    return 'Status changed to $status';
+  }
+
+  @override
+  String get noCarsFound => 'No cars found';
+
+  @override
+  String get addFirstCar => 'Add your first car to get started';
+
+  @override
+  String get errorLoadingCars => 'Error Loading Cars';
+
+  @override
+  String get searchRequestsHint => 'Search by car or user name...';
+
+  @override
+  String get selectDateRange => 'Select Date Range';
+
+  @override
+  String get noRequestsFound => 'No requests found';
+
+  @override
+  String get tryAdjustFilters => 'Try adjusting your filters';
+
+  @override
+  String get rejectionReason => 'Rejection Reason';
+
+  @override
+  String get approveRequest => 'Approve Request';
+
+  @override
+  String get rejectRequest => 'Reject Request';
+
+  @override
+  String get completeRental => 'Complete Rental';
+
+  @override
+  String approveRequestConfirm(Object carName) {
+    return 'Approve rental request for $carName?\n\nThe car status will be changed to \"Rented\".';
+  }
+
+  @override
+  String get confirmAndRent => 'Confirm & Rent';
+
+  @override
+  String rejectRequestConfirm(Object carName) {
+    return 'Reject rental request for $carName?';
+  }
+
+  @override
+  String completeRentalConfirm(Object carName) {
+    return 'Mark rental as completed for $carName?\n\nThe car status will be changed to \"Available\".';
+  }
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get requestInformation => 'Request Information';
+
+  @override
+  String get pricingSummary => 'Pricing Summary';
+
+  @override
+  String get requestIdLabel => 'Request ID';
+
+  @override
+  String get created => 'Created';
+
+  @override
+  String get lastUpdated => 'Last Updated';
+
+  @override
+  String get carName => 'Car Name';
+
+  @override
+  String get licensePlate => 'License Plate';
+
+  @override
+  String get failedToLoadRequest => 'Failed to load request details';
+
+  @override
+  String get welcomeToRev => 'Welcome to Rev Agency';
+
+  @override
+  String get loginToContinue => 'Login to continue managing your fleet';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get enterCurrentPassword => 'Enter your current password';
+
+  @override
+  String get enterNewPassword => 'Enter your new password (min 6 characters)';
+
+  @override
+  String get reenterNewPassword => 'Re-enter your new password';
+
+  @override
+  String get rentalPrice => 'Rental Price';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get noDescription => 'No description available.';
+
+  @override
+  String get carReviewed => 'Car Reviewed';
+
+  @override
+  String reviewDetails(Object rating) {
+    return 'Rating: $rating/5';
+  }
 }

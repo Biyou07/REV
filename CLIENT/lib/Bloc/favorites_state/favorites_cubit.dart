@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repos/api/favorites_repository_api.dart';
+import '../../data/repos/favorites/favorites_repository.dart';
 import 'favorites_state.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
-  final FavoritesRepositoryApi favoritesRepository;
+  final FavoritesRepository favoritesRepository;
   final int userId;
 
   FavoritesCubit({

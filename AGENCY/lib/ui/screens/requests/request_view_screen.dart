@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:rev/generated/l10n/app_localizations.dart';
 import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../entities/rental_request.dart';
@@ -38,22 +39,22 @@ class _RequestViewScreenState extends State<RequestViewScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).colorScheme.background,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 2,
           automaticallyImplyLeading: false,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Request Details',
+          title: Text(
+            AppLocalizations.of(context)!.requestDetails,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -67,31 +68,33 @@ class _RequestViewScreenState extends State<RequestViewScreen> {
 
     if (_detailedRequest == null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).colorScheme.background,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 2,
           automaticallyImplyLeading: false,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Request Details',
+          title: Text(
+            AppLocalizations.of(context)!.requestDetails,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
-            'Failed to load request details',
-            style: TextStyle(color: AppColors.textSecondary),
+            AppLocalizations.of(context)!.failedToLoadRequest,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       );
@@ -109,19 +112,22 @@ class _RequestViewContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 2,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textPrimary),
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Request Details',
+        title: Text(
+          AppLocalizations.of(context)!.requestDetails,
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -134,7 +140,7 @@ class _RequestViewContent extends StatelessWidget {
             // Car Image with Status Badge
             Stack(
               children: [
-                _buildCarImage(),
+                _buildCarImage(context),
                 Positioned(
                   top: 16,
                   right: 16,
@@ -144,7 +150,7 @@ class _RequestViewContent extends StatelessWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(request.status),
+                      color: _getStatusColor(context, request.status),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -165,24 +171,71 @@ class _RequestViewContent extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Request Info Section
-                  _buildSectionTitle('Request Information'),
+                  // Customer Information Section
+                  _buildSectionTitle(
+                    context,
+                    AppLocalizations.of(context)!.customerInfo,
+                  ),
                   const SizedBox(height: 16),
-                  _buildInfoCard([
-                    _buildInfoRow('Request ID', request.requestId, Icons.tag),
+                  _buildInfoCard(context, [
                     _buildInfoRow(
-                      'Created',
+                      context,
+                      AppLocalizations.of(context)!.fullName,
+                      request.user.fullName,
+                      Icons.person,
+                    ),
+                    _buildInfoRow(
+                      context,
+                      AppLocalizations.of(context)!.phone,
+                      request.user.phone,
+                      Icons.phone,
+                    ),
+                    if (request.user.email != null)
+                      _buildInfoRow(
+                        context,
+                        AppLocalizations.of(context)!.email,
+                        request.user.email!,
+                        Icons.email,
+                      ),
+                    if (request.user.licenseNumber != null)
+                      _buildInfoRow(
+                        context,
+                        AppLocalizations.of(context)!.license,
+                        request.user.licenseNumber!,
+                        Icons.card_membership,
+                      ),
+                  ]),
+                  const SizedBox(height: 24),
+
+                  // Request Info Section
+                  _buildSectionTitle(
+                    context,
+                    AppLocalizations.of(context)!.requestInformation,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildInfoCard(context, [
+                    _buildInfoRow(
+                      context,
+                      AppLocalizations.of(context)!.requestIdLabel,
+                      request.requestId,
+                      Icons.tag,
+                    ),
+                    _buildInfoRow(
+                      context,
+                      AppLocalizations.of(context)!.created,
                       DateFormat('MMM d, y • HH:mm').format(request.createdAt),
                       Icons.access_time,
                     ),
                     _buildInfoRow(
-                      'Last Updated',
+                      context,
+                      AppLocalizations.of(context)!.lastUpdated,
                       DateFormat('MMM d, y • HH:mm').format(request.updatedAt),
                       Icons.update,
                     ),
                     if (request.rejectionReason != null)
                       _buildInfoRow(
-                        'Rejection Reason',
+                        context,
+                        AppLocalizations.of(context)!.rejectionReason,
                         request.rejectionReason!,
                         Icons.info_outline,
                         isHighlighted: true,
@@ -191,32 +244,39 @@ class _RequestViewContent extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // Car Details Section
-                  _buildSectionTitle('Car Details'),
+                  _buildSectionTitle(
+                    context,
+                    AppLocalizations.of(context)!.carDetails,
+                  ),
                   const SizedBox(height: 16),
-                  _buildInfoCard([
+                  _buildInfoCard(context, [
                     _buildInfoRow(
-                      'Car Name',
+                      context,
+                      AppLocalizations.of(context)!.carName,
                       request.car['name'] as String,
                       Icons.directions_car,
                     ),
                     ...request.car['year'] != null
                         ? [
                             _buildInfoRow(
-                              'Year',
+                              context,
+                              AppLocalizations.of(context)!.year,
                               '${request.car['year']}',
                               Icons.calendar_today,
                             ),
                           ]
                         : [],
                     _buildInfoRow(
-                      'Category',
+                      context,
+                      AppLocalizations.of(context)!.categoryType,
                       request.car['type'] as String,
                       Icons.category,
                     ),
                     ...request.car['licensePlate'] != null
                         ? [
                             _buildInfoRow(
-                              'License Plate',
+                              context,
+                              AppLocalizations.of(context)!.licensePlate,
                               request.car['licensePlate'] as String,
                               Icons.confirmation_number,
                             ),
@@ -226,16 +286,21 @@ class _RequestViewContent extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // Location Details Section
-                  _buildSectionTitle('Location Details'),
+                  _buildSectionTitle(
+                    context,
+                    AppLocalizations.of(context)!.locationDetails,
+                  ),
                   const SizedBox(height: 16),
-                  _buildInfoCard([
+                  _buildInfoCard(context, [
                     _buildInfoRow(
-                      'Pickup Location',
+                      context,
+                      AppLocalizations.of(context)!.pickupLocation,
                       request.rentalInfo.pickupLocation,
                       Icons.location_on,
                     ),
                     _buildInfoRow(
-                      'Dropoff Location',
+                      context,
+                      AppLocalizations.of(context)!.returnLocation,
                       request.rentalInfo.dropoffLocation,
                       Icons.flag,
                     ),
@@ -243,10 +308,14 @@ class _RequestViewContent extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // Pricing Summary Section
-                  _buildSectionTitle('Pricing Summary'),
+                  _buildSectionTitle(
+                    context,
+                    AppLocalizations.of(context)!.pricingSummary,
+                  ),
                   const SizedBox(height: 16),
-                  _buildPricingCard(),
+                  _buildPricingCard(context),
                   const SizedBox(height: 32),
+                  // (Button moved to preview card) — no inline action here
                 ],
               ),
             ),
@@ -257,25 +326,25 @@ class _RequestViewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 20,
         fontWeight: FontWeight.bold,
       ),
     );
   }
 
-  Widget _buildInfoCard(List<Widget> children) {
+  Widget _buildInfoCard(BuildContext context, List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -288,7 +357,9 @@ class _RequestViewContent extends StatelessWidget {
             if (i < children.length - 1)
               Divider(
                 height: 1,
-                color: AppColors.textSecondary.withValues(alpha: 0.1),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurfaceVariant.withOpacity(0.1),
               ),
           ],
         ],
@@ -297,6 +368,7 @@ class _RequestViewContent extends StatelessWidget {
   }
 
   Widget _buildInfoRow(
+    BuildContext context,
     String label,
     String value,
     IconData icon, {
@@ -322,7 +394,9 @@ class _RequestViewContent extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: AppColors.textSecondary.withValues(alpha: 0.8),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withOpacity(0.8),
                     fontSize: 12,
                   ),
                 ),
@@ -332,7 +406,7 @@ class _RequestViewContent extends StatelessWidget {
                   style: TextStyle(
                     color: isHighlighted
                         ? AppColors.primary
-                        : AppColors.textPrimary,
+                        : Theme.of(context).colorScheme.onSurface,
                     fontSize: 15,
                     fontWeight: isHighlighted
                         ? FontWeight.bold
@@ -347,11 +421,11 @@ class _RequestViewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildTimelineCard() {
+  Widget _buildTimelineCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -364,6 +438,7 @@ class _RequestViewContent extends StatelessWidget {
       child: Column(
         children: [
           _buildTimelineItem(
+            context,
             'Start Date',
             DateFormat('EEEE, MMM d, y').format(request.rentalInfo.startDate),
             DateFormat('HH:mm').format(request.rentalInfo.startDate),
@@ -377,6 +452,7 @@ class _RequestViewContent extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.3),
           ),
           _buildTimelineItem(
+            context,
             'Duration',
             '${request.rentalInfo.durationDays} days',
             '',
@@ -390,6 +466,7 @@ class _RequestViewContent extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.3),
           ),
           _buildTimelineItem(
+            context,
             'End Date',
             DateFormat('EEEE, MMM d, y').format(request.rentalInfo.endDate),
             DateFormat('HH:mm').format(request.rentalInfo.endDate),
@@ -402,6 +479,7 @@ class _RequestViewContent extends StatelessWidget {
   }
 
   Widget _buildTimelineItem(
+    BuildContext context,
     String label,
     String date,
     String time,
@@ -426,15 +504,17 @@ class _RequestViewContent extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: AppColors.textSecondary.withValues(alpha: 0.8),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant.withOpacity(0.8),
                   fontSize: 12,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 date,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -443,7 +523,9 @@ class _RequestViewContent extends StatelessWidget {
                 Text(
                   time,
                   style: TextStyle(
-                    color: AppColors.textSecondary.withValues(alpha: 0.7),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withOpacity(0.7),
                     fontSize: 13,
                   ),
                 ),
@@ -454,7 +536,7 @@ class _RequestViewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildPricingCard() {
+  Widget _buildPricingCard(BuildContext context) {
     final days = request.rentalInfo.durationDays;
     final total = request.rentalInfo.totalPrice;
     final pricePerDay = days > 0 ? (total / days).round() : 0;
@@ -481,14 +563,17 @@ class _RequestViewContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Price per Day',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              Text(
+                AppLocalizations.of(context)!.pricePerDay,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 14,
+                ),
               ),
               Text(
-                '\$$pricePerDay',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                _formatCurrency(context, pricePerDay),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -499,14 +584,17 @@ class _RequestViewContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Number of Days',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              Text(
+                AppLocalizations.of(context)!.numberOfDays,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 14,
+                ),
               ),
               Text(
-                '$days days',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                '$days ${AppLocalizations.of(context)!.days}',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -522,16 +610,16 @@ class _RequestViewContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Total Price',
+              Text(
+                AppLocalizations.of(context)!.totalPrice,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                '\$$total',
+                _formatCurrency(context, total),
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 24,
@@ -545,55 +633,97 @@ class _RequestViewContent extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(RequestStatus status) {
+  Color _getStatusColor(BuildContext context, RequestStatus status) {
     switch (status) {
       case RequestStatus.pending:
-        return Colors.orange;
+        return AppColors.statusPending;
       case RequestStatus.approved:
-        return Colors.blue;
-      case RequestStatus.rejected:
-        return AppColors.error;
-      case RequestStatus.cancelled:
-        return Colors.grey;
-      case RequestStatus.completed:
-        return Colors.green;
+      case RequestStatus.reserved:
+        return AppColors.statusReserved;
       case RequestStatus.active:
-        return Colors.blue;
+      case RequestStatus.rented:
+        return AppColors.statusRented;
+      case RequestStatus.rejected:
+        return AppColors.statusRejected;
+      case RequestStatus.cancelled:
+        return AppColors.statusCancelled;
+      case RequestStatus.completed:
+        return AppColors.statusCompleted;
     }
   }
 
-  Widget _buildCarImage() {
-    final imageUrl = request.car['image'] as String?;
+  String _formatCurrency(BuildContext context, num price) {
+    final priceStr = price.toStringAsFixed(0);
+    return '$priceStr ${AppLocalizations.of(context)!.dzd}';
+  }
+
+  Widget _buildCarImage(BuildContext context) {
+    // Resolve possible image sources from the `car` map
+    String? resolveImage() {
+      try {
+        final dynamic img =
+            request.car['image'] ??
+            request.car['imageUrl'] ??
+            request.car['car_image'];
+        if (img is String && img.isNotEmpty) return img;
+
+        // Check for images list under several possible keys
+        final imgs = request.car['images'] ?? request.car['car_images'];
+        if (imgs is List && imgs.isNotEmpty) {
+          // item might be a Map with keys 'image_url' or 'imageUrl' or 'url'
+          final first = imgs.firstWhere((e) => e != null, orElse: () => null);
+          if (first is Map) {
+            return (first['image_url'] ??
+                    first['imageUrl'] ??
+                    first['url'] ??
+                    first['image'])
+                ?.toString();
+          } else if (first is String) {
+            return first;
+          }
+        }
+      } catch (_) {
+        // fallthrough
+      }
+      return null;
+    }
+
+    final imageUrl = resolveImage();
 
     if (imageUrl == null || imageUrl.isEmpty) {
       return Container(
         height: 250,
-        color: AppColors.surfaceVariant,
-        child: const Icon(
+        color: Theme.of(context).colorScheme.surfaceVariant,
+        child: Icon(
           Icons.directions_car,
           size: 80,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }
 
     // Check if it's a base64 image
     if (imageUrl.startsWith('data:image')) {
-      return Image.memory(
-        Uri.parse(imageUrl).data!.contentAsBytes(),
-        height: 250,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
-          height: 250,
-          color: AppColors.surfaceVariant,
-          child: const Icon(
-            Icons.directions_car,
-            size: 80,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      );
+      try {
+        final data = Uri.parse(imageUrl).data;
+        if (data != null) {
+          return Image.memory(
+            data.contentAsBytes(),
+            height: 250,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              height: 250,
+              color: Theme.of(context).colorScheme.surfaceVariant,
+              child: Icon(
+                Icons.directions_car,
+                size: 80,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          );
+        }
+      } catch (_) {}
     }
 
     // Regular URL
@@ -604,11 +734,11 @@ class _RequestViewContent extends StatelessWidget {
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
         height: 250,
-        color: AppColors.surfaceVariant,
-        child: const Icon(
+        color: Theme.of(context).colorScheme.surfaceVariant,
+        child: Icon(
           Icons.directions_car,
           size: 80,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
     );

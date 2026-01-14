@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'home_data_state.dart';
-import '../../data/repos/api/cars_repository_api.dart';
+import '../../data/repos/cars/cars_repository.dart';
 import '../../data/models/car_model.dart';
 
 class HomeDataCubit extends Cubit<HomeDataState> {
-  final CarsRepositoryApi carsRepository;
+  final CarsRepository carsRepository;
 
   HomeDataCubit({required this.carsRepository})
       : super(HomeDataState.initial());
@@ -51,7 +51,7 @@ class HomeDataCubit extends Cubit<HomeDataState> {
   /// Load initial cars for all categories (when selectedCategory is 'all')
   Future<void> loadAllCategories() async {
     print('\n🎯 CUBIT: HomeDataCubit.loadAllCategories() called');
-    final categories = CarsRepositoryApi.homeCategories;
+    final categories = CarsRepository.homeCategories;
 
     // Load all categories and agencies in parallel
     print(

@@ -17,6 +17,7 @@ import 'widgets/change_password_section.dart';
 import 'widgets/theme_section.dart';
 import 'widgets/language_section.dart';
 import '../../../generated/l10n/app_localizations.dart';
+// Platform import removed — debug screen link deleted
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -138,6 +139,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     );
                   },
                 ),
+                const SizedBox(height: 20),
+
+                // FCM/APNs debug screen removed
                 const SizedBox(height: 24),
 
                 // --- Logout Button ---
@@ -155,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           );
         },
       ),
-      bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 4),
     );
   }
 

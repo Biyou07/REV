@@ -14,9 +14,9 @@ class AppBottomNavBar extends StatelessWidget {
       case 0:
         target = AppRoutes.home;
         break;
-      // case 1:
-      //   target = AppRoutes.dashboard;
-      //   break;
+      case 1:
+        target = AppRoutes.dashboard;
+        break;
       case 2:
         target = AppRoutes.requests;
         break;

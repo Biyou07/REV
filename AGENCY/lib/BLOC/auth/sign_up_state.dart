@@ -13,6 +13,7 @@ class SignUpState extends Equatable {
   final bool ok;
   final String errorMessage;
   final String? emailError;
+  final bool rememberMe;
 
   const SignUpState({
     required this.email,
@@ -27,6 +28,7 @@ class SignUpState extends Equatable {
     required this.ok,
     required this.errorMessage,
     this.emailError,
+    this.rememberMe = false,
   });
 
   @override
@@ -43,6 +45,7 @@ class SignUpState extends Equatable {
         ok,
         errorMessage,
         emailError,
+        rememberMe,
       ];
 
   factory SignUpState.initial() {
@@ -59,6 +62,7 @@ class SignUpState extends Equatable {
       ok: false,
       errorMessage: '',
       emailError: null,
+      rememberMe: false,
     );
   }
 
@@ -78,6 +82,7 @@ class SignUpState extends Equatable {
       emailError: updates.containsKey('emailError')
           ? updates['emailError']
           : emailError,
+      rememberMe: updates['rememberMe'] ?? rememberMe,
     );
   }
 }

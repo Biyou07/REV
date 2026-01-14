@@ -150,7 +150,7 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateLastName,
                         decoration: InputDecoration(
-                          labelText: 'Last Name',
+                          labelText: AppLocalizations.of(context)!.lastName,
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
@@ -180,8 +180,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updatePhone,
                         decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          helperText: 'Optional',
+                          labelText: AppLocalizations.of(context)!.phone,
+                          helperText: AppLocalizations.of(context)!.optional,
                           prefixIcon: Icon(Icons.phone_outlined),
                         ),
                       ),
@@ -192,8 +192,8 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         textInputAction: TextInputAction.next,
                         onChanged: cubit.updateLicenseNumber,
                         decoration: InputDecoration(
-                          labelText: 'License Number',
-                          helperText: 'Optional - Driver\'s license number',
+                          labelText: AppLocalizations.of(context)!.license,
+                          helperText: AppLocalizations.of(context)!.optional,
                           prefixIcon: Icon(Icons.badge_outlined),
                         ),
                       ),
@@ -250,18 +250,41 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                           ),
                         ),
                       ),
+                      SizedBox(height: spacing),
+                      // Remember Me Checkbox
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: state.rememberMe,
+                            onChanged: (value) {
+                              cubit.updateRememberMe(value ?? false);
+                            },
+                            activeColor: theme.colorScheme.primary,
+                          ),
+                          Expanded(
+                            child: Text(
+                              AppLocalizations.of(context)!.rememberMe,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       SizedBox(height: spacing * 1.5),
                       Center(
                         child: Image.asset(
-                          'lib/assets/images/volvo_logo.png',
-                          width: (size.width * 0.28).clamp(90, 120),
+                          'lib/assets/images/rev_logo.png',
+                          width: (size.width * 0.28).clamp(90, 160),
                           fit: BoxFit.contain,
                         ),
                       ),
                       SizedBox(height: spacing * 1.5),
                       CustomButton(
-                        label:
-                            state.isSubmitting ? 'Creating…' : 'Create account',
+                        label: state.isSubmitting
+                            ? AppLocalizations.of(context)!.creatingAccount
+                            : AppLocalizations.of(context)!.createAccount,
                         onPressed: state.isSubmitting ? null : _submit,
                         isPrimary: true,
                       ),

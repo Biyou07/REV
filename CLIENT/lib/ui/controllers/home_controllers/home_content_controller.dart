@@ -16,16 +16,6 @@ class HomeContentController {
       return _buildErrorState(cubit);
     }
 
-    final sections = cubit.getSectionsToShow();
-    final hasAnyCars = sections.any((section) {
-      final cars = state.getCars(section['key']!);
-      return cars.isNotEmpty;
-    });
-
-    if (!hasAnyCars) {
-      return _buildEmptyState();
-    }
-
     return _buildContentWithData(context, cubit, state);
   }
 
@@ -100,23 +90,43 @@ class HomeContentController {
   static Widget _buildContentWithData(
       BuildContext context, HomeDataCubit cubit, HomeDataState state) {
     final sections = cubit.getSectionsToShow();
+    final hasAnyCars = sections.any((section) {
+      final cars = state.getCars(section['key']!);
+      return cars.isNotEmpty;
+    });
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        // If no cars for the selected category(s), show empty state but keep categories
+        if (!hasAnyCars) ...[
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _buildEmptyState(),
+          ),
+        ] else ...[
+          // Car sections
           for (final section in sections) ...[
-            HomeCarSectionController.buildCarSection(
-              context: context,
-              cubit: cubit,
-              title: section['title']!,
-              categoryKey: section['key']!,
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HomeCarSectionController.buildCarSection(
+                    context: context,
+                    cubit: cubit,
+                    title: section['title']!,
+                    categoryKey: section['key']!,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
           ],
-          const SizedBox(height: 80), // Space for navbar
+          SliverToBoxAdapter(
+            child: const SizedBox(height: 80), // Space for navbar
+          ),
         ],
-      ),
+      ],
     );
   }
 }

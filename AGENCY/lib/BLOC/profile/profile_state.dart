@@ -4,6 +4,7 @@ class ProfileState {
   final AgencyProfile? profile;
   final bool isLoading;
   final String? error;
+  final String? currentPasswordError;
   final bool isEditing;
   final bool isChangingPassword;
   final Map<String, dynamic> passwordData;
@@ -12,6 +13,7 @@ class ProfileState {
     this.profile,
     this.isLoading = false,
     this.error,
+    this.currentPasswordError,
     this.isEditing = false,
     this.isChangingPassword = false,
     this.passwordData = const {},
@@ -25,6 +27,7 @@ class ProfileState {
     AgencyProfile? profile,
     bool? isLoading,
     String? error,
+    String? currentPasswordError,
     bool? isEditing,
     bool? isChangingPassword,
     Map<String, dynamic>? passwordData,
@@ -32,8 +35,8 @@ class ProfileState {
     return ProfileState(
       profile: profile ?? this.profile,
       isLoading: isLoading ?? this.isLoading,
-      error: error, // If passed as null (default), implies clearing error if not explicitly handled? No, usually typical copyWith keeps old unless overwritten. But for error usually we might want to clear it. Let's follow standard pattern: if argument is null, keep old. To clear, we need to handle it in logic or make checking explicitly.
-      // Actually standard copyWith: if null, keep old.
+      error: error,
+      currentPasswordError: currentPasswordError,
       isEditing: isEditing ?? this.isEditing,
       isChangingPassword: isChangingPassword ?? this.isChangingPassword,
       passwordData: passwordData ?? this.passwordData,
@@ -58,6 +61,7 @@ class ProfileState {
       profile: profile ?? this.profile,
       isLoading: isLoading ?? this.isLoading,
       error: null,
+      currentPasswordError: null,
       isEditing: isEditing ?? this.isEditing,
       isChangingPassword: isChangingPassword ?? this.isChangingPassword,
       passwordData: passwordData ?? this.passwordData,

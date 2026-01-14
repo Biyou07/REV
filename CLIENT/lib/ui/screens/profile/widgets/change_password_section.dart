@@ -99,12 +99,16 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        AppLocalizations.of(context)!.changePassword,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          AppLocalizations.of(context)!.changePassword,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurface,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],

@@ -75,7 +75,7 @@ class DescriptionSection extends StatelessWidget {
   }
 
   List<Widget> _buildPricingRows(
-      BuildContext context, Map<String, dynamic> pricingTiers) {
+      BuildContext context, Map<String, double> pricingTiers) {
     final theme = Theme.of(context);
     final entries = pricingTiers.entries.toList()
       ..sort((a, b) => int.parse(a.key).compareTo(int.parse(b.key)));
@@ -85,7 +85,7 @@ class DescriptionSection extends StatelessWidget {
     for (int i = 0; i < entries.length; i++) {
       final entry = entries[i];
       final days = int.parse(entry.key);
-      final totalPrice = (entry.value as num).toDouble();
+      final totalPrice = entry.value; // already normalized to double
       final dailyRate = totalPrice / days;
 
       rows.add(

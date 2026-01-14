@@ -5,7 +5,7 @@ import '../../../Bloc/home_state/home_data_cubit.dart';
 import '../../../Bloc/home_state/home_data_state.dart';
 import '../../../Bloc/search_cubit/search_cubit.dart';
 import '../../../Bloc/search_cubit/search_state.dart';
-import '../../../data/repos/api/cars_repository_api.dart';
+import '../../../data/repos/cars/cars_repository_impl.dart';
 import '../../controllers/home_controllers/home_car_card_controller.dart';
 import 'widgets/search_input.dart';
 import 'widgets/filters_section.dart';
@@ -26,15 +26,9 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.requestFocus();
-
-      // Apply initial agency filter if provided
-      if (widget.initialAgency != null) {
-        context.read<SearchCubit>().updateAgency(widget.initialAgency);
-        // Open filters to show the applied filter
-        context.read<SearchCubit>().toggleFilters();
-      }
     });
   }
 
@@ -57,11 +51,26 @@ class _SearchScreenState extends State<SearchScreen> {
       providers: [
         BlocProvider(
           create: (context) {
-            return HomeDataCubit(carsRepository: CarsRepositoryApi())
+            return HomeDataCubit(carsRepository: CarsRepositoryImpl())
               ..loadAllCategories();
           },
         ),
-        BlocProvider(create: (context) => SearchCubit()),
+        BlocProvider(
+          create: (context) {
+            final cubit = SearchCubit();
+            // Apply initial agency filter if provided
+            if (widget.initialAgency != null) {
+              print(
+                  '🏢 SearchScreen: Initial agency = "${widget.initialAgency}"');
+              print(
+                  '🏢 SearchScreen: Cubit state BEFORE updateAgency = "${cubit.state.selectedAgency}"');
+              cubit.updateAgency(widget.initialAgency);
+              print(
+                  '🏢 SearchScreen: Cubit state AFTER updateAgency = "${cubit.state.selectedAgency}"');
+            }
+            return cubit;
+          },
+        ),
       ],
       child: Builder(
         builder: (context) {
@@ -173,6 +182,35 @@ class _SearchScreenState extends State<SearchScreen> {
                             );
                           },
                         ),
+
+                        // Agency Filter Title (when filtering by agency)
+                        if (searchState.selectedAgency != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.business,
+                                  color: theme.colorScheme.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    AppLocalizations.of(context)!
+                                        .carsFromAgency(
+                                            searchState.selectedAgency!),
+                                    style: TextStyle(
+                                      color: theme.colorScheme.onSurface,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
 
                         // Filters Section (collapsible)
                         if (searchState.showFilters)

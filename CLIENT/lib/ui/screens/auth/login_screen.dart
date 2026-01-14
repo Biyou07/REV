@@ -201,11 +201,33 @@ class __LoginScreenContentState extends State<_LoginScreenContent> {
                                 : null,
                           ),
                         ),
+                        SizedBox(height: spacing),
+                        // Remember Me Checkbox
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: state.rememberMe,
+                              onChanged: (value) {
+                                cubit.updateRememberMe(value ?? false);
+                              },
+                              activeColor: theme.colorScheme.primary,
+                            ),
+                            Expanded(
+                              child: Text(
+                                AppLocalizations.of(context)!.rememberMe,
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurface,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         SizedBox(height: spacing * 1.5),
                         Center(
                           child: Image.asset(
-                            'lib/assets/images/volvo_logo.png',
-                            width: (size.width * 0.28).clamp(90, 120),
+                            'lib/assets/images/rev_logo.png',
+                            width: (size.width * 0.28).clamp(90, 160),
                             fit: BoxFit.contain,
                           ),
                         ),
