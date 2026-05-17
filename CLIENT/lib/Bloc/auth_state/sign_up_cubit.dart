@@ -34,7 +34,7 @@ class SignUpCubit extends Cubit<SignUpState> {
   }
 
   void updateLicenseNumber(String value) {
-    emit(state.copyWith({'licenseNumber': value}));
+    emit(state.copyWith({'licenseNumber': value, 'licenseError': null}));
   }
 
   void updatePassword(String value) {
@@ -195,6 +195,7 @@ class SignUpCubit extends Cubit<SignUpState> {
         'isSubmitting': false,
         'ok': true,
         'emailError': null,
+        'licenseError': null,
       }));
     } catch (e, st) {
       print('❌ ERROR during sign up: $e');
@@ -211,12 +212,20 @@ class SignUpCubit extends Cubit<SignUpState> {
       if (errorMessage.contains('Email already exists')) {
         stateUpdates['emailError'] = 'Email already exists';
       }
+      if (errorMessage.contains('License number already exists')) {
+        stateUpdates['licenseError'] = 'License number already exists';
+      }
 
       emit(state.copyWith(stateUpdates));
     }
   }
 
   void resetSubmission() {
-    emit(state.copyWith({'ok': false, 'errorMessage': '', 'emailError': null}));
+    emit(state.copyWith({
+      'ok': false,
+      'errorMessage': '',
+      'emailError': null,
+      'licenseError': null,
+    }));
   }
 }

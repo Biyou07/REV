@@ -1,5 +1,4 @@
-import '../../../entities/agency_profile.dart';
-import '../../../core/constants.dart';
+import '../../entities/agency_profile.dart';
 import 'agency_repository_impl.dart';
 
 /// Agency Repository Interface
@@ -7,7 +6,7 @@ import 'agency_repository_impl.dart';
 abstract class AgencyRepository {
   /// Factory constructor to return the appropriate implementation.
   factory AgencyRepository() {
-    return AgencyRepositoryImpl(baseUrl: AppConstants.backendBaseUrl);
+    return AgencyRepositoryImpl(baseUrl: 'http://localhost:3000');
   }
 
   Future<AgencyProfile> getAgencyProfile();

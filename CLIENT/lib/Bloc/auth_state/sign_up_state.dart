@@ -15,6 +15,7 @@ class SignUpState {
   bool get isSubmitting => data['isSubmitting'] ?? false;
   bool get ok => data['ok'] ?? false;
   String? get emailError => data['emailError'];
+  String? get licenseError => data['licenseError'];
   bool get rememberMe => data['rememberMe'] ?? false;
 
   // CopyWith
@@ -38,6 +39,7 @@ class SignUpState {
         'isSubmitting': false,
         'ok': false,
         'emailError': null,
+        'licenseError': null,
         'rememberMe': false,
       },
     );

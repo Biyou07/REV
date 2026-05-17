@@ -149,3 +149,10 @@ logs/
 
 # OS specific
 Thumbs.db
+
+# Database backups / dumps (never commit — may contain user data)
+*.backup.gz
+*.storage.zip
+
+# Accidental timestamped duplicate files (editor/save artifacts)
+* [0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*

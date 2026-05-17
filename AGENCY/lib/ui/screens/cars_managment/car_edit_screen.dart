@@ -522,7 +522,7 @@ class _CarEditScreenState extends State<CarEditScreen> {
                 _buildDropdown(
                   label: AppLocalizations.of(context)!.fuelType,
                   value: _selectedFuelType,
-                  items: ['gasoline', 'diesel', 'electric', 'hybrid'],
+                  items: ['gasoline', 'diesel', 'lpg', 'electric', 'hybrid'],
                   onChanged: (value) {
                     setState(() => _selectedFuelType = value!);
                   },

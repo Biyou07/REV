@@ -141,9 +141,8 @@ class AppConstants {
   // ==========================================
   // Change this value to switch between localhost (simulator) and Mac IP (physical device)
   // For iOS Simulator: use 'http://localhost:3000'
-  // For physical iPhone on same WiFi: use 'http://192.168.1.4:3000' (your Mac's IP)
   // To find your Mac's IP: run `ifconfig | grep "inet " | grep -v 127.0.0.1`
-  static const String backendBaseUrl = 'http://192.168.1.4:3000';
+  static const String backendBaseUrl = 'http://192.168.1.13:3000';
 
   // API endpoint prefixes
   static const String clientApiPrefix = '/api/client';

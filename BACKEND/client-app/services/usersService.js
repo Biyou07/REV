@@ -37,10 +37,20 @@ class UserRepository {
       const result = await pool.query(query, values);
       return new User(result.rows[0]);
     } catch (error) {
-      // Handle unique constraint violation (duplicate email)
+      // Handle unique constraint violations with field-specific messages.
       if (error.code === "23505") {
-        // PostgreSQL unique violation code
-        throw new Error("Email already exists");
+        const conflictError = new Error("User already exists");
+        conflictError.status = 409;
+
+        if (error.constraint === "users_email_key") {
+          conflictError.message = "Email already exists";
+          throw conflictError;
+        }
+        if (error.constraint === "users_license_number_key") {
+          conflictError.message = "License number already exists";
+          throw conflictError;
+        }
+        throw conflictError;
       }
       throw error;
     }

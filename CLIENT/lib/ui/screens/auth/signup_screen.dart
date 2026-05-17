@@ -186,16 +186,22 @@ class __SignUpScreenContentState extends State<_SignUpScreenContent> {
                         ),
                       ),
                       SizedBox(height: spacing),
-                      TextFormField(
-                        style: TextStyle(color: theme.colorScheme.onSurface),
-                        validator: cubit.validateLicenseNumber,
-                        textInputAction: TextInputAction.next,
-                        onChanged: cubit.updateLicenseNumber,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context)!.license,
-                          helperText: AppLocalizations.of(context)!.optional,
-                          prefixIcon: Icon(Icons.badge_outlined),
-                        ),
+                      BlocBuilder<SignUpCubit, SignUpState>(
+                        builder: (context, state) {
+                          return TextFormField(
+                            style:
+                                TextStyle(color: theme.colorScheme.onSurface),
+                            validator: cubit.validateLicenseNumber,
+                            textInputAction: TextInputAction.next,
+                            onChanged: cubit.updateLicenseNumber,
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)!.license,
+                              helperText: AppLocalizations.of(context)!.optional,
+                              prefixIcon: const Icon(Icons.badge_outlined),
+                              errorText: state.licenseError,
+                            ),
+                          );
+                        },
                       ),
                       SizedBox(height: spacing),
                       TextFormField(

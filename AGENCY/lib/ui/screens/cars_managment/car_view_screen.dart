@@ -6,25 +6,42 @@ import '../../../core/constants.dart';
 import '../../../shared_widgets/app_bottom_nav.dart';
 import '../../../data/repos/reviews/reviews_repository_impl.dart';
 
-class CarViewScreen extends StatelessWidget {
+class CarViewScreen extends StatefulWidget {
   final Map<String, dynamic> car;
 
   const CarViewScreen({super.key, required this.car});
 
   @override
+  State<CarViewScreen> createState() => _CarViewScreenState();
+}
+
+class _CarViewScreenState extends State<CarViewScreen> {
+  final PageController _pageController = PageController();
+  int _currentImageIndex = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final car = widget.car;
     final pricing = car['pricing'] as Map<String, dynamic>? ?? {};
     final pricePerDay = pricing['1'] ?? '0';
 
-    // Get main image URL
-    String? imageUrl;
-    final images = car['images'];
-    if (images != null && images is List && images.isNotEmpty) {
-      final mainImage = images.firstWhere(
-        (img) => img['is_main'] == true,
-        orElse: () => images.first,
-      );
-      imageUrl = mainImage['image_url'];
+    // Build images list (list of urls / base64 strings)
+    List<String> images = [];
+    final rawImages = car['images'];
+    if (rawImages != null && rawImages is List && rawImages.isNotEmpty) {
+      images = rawImages
+          .map<String>((img) {
+            if (img is Map) return (img['image_url'] ?? '').toString();
+            return img.toString();
+          })
+          .where((s) => s.isNotEmpty)
+          .toList();
     }
 
     return Scaffold(
@@ -60,18 +77,20 @@ class CarViewScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Car Image
+            // Car Image / Image Slider
             Container(
-              height: 280,
+              height: 300,
               width: double.infinity,
               color: Theme.of(context).colorScheme.surfaceVariant,
-              child: imageUrl != null
-                  ? _buildCarImage(context, imageUrl)
-                  : Icon(
-                      Icons.directions_car,
-                      size: 100,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+              child: images.isEmpty
+                  ? Center(
+                      child: Icon(
+                        Icons.directions_car,
+                        size: 100,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    )
+                  : _buildImageSlider(context, images),
             ),
 
             // Car Basic Info
@@ -384,56 +403,145 @@ class CarViewScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildCarImage(BuildContext context, String imageUrl) {
-    // Check if it's a base64 image
-    if (imageUrl.startsWith('data:image')) {
+  Widget _buildImageSlider(BuildContext context, List<String> images) {
+    final theme = Theme.of(context);
+
+    if (images.isEmpty) return const SizedBox.shrink();
+
+    if (images.length == 1) {
+      final image = images.first;
+      return _buildImageWidget(context, image);
+    }
+
+    return Stack(
+      children: [
+        SizedBox(
+          height: 300,
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) {
+              setState(() {
+                _currentImageIndex = index;
+              });
+            },
+            itemCount: images.length,
+            itemBuilder: (context, index) {
+              final image = images[index];
+              return _buildImageWidget(
+                context,
+                image,
+                tag: 'car-${widget.car['id']}-$index',
+              );
+            },
+          ),
+        ),
+
+        if (images.length > 1)
+          Positioned(
+            bottom: 16,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < images.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        height: 8,
+                        width: _currentImageIndex == i ? 24 : 8,
+                        decoration: BoxDecoration(
+                          color: _currentImageIndex == i
+                              ? theme.colorScheme.primary
+                              : Colors.white.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${_currentImageIndex + 1}/${images.length}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildImageWidget(BuildContext context, String image, {String? tag}) {
+    final theme = Theme.of(context);
+    if (image.startsWith('data:image')) {
       try {
-        final base64String = imageUrl.split(',')[1];
+        final base64String = image.split(',')[1];
         final bytes = base64Decode(base64String);
         return Image.memory(
           bytes,
+          height: 300,
+          width: double.infinity,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return Icon(
-              Icons.directions_car,
-              size: 100,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            );
-          },
+          errorBuilder: (context, error, stackTrace) => Center(
+            child: Icon(
+              Icons.image_not_supported_outlined,
+              size: 60,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+            ),
+          ),
         );
       } catch (e) {
-        return Icon(
-          Icons.directions_car,
-          size: 100,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        );
-      }
-    } else {
-      // Regular URL image
-      return Image.network(
-        imageUrl,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Icon(
+        return Center(
+          child: Icon(
             Icons.directions_car,
             size: 100,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          );
-        },
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primary,
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
-                  : null,
-            ),
-          );
-        },
-      );
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        );
+      }
     }
+
+    return Image.network(
+      image,
+      height: 300,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => Center(
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          size: 60,
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+        ),
+      ),
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return Center(
+          child: CircularProgressIndicator(
+            color: AppColors.primary,
+            value: loadingProgress.expectedTotalBytes != null
+                ? loadingProgress.cumulativeBytesLoaded /
+                      loadingProgress.expectedTotalBytes!
+                : null,
+          ),
+        );
+      },
+    );
   }
 }
 

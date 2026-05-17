@@ -80,8 +80,9 @@ class UserRepositoryImpl implements UserRepository {
 
         return userId;
       } else if (response.statusCode == 409) {
-        // Conflict - email already exists
-        throw Exception('Email already exists');
+        // Conflict - duplicate unique field
+        final message = data['message'] ?? 'User already exists';
+        throw Exception(message);
       } else if (response.statusCode == 400) {
         // Bad request - validation error
         final message = data['message'] ?? 'Invalid data provided';
